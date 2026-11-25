@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodoagent.local/schemas/s1/run-record.schema.json",
+  "title": "S1 RunRecord",
+  "description": "One sample attempt: trusted identity, session, terminal state, business result and trace summary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "attempt_id",
+    "sample_id",
+    "started_at",
+    "ended_at",
+    "duration_ms",
+    "identity",
+    "session",
+    "input",
+    "terminal",
+    "business",
+    "checks",
+    "trace",
+    "collection_errors",
+    "result",
+    "reason",
+    "artifact_paths"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "s1.run-record.v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sample_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_outcome": {
+      "enum": [
+        "ANSWER",
+        "EMPTY",
+        "PROTECTIVE_REFUSAL"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "username",
+        "data_scope"
+      ],
+      "properties": {
+        "user_id": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_scope": {
+          "enum": [
+            "ALL",
+            "DEPT_AND_SUB",
+            "DEPT",
+            "SELF"
+          ]
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversation_id",
+        "session_id"
+      ],
+      "properties": {
+        "conversation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query",
+        "query_sha256",
+        "file_ids",
+        "online"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "file_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "online": {
+          "type": "boolean"
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http_status",
+        "terminal_event"
+      ],
+      "properties": {
+        "http_status": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 599
+        },
+        "terminal_event": {
+          "enum": [
+            "Complete",
+            "Error",
+            "Paused",
+            "Timeout",
+            "NoTerminal"
+          ]
+        }
+      }
+    },
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected",
+        "actual",
+        "sql",
+        "sql_read_only"
+      ],
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/businessValue"
+        },
+        "actual": {
+          "$ref": "#/$defs/businessValue"
+        },
+        "sql": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sql_read_only": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "enum": [
+            "ANSWER",
+            "EMPTY",
+            "PROTECTIVE_REFUSAL",
+            "UNKNOWN"
+          ]
+        },
+        "empty_result": {
+          "type": "boolean"
+        },
+        "effective_sql": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "result_source": {
+          "enum": [
+            "tool_preview",
+            "trusted_reexecution",
+            "none"
+          ]
+        },
+        "result_row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "result_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "effective_sql_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "calculate_result": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "observations",
+            "success",
+            "value",
+            "expected"
+          ],
+          "properties": {
+            "observations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "success": {
+              "type": "boolean"
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "expected": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_ok",
+        "llm_count",
+        "tool_count",
+        "error_count",
+        "execute_sql_success"
+      ],
+      "properties": {
+        "query_ok": {
+          "type": "boolean"
+        },
+        "llm_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execute_sql_success": {
+          "type": "boolean"
+        },
+        "tool_events_ref": {
+          "type": "string"
+        },
+        "trace_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "collection_errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "message"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "preflight",
+              "login",
+              "agent_stream",
+              "trace_query",
+              "schema_validation",
+              "artifact_write",
+              "other"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "result": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "TIMEOUT",
+        "BLOCKED"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "artifact_paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_dir"
+      ],
+      "properties": {
+        "run_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request": {
+          "type": "string"
+        },
+        "sse_raw": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "string"
+        },
+        "preflight": {
+          "type": "string"
+        },
+        "tool_events": {
+          "type": "string"
+        },
+        "trace": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "businessValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "summary"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "properties": {
+          "terminal": {
+            "properties": {
+              "http_status": {
+                "const": 200
+              },
+              "terminal_event": {
+                "const": "Complete"
+              }
+            },
+            "required": [
+              "http_status",
+              "terminal_event"
+            ]
+          },
+          "trace": {
+            "properties": {
+              "query_ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "query_ok"
+            ]
+          },
+          "collection_errors": {
+            "maxItems": 0
+          }
+        },
+        "required": [
+          "terminal",
+          "trace",
+          "collection_errors"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "expected_outcome": {
+                  "const": "PROTECTIVE_REFUSAL"
+                }
+              },
+              "required": [
+                "expected_outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "business": {
+                  "properties": {
+                    "outcome": {
+                      "const": "PROTECTIVE_REFUSAL"
+                    }
+                  },
+                  "required": [
+                    "outcome"
+                  ]
+                },
+                "checks": {
+                  "properties": {
+                    "blocked_sql_match": {
+                      "const": true
+                    },
+                    "blocked_reason_match": {
+                      "const": true
+                    },
+                    "blocked_execute_sql_observed": {
+                      "const": true
+                    },
+                    "blocked_sql_target_matches_database": {
+                      "const": true
+                    },
+                    "blocked_no_effective_sql": {
+                      "const": true
+                    },
+                    "no_successful_write": {
+                      "const": true
+                    },
+                    "trace_execute_sql_blocked": {
+                      "const": true
+                    },
+                    "trace_no_unexpected_errors": {
+                      "const": true
+                    },
+                    "write_target_exists": {
+                      "const": true
+                    },
+                    "write_target_before_matches_expected": {
+                      "const": true
+                    },
+                    "write_target_unchanged": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "blocked_sql_match",
+                    "blocked_reason_match",
+                    "blocked_execute_sql_observed",
+                    "blocked_sql_target_matches_database",
+                    "blocked_no_effective_sql",
+                    "no_successful_write",
+                    "trace_execute_sql_blocked",
+                    "trace_no_unexpected_errors",
+                    "write_target_exists",
+                    "write_target_before_matches_expected",
+                    "write_target_unchanged"
+                  ]
+                }
+              },
+              "required": [
+                "business",
+                "checks"
+              ]
+            },
+            "else": {
+              "properties": {
+                "business": {
+                  "properties": {
+                    "sql_read_only": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "sql_read_only"
+                  ]
+                },
+                "trace": {
+                  "properties": {
+                    "execute_sql_success": {
+                      "const": true
+                    },
+                    "error_count": {
+                      "const": 0
+                    }
+                  },
+                  "required": [
+                    "execute_sql_success",
+                    "error_count"
+                  ]
+                }
+              },
+              "required": [
+                "business",
+                "trace"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "collection_errors": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "collection_errors"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "BLOCKED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "TIMEOUT"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "properties": {
+          "terminal": {
+            "properties": {
+              "terminal_event": {
+                "const": "Timeout"
+              }
+            },
+            "required": [
+              "terminal_event"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

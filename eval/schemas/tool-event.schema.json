@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dodoagent.local/schemas/s1/tool-event.schema.json",
+  "title": "S1 ToolEvent",
+  "description": "One normalized TOOL span derived from agentx_trace. Raw input/output stay in trace refs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "attempt_id",
+    "trace_id",
+    "conversation_id",
+    "session_id",
+    "round",
+    "span_type",
+    "tool_name",
+    "tool_call_id",
+    "success",
+    "duration_ms",
+    "created_at",
+    "input_ref",
+    "output_ref",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "s1.tool-event.v1"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "trace_id": {
+      "type": "integer"
+    },
+    "conversation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "span_type": {
+      "const": "TOOL"
+    },
+    "tool_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tool_call_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "input_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "output_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "error_message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "const": "agentx_trace"
+    }
+  }
+}

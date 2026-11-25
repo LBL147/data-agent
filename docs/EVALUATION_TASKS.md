@@ -93,7 +93,7 @@ S1 → S2 → S3 → S4 ─┐
 
 | Session | 初始状态 | 必要依赖 | 完成证据 |
 | --- | --- | --- | --- |
-| S1 | TODO | 可用隔离环境；三项前置修复纳入本会话 | 待填写 |
+| S1 | DONE | 可用隔离环境；三项前置修复纳入本会话 | 12/12 PASS；可控超时与续行通过；见 `eval/reports/S1_SMOKE_REPORT.md` 与 `docs/evaluation/S1_HANDOFF.md`；用户 2026-11-25 确认验收通过 |
 | S2 | TODO | S1 | 待填写 |
 | S3 | TODO | S2 | 待填写 |
 | S4 | TODO | S3 | 待填写 |
