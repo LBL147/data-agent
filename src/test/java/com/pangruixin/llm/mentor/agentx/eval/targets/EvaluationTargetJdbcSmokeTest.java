@@ -47,9 +47,14 @@ class EvaluationTargetJdbcSmokeTest {
     void connectsReadOnlyAndSchemaMatches() throws Exception {
         assumeConfigured();
         EvaluationTargetRegistry registry = EvaluationTargetRegistry.fromEnvironment();
-        EvaluationTarget target = registry.require(TARGET_ID);
+        EvaluationTarget target = registry.requireByDbId(EvaluationTargetRegistry.FORMULA_1_DB_ID);
+        assertEquals(target, registry.requireByTargetId(TARGET_ID));
+        assertEquals(EvaluationTargetRegistry.FORMULA_1_CATALOG_ID, target.schema().catalogId());
+        assertEquals(EvaluationTargetRegistry.FORMULA_1_DB_ID, target.schema().schemaName());
+        assertEquals(EXPECTED_TABLES, target.schema().tableMappings().keySet());
+        assertFalse(target.schema().cacheKey().contains("student_club"));
         assertThrows(IllegalArgumentException.class,
-                () -> registry.require("bird-mini-dev/dodo_agentx"));
+                () -> registry.requireByTargetId("bird-mini-dev/dodo_agentx"));
 
         try (HikariDataSource dataSource = EvaluationDataSourceFactory.open(target);
              Connection connection = dataSource.getConnection()) {
@@ -66,9 +71,11 @@ class EvaluationTargetJdbcSmokeTest {
             assertEquals(19, scalarInt(connection,
                     "SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS "
                             + "WHERE CONSTRAINT_SCHEMA=DATABASE()"));
-            assertEquals(EXPECTED_TABLES, new HashSet<>(strings(connection,
+            Set<String> actualTables = new HashSet<>(strings(connection,
                     "SELECT TABLE_NAME FROM information_schema.TABLES "
-                            + "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE'")));
+                            + "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE'"));
+            assertEquals(EXPECTED_TABLES, actualTables);
+            assertEquals(target.schema().tableMappings().keySet(), actualTables);
 
             List<String> databases = strings(connection, "SHOW DATABASES");
             assertFalse(databases.contains("dodo_agentx"), "公开目标不得看到管理库");
@@ -79,7 +86,8 @@ class EvaluationTargetJdbcSmokeTest {
     @Test
     void grantsAreSelectOnlyAndWriteIsDenied() throws Exception {
         assumeConfigured();
-        EvaluationTarget target = EvaluationTargetRegistry.fromEnvironment().require(TARGET_ID);
+        EvaluationTarget target = EvaluationTargetRegistry.fromEnvironment()
+                .requireByDbId(EvaluationTargetRegistry.FORMULA_1_DB_ID);
 
         try (HikariDataSource dataSource = EvaluationDataSourceFactory.open(target);
              Connection connection = dataSource.getConnection()) {
@@ -117,37 +125,26 @@ class EvaluationTargetJdbcSmokeTest {
 
     @Test
     void rejectsUnsafeTargetDefinitionsWithoutConnecting() {
-        String unusedPasswordFile = "unused-password";
+        assertThrows(IllegalArgumentException.class,
+                () -> unsafeTarget("jdbc:mysql://127.0.0.1:13306/dodo_agentx", "127.0.0.1", 13307));
+        assertThrows(IllegalArgumentException.class,
+                () -> unsafeTarget("jdbc:mysql://192.0.2.10:13307/formula_1", "192.0.2.10", 13307));
+        assertThrows(IllegalArgumentException.class,
+                () -> unsafeTarget("jdbc:mysql://127.0.0.1:13307/dodo_agentx", "127.0.0.1", 13307));
+    }
 
-        assertThrows(IllegalArgumentException.class, () -> new EvaluationTarget(
+    private static EvaluationTarget unsafeTarget(String jdbcUrl, String expectedHost, int expectedPort) {
+        return new EvaluationTarget(
                 EvaluationTargetRegistry.FORMULA_1_TARGET_ID,
-                "formula_1",
-                "jdbc:mysql://127.0.0.1:13306/dodo_agentx",
+                EvaluationTargetRegistry.FORMULA_1_DB_ID,
+                "unsafe-test",
+                jdbcUrl,
                 "bird_ro",
-                unusedPasswordFile,
-                "formula_1",
-                "127.0.0.1",
-                13307));
-
-        assertThrows(IllegalArgumentException.class, () -> new EvaluationTarget(
-                EvaluationTargetRegistry.FORMULA_1_TARGET_ID,
-                "formula_1",
-                "jdbc:mysql://192.0.2.10:13307/formula_1", // RFC 5737 保留地址：非 loopback host，必须被拒绝且不真实连接
-                "bird_ro",
-                unusedPasswordFile,
-                "formula_1",
-                "127.0.0.1",
-                13307));
-
-        assertThrows(IllegalArgumentException.class, () -> new EvaluationTarget(
-                EvaluationTargetRegistry.FORMULA_1_TARGET_ID,
-                "formula_1",
-                "jdbc:mysql://127.0.0.1:13307/dodo_agentx",
-                "bird_ro",
-                unusedPasswordFile,
-                "formula_1",
-                "127.0.0.1",
-                13307));
+                "unused-password",
+                EvaluationTargetRegistry.FORMULA_1_DB_ID,
+                expectedHost,
+                expectedPort,
+                EvaluationTargetRegistry.formula1Schema());
     }
 
     private static void assumeConfigured() {

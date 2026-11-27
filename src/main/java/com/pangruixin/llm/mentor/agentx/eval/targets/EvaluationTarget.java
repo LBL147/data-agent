@@ -12,29 +12,39 @@ import java.util.Objects;
 public record EvaluationTarget(
         String targetId,
         String dbId,
+        String connectionProfileId,
         String jdbcUrl,
         String username,
         String passwordFile,
         String expectedDatabase,
         String expectedHost,
-        int expectedPort) {
+        int expectedPort,
+        EvaluationSchemaRef schema) {
 
     private static final String JDBC_PREFIX = "jdbc:";
 
     public EvaluationTarget {
         targetId = requireText(targetId, "targetId");
         dbId = requireText(dbId, "dbId");
+        connectionProfileId = requireText(connectionProfileId, "connectionProfileId");
         jdbcUrl = requireText(jdbcUrl, "jdbcUrl");
         username = requireText(username, "username");
         passwordFile = requireText(passwordFile, "passwordFile");
         expectedDatabase = requireText(expectedDatabase, "expectedDatabase");
         expectedHost = requireText(expectedHost, "expectedHost");
+        Objects.requireNonNull(schema, "schema 不能为空");
 
         if (expectedPort <= 0 || expectedPort > 65535) {
             throw new IllegalArgumentException("expectedPort 必须在 1-65535 之间");
         }
         if (!dbId.equals(expectedDatabase)) {
             throw new IllegalArgumentException("dbId 与 expectedDatabase 必须一致");
+        }
+        if (!schema.schemaName().equals(expectedDatabase)) {
+            throw new IllegalArgumentException("schema.schemaName 与 expectedDatabase 必须一致");
+        }
+        if (!isLoopbackHost(expectedHost)) {
+            throw new IllegalArgumentException("评测目标只允许 loopback host");
         }
         if (!jdbcUrl.startsWith(JDBC_PREFIX)) {
             throw new IllegalArgumentException("jdbcUrl 必须以 jdbc: 开头");
@@ -65,11 +75,13 @@ public record EvaluationTarget(
         return "EvaluationTarget["
                 + "targetId=" + targetId
                 + ", dbId=" + dbId
+                + ", connectionProfileId=" + connectionProfileId
                 + ", jdbcUrl=" + jdbcUrl
                 + ", username=" + username
                 + ", expectedDatabase=" + expectedDatabase
                 + ", expectedHost=" + expectedHost
                 + ", expectedPort=" + expectedPort
+                + ", schemaKey=" + schema.cacheKey()
                 + ']';
     }
 
@@ -80,5 +92,11 @@ public record EvaluationTarget(
             throw new IllegalArgumentException(field + " 不能为空白");
         }
         return trimmed;
+    }
+
+    private static boolean isLoopbackHost(String host) {
+        return "127.0.0.1".equals(host)
+                || "localhost".equalsIgnoreCase(host)
+                || "::1".equals(host);
     }
 }
