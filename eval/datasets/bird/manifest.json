@@ -33,7 +33,29 @@
       "path": "baseline_inference/schemas/mysql.json",
       "size_bytes": 76862,
       "sha256": "5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce",
-      "db_count": 11
+      "db_count": 11,
+      "local_path": "eval/datasets/bird/schema/mysql.json",
+      "local_verified_at": "2026-11-28",
+      "local_size_bytes": 76862,
+      "local_sha256": "5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce",
+      "value_type": "schema_text",
+      "formula_1_audit": {
+        "present": true,
+        "schema_text_length": 9647,
+        "create_table_count": 13,
+        "column_count": 94,
+        "primary_key_count": 13,
+        "foreign_key_count": 19,
+        "columns_with_description": 93,
+        "columns_with_comment_or_example": 94,
+        "fields_without_text_description": [
+          "alt"
+        ],
+        "columns_with_example_list": 94,
+        "independent_table_descriptions": 0,
+        "table_set_matches_verified_physical_schema": true,
+        "gold_sql_detected": false
+      }
     }
   ],
   "runtime": {
@@ -153,7 +175,10 @@
   },
   "verification": {
     "verified_at": "2026-11-27",
-    "method": "remote HTTP read-only; selected files hashed in memory",
+    "method": "remote HTTP read-only plus 2026-11-28 local schema snapshot download and hash recomputation",
+    "schema_snapshot_local_verified_at": "2026-11-28",
+    "schema_snapshot_local_hash_recomputed": true,
+    "schema_snapshot_local_path": "eval/datasets/bird/schema/mysql.json",
     "local_dataset_present": false,
     "local_hash_recomputed": false,
     "formal_acceptance": false
@@ -162,6 +187,9 @@
     "formula_1 的 seed hash、13 表/94 列/19 外键和只读账号已在临时隔离容器验证；尚未建立持久隔离目标或供 Java 使用的连接契约。",
     "20 题子集尚未选择，至少在 Step 8 完成锁定和人工审核。",
     "官方 EX 候选脚本尚未完成 S3 的条数、异常、超时和连接契约测试。",
-    "镜像与 2026 Mini-Dev 数据的发布对应关系及许可证再分发条款仍待人工签认。"
+    "镜像与 2026 Mini-Dev 数据的发布对应关系及许可证再分发条款仍待人工签认。",
+    "官方 Schema 快照提供 93/94 个字段文字描述和 94/94 个字段示例列表；alt 只有示例、没有文字描述，且文件没有独立表级描述，不得凭空补写。",
+    "官方字段示例尚未按受控样例策略审查和导入，不能等同于已接入 Prompt 的样例值。",
+    "formula_1 的 13 表、94 列、19 外键计数及表名已与已验收物理 Schema 对齐；列名逐项与真实库对照留给 Step 5.3。"
   ]
 }

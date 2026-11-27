@@ -13,12 +13,19 @@ step_3_2_status: ACCEPTED_2026-11-27
 step_4_1_status: ACCEPTED_2026-11-27
 step_4_2a_status: ACCEPTED_2026-11-27
 step_4_2b_status: ACCEPTED_2026-11-27
+step_5_1_status: ACCEPTED_2026-11-28
+step_5_2a_status: ACCEPTED_2026-11-28
+step_5_2b_status: ACCEPTED_2026-11-28
+step_5_2c_status: ACCEPTED_2026-11-28
+step_5_3a_status: ACCEPTED_2026-11-28
+step_5_3b1_status: ACCEPTED_2026-11-28
+step_5_3b2_status: ACCEPTED_2026-11-28
 confirmed_theory_points:
   - 1
   - 2
   - 3
 current_theory_point: null
-current_step: "Step 4.2b 已获用户验收；下一步待展示 Step 5 方案。未获批前不实施 Step 5。"
+current_step: "Step 5.3b2 已获用户验收。下一步展示 Step 6.1（BIRD 提示词与业务 Schema 泄漏静态审计）方案并等待批准；未获批准前不修改生产代码、不接入 Runner/Prompt、不进入第二个 db_id 或正式 20 题。"
 confirmed_steps:
   - "Step 1.1"
   - "Step 1.2"
@@ -31,6 +38,13 @@ confirmed_steps:
   - "Step 4.1"
   - "Step 4.2a"
   - "Step 4.2b"
+  - "Step 5.1"
+  - "Step 5.2a"
+  - "Step 5.2b"
+  - "Step 5.2c"
+  - "Step 5.3a"
+  - "Step 5.3b1"
+  - "Step 5.3b2"
 executed_steps:
   - "Step 1.1：只读核实 BIRD Mini-Dev MySQL 来源、版本、文件 hash、引擎和比较器候选"
   - "Step 1.2：创建 eval/datasets/bird/manifest.json，记录已核实来源、文件 hash、镜像 digest、EX 候选脚本、evidence 输入口径和两个候选 db_id；仅做静态验证。"
@@ -45,12 +59,28 @@ executed_steps:
   - "Step 4.1：新增不可变 EvaluationExecutionContext 和 EvaluationTargetResolver；为 ExplainPrecheckService、ReadOnlyQueryRunner、MschemaIntrospector 增加显式 DataSource 重载；原有业务方法继续使用主 DataSource；新增无数据库单测，未连接 BIRD、未修改 AgentController/DodoAgent。"
   - "Step 4.2a：新增评测专用 EvaluationDataSourceManager、EvaluationQueryService、EvaluationQueryOutcome 和 EvaluationSchemaService；增加 metadata-only 自省开关；完成 18 个聚焦测试和 117 个全量测试；未连接 BIRD、未执行 SQL、未修改 AgentController/DodoAgent/application.yml。"
   - "Step 4.2b：通过仅绑定 127.0.0.1:13307 的 SSH 转发连接 formula_1，运行真实 Formula1PipelineSmokeTest；验证 13 表/94 列/19 外键、EXPLAIN/JDBC、bird_ro@%、MySQL 8.4.0、circuits=72、管理库隔离和 mysql.user 的 1142 拒绝；聚焦 3/3 通过，随后关闭隧道、清理临时凭据，并在无 BIRD 配置进程中完成 120 个全量测试（9 个环境门控跳过）。未修改生产代码，未接入 Agent/LLM，未跑正式 20 题。"
-pending_confirmation: "Step 5 方案尚未展示或批准；批准前不实现最终 BirdSchemaProvider、缓存隔离、受控样例值、第二个 db_id、Agent/LLM 接入或正式 20 题"
+  - "Step 5.1：新增评测 Schema 快照、确定性 hash、复合缓存键、目标表名规范化、评测专用内存缓存和实现现有 SchemaProvider 接口的 BirdSchemaProvider；新增 21 个测试，聚焦 25/25、全量 141 个测试（9 个环境门控跳过）通过；未连接数据库、未建隧道、未接入 Spring/DodoAgent/AgentController，未采集样例值。"
+  - "Step 5.2a：按锁定 revision 下载 BIRD 官方 baseline_inference/schemas/mysql.json，实测 76,862 bytes、SHA-256 与 manifest 一致；保存到 eval/datasets/bird/schema/mysql.json，审计 11 个 db_id 和 formula_1 的 13 表/94 列/19 外键、93/94 字段文字描述、94/94 字段示例、0 个独立表级描述，未发现 gold SQL；未连接数据库、未操作 Docker、未修改 Java。"
+  - "Step 5.2b：新增 BirdSchemaDescription、严格解析器和 EvaluationSchemaDescriptionOverlay；真实官方文件解析为 13 表/94 列/19 外键/93 条文字描述/94 个示例，合并时保持物理类型、可空性、主外键、表注释和样例不变；新增 12 个无数据库测试，聚焦 12/12、全量 153 个测试（9 个环境门控跳过）通过；未接入 EvaluationSchemaService/Provider/Runner，未连接数据库。"
+  - "Step 5.2c：新增 BirdSchemaDescriptionCatalog，锁定文件字节先校验大小/SHA-256 再按 db_id 解析并做实例缓存；EvaluationSchemaService 增加规范化后合并官方描述的描述型快照，新增 metadata-plus-official-descriptions-v1 policy，验证 hash/cache/Provider 输出与 metadata-only 隔离；新增 5 个无数据库测试，聚焦 5/5、全量 158 个测试（9 个环境门控跳过）通过；未连接数据库、未接入 Runner/Prompt。"
+  - "Step 5.3a：新增环境门控的 Formula1SchemaParityJdbcSmokeTest；通过仅绑定 127.0.0.1:13307 的 SSH 转发对真实 formula_1 做只读元数据核验，验证 13 表/94 列/19 外键、94/94 COLUMN_TYPE 与官方 Schema 严格一致、93/94 条官方描述、主键集合和 Schema hash；聚焦 1/1 通过，清理隧道与两端临时密码文件后完成 159 个全量测试（10 个环境门控跳过）。用户已验收；未进入第二 db_id、受控样例、Runner 或 20 题。"
+  - "Step 5.3b1：新增受控样例预算策略和评测专用样例采集器，扩展描述型快照为 metadata-plus-official-descriptions-and-target-samples-v1，并接入 EvaluationSchemaService；仅用 Mock JDBC 证明类型/敏感列过滤、预算、确定性 SQL、清洗、fail-closed、hash/cache/Provider 隔离；新增 7 个无数据库测试，聚焦 7/7、全量 166 个测试（10 个环境门控跳过）通过；未连接数据库、未采集真实样例值、未进入 Step 5.3b2。"
+  - "Step 5.3b2：新增环境门控的 Formula1TargetSamplesJdbcSmokeTest；通过仅绑定 127.0.0.1:13307 的 SSH 转发对真实 formula_1 做只读受控样例采集，验证 13 表/94 列/19 外键/93 条描述、33 个文本类候选列、28 列/80 个值、每列最多 3 个、单值最多 23 code points、四列直接查询来源对照、hash/cache/Provider 输出和清理；聚焦 1/1 通过，清理隧道与两端临时密码文件后完成 167 个全量测试（11 个环境门控跳过）。未保存样例值、未进入第二 db_id、Runner 或 20 题。"
+pending_confirmation: "Step 5.3b2 已获用户验收；Step 6.1 方案已展示，等待用户批准。未获批准前不修改生产代码、不接入 Runner/Prompt、不进入第二个 db_id 或正式 20 题。"
 approved_scope: "Step 1.1 及用户要求重试后的官方直连只读核实：访问官方 BIRD 站点、GitHub、Hugging Face API、Docker Hub 和 OCI registry；只读取小体积标注/Schema 元数据并在内存复算 hash，不落盘数据、不拉取镜像层、不连接数据库、不执行 DDL/DML、不修改 Java 或评测脚本。Step 1.2：仅新增 eval/datasets/bird/manifest.json 并更新本交接记录；不下载数据、不拉取镜像层、不连接数据库、不选择 20 题、不修改 Java/脚本。Step 2.2d：用户明确批准执行持久隔离目标；已创建专用网络、命名数据卷、持久容器、loopback 端口和只读账号，未修改 Java、未接入 LLM、未选题、未接触管理库 13306；用户验收通过后，仅按明确名称清理失败容器 bird_formula1_eval 和失败卷 bird_minidev_formula1_data，不执行批量删除或 prune。Step 2.2e：用户回复「下一步」批准执行 Java 接入测试；仅新增 eval/targets 下的目标/注册表/只读连接池、一个聚焦 JDBC 测试和脱敏报告，未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml。Step 4.2a：用户明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界」，仅新增评测专用目标池/查询/自省组件及纯单测，未连接 BIRD、未建立 SSH 隧道、未读取密码、未执行 SQL、未修改业务入口或 application.yml。"
 step_3_1_approved_scope: "用户回复「下一步」批准执行 Step 3.1；仅新增/修改 eval.targets 下的 EvaluationSchemaRef、EvaluationTarget、EvaluationTargetRegistry 和测试；未连接数据库、未建 SSH 隧道、未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml，未选题、未拉取 student_club。"
 step_3_2_approved_scope: "用户明确回复「批准 Step 3.2」，要求严格执行方案并彻底清理临时密码文件；仅建立 127.0.0.1:13307 SSH 本机转发、临时复制只读密码、运行现有 JDBC/全量测试和服务器 smoke；未修改生产代码、未导入数据、未执行 DDL/DML、未重跑初始化脚本、未删除容器/镜像/卷。"
 step_4_2b_approved_scope: "用户回复「下一步」，批准执行 Step 4.2b；仅通过 127.0.0.1:13307 SSH 本机转发连接 formula_1，临时复制只读密码并运行真实聚焦/全量测试；不访问管理库 13306，不重跑初始化脚本，不执行 DDL/DML，不改 Docker/端口/容器/镜像/数据卷，不接入 AgentController/DodoAgent/LLM，不选题，不拉取 student_club，不跑正式 20 题。测试后必须停止隧道、按明确单文件路径清理临时凭据。"
-last_user_confirmation: "2026-11-27：用户验收 Step 2.2d 并批准精准清理；随后回复「下一步」，批准执行 Step 2.2e Java 接入测试；完成测试后用户再次回复「下一步」，据此将 Step 2.2e 记为验收通过，并批准展示 Step 3 方案；随后回复「下一步」，批准执行 Step 3.1；完成纯单测后再次回复「下一步」，据此验收 Step 3.1 并进入 Step 3.2 方案展示；随后明确回复「批准 Step 3.2」，并强调测试后彻底清理临时密码文件；Step 3.2 执行完成后用户再次回复「下一步」，据此验收 Step 3.2；随后明确批准 Step 4.1 并限定只做无数据库单元测试；Step 4.1 完成后用户明确回复「验收通过 Step 4.1」，并要求展示 Step 4.2 方案、等待批准；随后明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界。跑完专项测试和全量测试后，展示结果并停下等验收。」；Step 4.2a 完成后用户明确回复「验收通过 Step 4.2a」，并要求展示 Step 4.2b 具体方案、等待批准；随后回复「下一步」，批准执行 Step 4.2b；Step 4.2b 完成后用户明确回复「验收通过 Step 4.2b」。"
+step_5_1_approved_scope: "用户查看 Step 5 方案后回复「下一步」，批准执行 Step 5.1；仅实现评测 Schema 快照、确定性 hash、复合缓存键、目标表名规范化、评测专用内存缓存和绑定快照的 BirdSchemaProvider，并运行无数据库单测/全量测试；不连接 formula_1、不建 SSH 隧道、不读取密码、不下载数据、不调用 LLM、不采集样例值、不修改 SchemaProvider 接口、主 DataSource、DodoAgent、AgentController 或 application.yml。"
+step_5_3a_approved_scope: "用户明确回复「批准 Step 5.3a」；仅新增环境门控的真实只读列级一致性测试和报告，通过只绑定 127.0.0.1:13307 的 SSH 转发读取 formula_1 的 information_schema 元数据；不执行 DDL/DML、不采集业务行或样例值、不访问管理库 13306、不连接第二个 db_id、不修改生产代码、Docker、主 DataSource、Runner 或 Prompt。测试后必须关闭隧道并按明确单文件路径清理本地及服务器临时密码文件。"
+step_5_3b1_approved_scope: "用户明确回复「批准 Step 5.3b1」；仅实现受控目标样例预算策略、评测专用样例采集器、独立快照 policy 和 EvaluationSchemaService 装配，并运行 Mock JDBC 单测/全量测试；不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不采集或保存真实 formula_1 样例值、不允许官方 rawExamples 进入 Mschema/Prompt、不修改业务 MschemaIntrospector/SchemaProvider 接口/主 DataSource/application.yml/DodoAgent/AgentController、不进入 Step 5.3b2、第二个 db_id、Runner 或正式 20 题。"
+step_5_3b2_approved_scope: "用户明确回复「批准 Step 5.3b2」；仅新增环境门控的真实只读受控样例测试和报告，通过只绑定 127.0.0.1:13307 的 SSH 转发连接 formula_1；使用 bird_ro 只读账号和默认样例预算；不执行 DDL/DML、不导入数据、不读取 gold/参考 SQL、不访问管理库 13306、不连接第二个 db_id、不修改生产代码、Docker、主 DataSource、SchemaProvider 接口、Runner 或 Prompt；测试后必须关闭隧道并按明确单文件路径清理本地及服务器临时密码文件。"
+last_user_confirmation: "2026-11-28：用户明确回复「验收通过 Step 5.3b2」；此前完整确认历史见 last_user_confirmation_history。"
+last_user_confirmation_history:
+  last_user_confirmation: "2026-11-27：用户验收 Step 2.2d 并批准精准清理；随后回复「下一步」，批准执行 Step 2.2e Java 接入测试；完成测试后用户再次回复「下一步」，据此将 Step 2.2e 记为验收通过，并批准展示 Step 3 方案；随后回复「下一步」，批准执行 Step 3.1；完成纯单测后再次回复「下一步」，据此验收 Step 3.1 并进入 Step 3.2 方案展示；随后明确回复「批准 Step 3.2」，并强调测试后彻底清理临时密码文件；Step 3.2 执行完成后用户再次回复「下一步」，据此验收 Step 3.2；随后明确批准 Step 4.1 并限定只做无数据库单元测试；Step 4.1 完成后用户明确回复「验收通过 Step 4.1」，并要求展示 Step 4.2 方案、等待批准；随后明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界。跑完专项测试和全量测试后，展示结果并停下等验收。」；Step 4.2a 完成后用户明确回复「验收通过 Step 4.2a」，并要求展示 Step 4.2b 具体方案、等待批准；随后回复「下一步」，批准执行 Step 4.2b；Step 4.2b 完成后用户明确回复「验收通过 Step 4.2b」；随后查看 Step 5 方案并回复「下一步」，批准执行 Step 5.1；Step 5.1 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.1」；随后用户明确回复「批准 Step 5.2a」；Step 5.2a 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2a」；随后用户明确回复「批准 Step 5.2b」；Step 5.2b 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2b」；随后用户明确回复「批准 Step 5.2c」；Step 5.2c 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2c」；随后用户明确回复「批准 Step 5.3a」；Step 5.3a 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3a」；随后用户明确回复「批准 Step 5.3b1」；Step 5.3b1 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3b1」；随后用户明确回复「批准 Step 5.3b2」；Step 5.3b2 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3b2」。"
+step_5_2b_approved_scope: "用户明确回复「批准 Step 5.2b」；仅实现官方 Schema 严格解析模型/解析器、按物理 Mschema 的描述合并层及无数据库单测；不连接数据库、不建 SSH 隧道、不操作 Docker、不修改 SchemaProvider/EvaluationSchemaService/DodoAgent/AgentController/application.yml，不把官方示例写入 Mschema 或 Prompt。"
+step_5_2c_approved_scope: "用户明确回复「批准 Step 5.2c」；仅实现锁定官方描述目录、描述型 Schema 快照、独立 artifact policy、hash/cache 隔离、Provider 输出集成及无数据库测试；不连接数据库、不建 SSH 隧道、不操作 Docker、不调用 LLM、不修改 SchemaProvider 接口、主 DataSource、application.yml、DodoAgent、AgentController、Runner、Prompt 或业务入口，不把官方示例写入 Mschema 或 Prompt。"
+step_5_2a_approved_scope: "用户明确回复「批准 Step 5.2a」；仅按锁定 revision 下载一个官方 baseline_inference/schemas/mysql.json，校验大小/hash，保存到明确单文件路径，只读解析结构并更新 manifest/报告；不连接数据库、不建 SSH 隧道、不操作 Docker、不修改 Java、不采集或接入 Prompt 样例值、不接触 gold SQL。"
 actual_validation:
   - "2026-11-27：用户确认 Step 2.2c 验收通过；临时容器已停止并删除，匿名卷已移除；本记录不改写先前实测值。"
   - "2026-11-27：用户授权持续处理直至拉取完成；已停止前两次无实质进展的 docker pull，保留 Docker 缓存，改用 dockerproxy.net 的同一 amd64 digest。"
@@ -190,6 +220,26 @@ actual_validation:
   - "2026-11-27：Step 4.2a 全量 mvn test 通过：117 run / 0 failures / 0 errors / 6 skipped；6 个 skipped 为 2 个 JDBC 联库测试和 4 个既有 trace 环境门控测试，未将跳过计为通过。"
   - "2026-11-27：Step 4.2a 未建立 SSH 隧道、未读取 BIRD 密码、未连接 formula_1 或管理库、未调用 LLM、未执行 SQL；git diff --check 通过。当前 Guard 仍使用业务 LIMIT 配置，不将本次结果当作 BIRD 官方语义或正式分数。"
   - "2026-11-27：用户明确回复「验收通过 Step 4.2a」，本记录将 Step 4.2a 状态改为 ACCEPTED_2026-11-27 并加入 confirmed_steps；验收只覆盖无数据库流水线组装、目标池隔离和 Schema 约束，不覆盖 formula_1 真实连接。"
+  - "2026-11-28：Step 5.3a 执行前只读确认服务器 hostname=lavm-h22qo14fh5、容器 bird_formula1_eval_v2 为 running、仅服务器 127.0.0.1:13307 监听、本机 13307 空闲；SSH 隧道只绑定本机 127.0.0.1:13307。"
+  - "2026-11-28：Step 5.3a 无配置门控为 1 run / 0 failures / 0 errors / 1 skipped；真实聚焦测试为 1 run / 0 failures / 0 errors / 0 skipped，确认 database=formula_1、current_user 前缀 bird_ro@、连接只读、MySQL 8.4.0。"
+  - "2026-11-28：Step 5.3a 真实只读结果：13 表/94 列/19 外键/93 条文字描述；94/94 COLUMN_TYPE 与官方 Schema 严格一致，类型分布 date=2、double=6、int=53、text=17、varchar(256)=16；schemaHash=a8ccbeb2e361b2e74cede80785ea0010506c2247dc4cff1f8f8f62345ea19b88；nullable 与 columnKeys 仅为观测记录。"
+  - "2026-11-28：Step 5.3a 测试后本机 13307 已无监听，本地与服务器临时密码文件均复核不存在；随后在无 BIRD_EVAL_* 的独立进程完成全量测试 159 run / 0 failures / 0 errors / 10 skipped，跳过项未计为通过，git diff --check 通过。该测试完成时 Step 5.3a 保持 PENDING_HUMAN，随后用户另行验收。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.3a」，据此仅将真实只读列级核验、主外键一致性、官方类型一致性、描述型快照 hash、清理和全量测试结果记为 ACCEPTED；不表示 Step 5.3b、第二个 db_id、受控样例、Runner 或正式 20 题已完成。"
+  - "2026-11-28：用户明确回复「批准 Step 5.3b1」；本步仅实现受控样例策略、采集器、独立快照 policy 和 Service 装配，全部使用 Mock JDBC 与合成 Schema，不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker。"
+  - "2026-11-28：Step 5.3b1 清理 ColumnTarget 未使用字段并修正 EvaluationSchemaService 过期类注释后，最终聚焦测试 7 run / 0 failures / 0 errors / 0 skipped；EvaluationSamplePolicyTest 2、EvaluationSchemaSampleCollectorTest 4、EvaluationSchemaTargetSamplesIntegrationTest 1。"
+  - "2026-11-28：Step 5.3b1 在确认 BIRD_EVAL_* 环境变量不存在的进程中完成全量测试 166 run / 0 failures / 0 errors / 10 skipped；10 个跳过项为 Formula1SchemaParityJdbcSmokeTest 1、Formula1PipelineSmokeTest 3、EvaluationTargetJdbcSmokeTest 2、TraceMigrationIntegrationTest 2、TraceWriteHealthProbeIntegrationTest 2，未将跳过计为通过。"
+  - "2026-11-28：Step 5.3b1 的采集器只处理 VARCHAR/CHAR/ENUM/SET/TINYTEXT/TEXT/MEDIUMTEXT，按敏感词根跳过疑似列，使用确定性排序、DISTINCT + ORDER BY + LIMIT、只读连接、query timeout、max rows、trim/长度/控制字符清洗和全库预算；任一应采集列失败时整体失败。"
+  - "2026-11-28：Step 5.3b1 证明三种快照的 schemaHash/cacheKey 不同且可同时缓存，Provider 可见目标样例和官方描述但不可见官方 rawExamples（Sepang 标记）；未采集任何真实 formula_1 样例值，测试通过不等于接入验收通过。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.3b1」，据此仅将 Mock JDBC 下的预算/过滤/清洗/fail-closed/快照隔离/Provider 输出及无数据库全量测试结果记为 ACCEPTED；不表示真实 formula_1 样例采集、第二个 db_id、Runner 或正式 20 题已完成。"
+  - "2026-11-28：用户明确回复「批准 Step 5.3b2」；本步仅新增真实只读受控样例测试和报告，使用 127.0.0.1:13307 SSH 转发、bird_ro 只读账号和默认样例预算；不执行写操作、不读取 gold、不访问管理库 13306、不修改生产代码。"
+  - "2026-11-28：Step 5.3b2 执行前只读确认服务器容器 bird_formula1_eval_v2 为 running、restart=unless-stopped、仅 127.0.0.1:13307->3306/tcp；本机 13307 空闲；服务器与本机临时密码文件均为 49 bytes，未打印内容。"
+  - "2026-11-28：Step 5.3b2 无配置门控为 1 run / 0 failures / 0 errors / 1 skipped；真实聚焦测试为 1 run / 0 failures / 0 errors / 0 skipped，确认 database=formula_1、current_user 前缀 bird_ro@、连接只读、MySQL 8.4.0。"
+  - "2026-11-28：Step 5.3b2 真实结果：schemaHash=ee552465c429e6653bb41c77ca882f3b6e69a6ff0585776dc8b72406ec78b16d；13 表/94 列/19 外键/93 条描述；33 个文本类候选列中 28 列有样例，共 80 个值，每列最多 3 个，单值最多 23 code points，耗时 20,585ms。"
+  - "2026-11-28：Step 5.3b2 首次真实运行因测试自身把文本类列数写成 34 而失败（实际 33）。Step 5.3a 已实测 text=17、varchar(256)=16；仅修正测试预期并补充来源说明后重跑通过，生产代码未改。首次失败日志被成功运行覆盖，未单独保留文件。"
+  - "2026-11-28：Step 5.3b2 对 circuits.name、constructors.name、drivers.surname、status.status 四列执行同 SQL 直接查询对照，样例列表完全一致；Provider 输出包含 Examples 和官方描述；metadata-only、描述型、描述加样例三种 schemaHash 不同，描述型与描述加样例 cacheKey 不同，缓存可取回同一快照。"
+  - "2026-11-28：Step 5.3b2 测试后本机 13307 不再监听；本地与服务器临时密码文件均按明确单文件路径删除并复核不存在；容器仍 running、restart=unless-stopped、仅 127.0.0.1:13307->3306/tcp；未删除或修改容器、镜像、网络、数据卷，未执行 prune。"
+  - "2026-11-28：Step 5.3b2 随后在无 BIRD_EVAL_*、无隧道进程完成全量测试 167 run / 0 failures / 0 errors / 11 skipped；11 个跳过项为 Formula1SchemaParityJdbcSmokeTest 1、Formula1TargetSamplesJdbcSmokeTest 1、Formula1PipelineSmokeTest 3、EvaluationTargetJdbcSmokeTest 2、TraceMigrationIntegrationTest 2、TraceWriteHealthProbeIntegrationTest 2；跳过项未计为通过，git diff --check 通过。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.3b2」，据此仅将真实 formula_1 受控样例采集、四列来源对照、预算/清洗/类型边界、hash/cache/Provider 输出、清理和无数据库全量测试结果记为 ACCEPTED；不表示第二个 db_id、Runner、Prompt 或正式 20 题已完成。"
 source_candidate:
   canonical_dataset_id: birdsql/bird_mini_dev
   canonical_dataset_url: https://huggingface.co/datasets/birdsql/bird_mini_dev
@@ -445,7 +495,7 @@ unresolved:
   - "2026 数据更新后官方 EX 入口仍以 GitHub 候选脚本为证据；S3 需固定脚本、补条数/异常/超时契约测试后才能用于正式评分。"
   - "20 题只确定抽样方法，尚未选题或人工审核。"
   - "上游 evidence 开关、两个最终 db_id 和许可证条款仍需用户签认。"
-  - "镜像拉取、静态检查、临时隔离启动、formula_1 持久隔离目标和 Java 独立只读连接测试已完成；SchemaProvider 接入、目标上下文改造、student_club 接入和正式 20 题评测仍未开始。"
+  - "镜像拉取、静态检查、临时隔离启动、formula_1 持久隔离目标、Java 独立只读连接测试和 Step 5.1 的评测 Schema 底层组件已完成；BirdSchemaProvider 尚未注册到 Runner/业务入口，官方 Schema 描述、受控样例值、student_club 接入和正式 20 题评测仍未完成。"
   - "容器内 `mysql` CLI 出现协议错误（ERROR 2047），pymysql 验证正常；后续连接实现需固定并测试客户端/驱动，不能假定该 CLI 可用。"
   - "student_club 镜像尚未拉取或运行时核验；当前只验证了 formula_1。"
   - "Step 2.2d 只读核实：镜像默认入口为 /opt/dii-venv/bin/python /opt/dii/bootstrap.py，bootstrap 固定使用 /tmp/dii-mysqldata，且目录存在即抛出 Refusing to reuse a MySQL cluster；空命名卷挂到该路径也会使检查失败。镜像同时保留标准 /usr/local/bin/docker-entrypoint.sh 和 /docker-entrypoint-initdb.d，可在 /var/lib/mysql 命名卷上走首次初始化、后续跳过初始化的标准 MySQL 生命周期。"
@@ -465,8 +515,45 @@ unresolved:
   - "2026-11-27：测试后 SSH 隧道已停止并确认本机 13307 不再监听；本地临时密码文件已按明确单文件路径删除；服务器 /tmp/bird_ro_password.step4.2b 已用 unlink 删除，二次 SSH 检查确认不存在；未删除容器、镜像、数据卷，未执行 prune。"
   - "2026-11-27：git diff --check 通过；Step 4.2b 未修改生产代码，只新增真实环境门控测试、修正该测试导入，并新增报告/更新交接记录。"
   - "2026-11-27：用户明确回复「验收通过 Step 4.2b」，据此仅将该子步记为 ACCEPTED；这不表示 S2 完整交付或 Step 5 已获批准。"
+  - "Step 5.1 只使用数据库元数据生成快照；镜像和数据库已有物理 Schema，不表示 BIRD 官方表/列语义描述已存在或已导入，Step 5.2 必须先核实。"
+  - "Step 5.1 的 BirdSchemaProvider 未注册为 Spring Bean，也未进入评测 Runner、DodoAgent 或 AgentController；当前只是可显式构造的底层组件。"
+  - "Step 5.1 未采集样例值，也未用真实 formula_1 生成快照；真实目标验证和受控样例值分别留给后续小步。"
+  - "Step 5.2a 已取得官方 MySQL Schema 文本并锁定 hash；文件只有字段级描述和官方示例，没有独立表级描述，不能凭空补写表业务含义。"
+  - "formula_1 的 94 个字段都带官方示例列表，其中 circuits.alt 只有示例、没有文字描述；示例尚未按受控样例策略审查，也未进入 Prompt。"
+  - "官方 Schema 是 db_id→DDL 风格文本；Step 5.2b 已实现严格解析与描述合并，Step 5.2c 已完成 EvaluationSchemaService/Snapshot/Provider 的描述链路接入；列级真实库对照仍留给 Step 5.3。"
+  - "Step 5.2b 的官方 rawExamples 仅保留在描述模型中用于审计，未进入 Mschema；受控样例选择、脱敏/泄露检查仍未开始。"
+  - "Step 5.2b 当时尚未定义 official-description 类 artifact policy，也未验证描述加入后的 snapshot hash、缓存键和 Provider 输出；该缺口已由 Step 5.2c 补齐，当前等待用户验收。"
+  - "2026-11-28：Step 5.1 新增 6 个评测 Schema 生产类和 8 个测试文件（含 fixtures），共新增 21 个测试；只修改 EvaluationSchemaService 增加快照方法，未修改 SchemaProvider 接口、主 DataSource、DodoAgent、AgentController 或 application.yml。"
+  - "2026-11-28：聚焦测试 25 run / 0 failures / 0 errors / 0 skipped（21 个新增测试 + 既有 EvaluationSchemaServiceTest 4 个）；全量测试 141 run / 0 failures / 0 errors / 9 skipped。"
+  - "2026-11-28：9 个跳过为 Formula1PipelineSmokeTest 3、EvaluationTargetJdbcSmokeTest 2、TraceMigrationIntegrationTest 2、TraceWriteHealthProbeIntegrationTest 2，均未计为通过。"
+  - "2026-11-28：首次聚焦运行有一个新增 Mapper 测试把外键方向写反；仅修正测试断言，生产实现未改，复跑后 25/25 通过。"
+  - "2026-11-28：git diff --check 通过，仅有 Git LF/CRLF 换行提示；Step 5.1 未连接数据库、未建 SSH 隧道、未下载数据、未调用 LLM、未采集样例值。"
+  - "2026-11-28：Step 5.1 证据哈希：聚焦日志 SHA-256=40CF3C39FD3DFB4D3A183A651000B80E3C07746B6B50E8518EF63FD09C1D534C；全量日志 SHA-256=EE9F7357684153E88AEDD3F73EA1C192E29F64BE66862DADD43A2BB9B4B5F72A。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.1」，据此仅将 Step 5.1 记为 ACCEPTED；这只覆盖无数据库的评测 Schema 底层组件与单测，不表示 Step 5.2、真实目标验证或 S2 整体已完成。"
+  - "2026-11-28：用户明确回复「批准 Step 5.2a」。按锁定 revision 下载官方 baseline_inference/schemas/mysql.json 成功，实测 size=76,862 bytes、SHA-256=5B02CC1DCEF5D505687ED5E02964FE6C7708AA755E9ABC70A17A1243F858E0CE，与 manifest 完全一致。"
+  - "2026-11-28：官方 Schema JSON 顶层为 11 个 db_id 映射到 Schema 文本字符串；formula_1 文本长度 9,647，含 13 个 CREATE TABLE、94 列、13 个主键、19 个外键；93/94 字段有文字描述、94/94 字段有官方示例列表，无独立表级描述。"
+  - "2026-11-28：formula_1 的 13 张表与 Step 4.2b 已验收物理表集合完全一致；不区分大小写扫描 SELECT/INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE 及 gold/answer/reference SQL，均为 0 个匹配。"
+  - "2026-11-28：官方文件已保存为 eval/datasets/bird/schema/mysql.json，复算 hash 一致；manifest 已补充本地路径、hash、结构和公式库审计字段，JSON 解析通过。"
+  - "2026-11-28：Step 5.2a 未连接数据库、未建立 SSH 隧道、未操作 Docker、未修改 Java、未调用 LLM、未把字段描述或官方示例接入 Prompt。"
+  - "2026-11-28：Step 5.2a 的 git diff --check 通过，仅出现 Git LF/CRLF 换行提示；修改的 Markdown/JSON 文件无行尾空白。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.2a」，据此仅将官方文件的来源/hash/结构审计记为 ACCEPTED；解析、描述合并、示例策略和真实列级核验仍未完成。"
+  - "2026-11-28：复核发现 circuits.alt 只有 `-- example: []`、没有文字描述；已将审计口径修正为 93/94 字段文字描述、94/94 字段示例，13 表/94 列/19 外键不变。"
+  - "2026-11-28：Step 5.2b 新增 BirdSchemaDescription、BirdSchemaDescriptionParser、EvaluationSchemaDescriptionOverlay 和 2 个测试类，共 12 个测试；未修改 SchemaProvider、EvaluationSchemaService、BirdSchemaProvider、DodoAgent、AgentController、application.yml 或业务 DataSource。"
+  - "2026-11-28：真实官方文件解析通过：formula_1 为 13 表/94 列/17 个主键列/19 外键/93 条文字描述/94 个示例；circuits.alt 保持空描述，示例不进入 Mschema。"
+  - "2026-11-28：Step 5.2b 聚焦测试 12 run / 0 failures / 0 errors / 0 skipped；全量测试 153 run / 0 failures / 0 errors / 9 skipped，跳过仍是 3 个 Formula1PipelineSmokeTest、2 个 EvaluationTargetJdbcSmokeTest、2 个 TraceMigrationIntegrationTest、2 个 TraceWriteHealthProbeIntegrationTest。"
+  - "2026-11-28：首次聚焦运行有 1 个测试把主键列数 17 误当主键约束数 13；生产实现未变，修正测试口径后 12/12 通过。"
+  - "2026-11-28：Step 5.2b 证据哈希：聚焦日志 SHA-256=AEFFFE030D2F8317F0DBA30301789655B1C7B7DB67B46FEC7E49DF6177EA8FDC；全量日志 SHA-256=04C824F70C42D9764EC667FFE9F787A3181C61E5FD4F5615A46AE0486EA80B65。"
+  - "2026-11-28：Step 5.2b 未连接数据库、未建 SSH 隧道、未操作 Docker、未调用 LLM；当步新增代码尚未接入 EvaluationSchemaService/Snapshot/BirdSchemaProvider/Runner，其中 Service/Snapshot/Provider 接入已由 Step 5.2c 补齐，Runner 仍未接入。"
+  - "2026-11-28：Step 5.2b 的 git diff --check 通过（exit 0），仅有 Git 对未来 LF/CRLF 换行的提示，没有行尾空白错误；报告与交接记录无旧审批占位状态残留，随后用户明确验收。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.2b」，据此仅将官方 Schema 严格解析器和描述合并层记为 ACCEPTED；这只覆盖无数据库实现与单测，不表示描述型快照接入、真实库列级核验、第二个 db_id 或 S2 整体完成。"
+  - "2026-11-28：用户明确回复「批准 Step 5.2c」。新增 BirdSchemaDescriptionCatalog，读取锁定官方文件一次并先校验 76,862 bytes 和 SHA-256，再使用同一份字节按 db_id 严格解析；解析缓存为实例级。"
+  - "2026-11-28：EvaluationSchemaService 先完成物理 Schema 自省和规范表名映射，再按 context.dbId 选择官方描述合并；新增 metadata-plus-official-descriptions-v1 policy。官方类型和 rawExamples 未进入快照或 Provider 输出。"
+  - "2026-11-28：Step 5.2c 聚焦测试 5 run / 0 failures / 0 errors / 0 skipped；全量测试 158 run / 0 failures / 0 errors / 9 skipped，跳过仍是 3 个 Formula1PipelineSmokeTest、2 个 EvaluationTargetJdbcSmokeTest、2 个 TraceMigrationIntegrationTest、2 个 TraceWriteHealthProbeIntegrationTest。"
+  - "2026-11-28：Step 5.2c 证据哈希：聚焦日志 SHA-256=34C21AA14683A42365BC31C0CEBC500FC98799BE5548AF6CCF2E23F6FFF20622；全量日志 SHA-256=BA441A1957B098664618049D1515F53A114328CAA2B48326CD27FBA475909F0E。"
+  - "2026-11-28：Step 5.2c 未连接数据库、未建 SSH 隧道、未操作 Docker、未调用 LLM、未修改 SchemaProvider 接口、主 DataSource、application.yml、DodoAgent、AgentController、Runner 或 Prompt；集成测试使用合成物理 Schema，不是真实库列级一致性证据。"
+  - "2026-11-28：用户明确回复「验收通过 Step 5.2c」，据此仅将锁定官方描述目录、描述型快照、artifact policy、hash/cache 隔离和 Provider 输出接入记为 ACCEPTED；这不覆盖真实库列级一致性、第二个 db_id、Runner 或正式 20 题。"
 step_4_plan:
-  status: "STEP_4_2B_ACCEPTED_STEP_5_PENDING_PLAN"
+  status: "STEP_4_2B_ACCEPTED_2026-11-27"
   goal: "为公开评测请求建立不可变目标上下文，让 Guard 后的 EXPLAIN、JDBC 执行和 Schema 自省都只使用该目标的只读连接；业务默认链路继续使用原主 DataSource。"
   observed_gaps:
     - "ChatRequest 只有 query/conversationId/online/fileIds，没有 targetId；普通 /agent/stream 不能选择 BIRD 目标。"
@@ -686,4 +773,543 @@ step_4_2b_result:
     - "未实现最终 BirdSchemaProvider，未接入缓存隔离和受控样例值。"
     - "未选题，未接入第二个 db_id，未拉取 student_club，未运行 BIRD 比较器或正式 20 题。"
   acceptance: "ACCEPTED_2026-11-27；用户明确验收 Step 4.2b，仅代表该子步通过"
-next_action: "向用户展示 Step 5 的具体方案并等待批准；未获批前不实现 BirdSchemaProvider、缓存隔离、受控样例值、第二个 db_id、Agent/LLM 接入或正式 20 题。"
+step_5_1_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-27，用户查看 Step 5 方案后回复「下一步」，批准执行 Step 5.1"
+  accepted_by_user: "2026-11-28，用户明确回复「验收通过 Step 5.1」"
+  goal: "在不连接数据库、不改业务入口的前提下，完成评测 Schema 快照、确定性 hash、复合缓存键、目标表名规范化和绑定快照的 BirdSchemaProvider，并用纯单测验证。"
+  compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+  focused_tests: "25 run / 0 failures / 0 errors / 0 skipped（21 个新增测试 + 既有 EvaluationSchemaServiceTest 4 个）"
+  full_tests: "141 run / 0 failures / 0 errors / 9 skipped"
+  skipped: "Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  new_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaHasher.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaCacheKey.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaMapper.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSnapshot.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaCache.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaProvider.java"
+  modified_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java：新增 snapshotMetadata 重载，保留 metadata-only 自省。"
+  design:
+    - "Schema hash 对表、字段、类型、主键、可空性、注释、样例和外键做确定性 SHA-256；表/字段/外键/样例顺序不影响结果。"
+    - "缓存键包含 targetId/dbId/catalogId/dataRevision/engineVersion/schemaHash/artifactPolicy；评测缓存为独立内存实现，不与业务 Redis 固定 key 共用。"
+    - "快照在构造时核对 db_id、注册表规范表集合、外键引用和自身 hash；不同目标不能共用同一快照。"
+    - "BirdSchemaProvider 只读取构造时绑定的快照，不查数据库、不回退业务 Schema，也未注册为 Spring Bean。"
+  boundaries:
+    - "未连接 formula_1、未建立 SSH 隧道、未读取密码、未执行 SQL、未下载数据、未调用 LLM。"
+    - "未修改 SchemaProvider 接口、MschemaCacheService、SchemaCatalogService、DodoAgent、AgentController、application.yml 或主 DataSource。"
+    - "未采集受控样例值，未接入官方 BIRD Schema 描述，未接入评测 Runner 或普通聊天入口。"
+  evidence:
+    - "target/step-5.1-focused.log；5,461 bytes；SHA-256=40CF3C39FD3DFB4D3A183A651000B80E3C07746B6B50E8518EF63FD09C1D534C"
+    - "target/step-5.1-full.log；55,351 bytes；SHA-256=EE9F7357684153E88AEDD3F73EA1C192E29F64BE66862DADD43A2BB9B4B5F72A"
+  test_correction: "首次聚焦运行有一个新增 Mapper 测试把外键方向写反；仅修正测试断言，生产实现未改，复跑后 25/25 通过。"
+  git_diff_check: "PASS；仅有 Git LF/CRLF 换行提示，没有空白错误。"
+  report: "eval/reports/S2_STEP_5_1.md"
+  not_done:
+    - "未核实/导入 BIRD 官方 Schema 语义描述；物理 Schema 存在不能替代官方描述。"
+    - "未采集/审查受控样例值，未用真实 formula_1 生成快照。"
+    - "未接入 Runner、DodoAgent、AgentController，未选择第二 db_id，未跑正式 20 题。"
+  acceptance: "ACCEPTED_2026-11-28；仅覆盖无数据库的评测 Schema 底层组件与单测，不代表 Step 5.2 或 S2 整体完成。"
+step_5_2_plan:
+  status: "STEP_5_2A_ACCEPTED_STEP_5_2B_ACCEPTED"
+  proposed_substep: "Step 5.2a：只读核实并取得锁定 revision 的官方 MySQL Schema 描述，审计其结构与 formula_1 覆盖情况；先不改 Java、不连接数据库。"
+  rationale: "现有镜像/dump 证据只能确认 formula_1 的物理 Schema；是否含 BIRD 官方表/列语义描述仍未核实。manifest 已锁定官方 baseline_inference/schemas/mysql.json 的路径、大小和 SHA-256。"
+  boundary:
+    - "只下载一个官方小文件，并保存到明确单文件路径；不下载数据库 dump，不拉取镜像层。"
+    - "不建立 SSH 隧道，不连接 formula_1 或管理库，不启动 Docker 容器，不修改 Java、业务入口或 application.yml。"
+    - "不接入 gold SQL，不采集样例值，不选题。"
+  files:
+    - "校验后新增 eval/datasets/bird/schema/mysql.json（官方锁定 revision 的原始 Schema 描述快照）"
+    - "修改 eval/datasets/bird/manifest.json（补充本地文件路径、实际大小/hash 和审计状态）"
+    - "新增 eval/reports/S2_STEP_5_2A.md"
+    - "更新 docs/evaluation/S2_HANDOFF.md"
+  procedure:
+    - "先用锁定 revision 的直接下载地址获取 baseline_inference/schemas/mysql.json，不使用 main 或未固定 revision。"
+    - "先写入 target/ 临时单文件；实测 76,862 bytes 且 SHA-256=5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce 后，才复制到正式路径。若大小或 hash 不一致，立即停止并报告。"
+    - "只读解析 JSON，记录实际结构、db_id 数、formula_1 出现次数、表/列数量及描述字段是否存在；结构未知部分标为待核实。"
+    - "把公式库的 13 个表名与已验收的 formula_1 物理表集合交叉核对；列级和数据库实际 comment 对照留给 Step 5.3。"
+    - "检查文件不含 gold SQL 或参考答案字段；更新 manifest 与报告，运行 git diff --check。"
+  expected_output: "一个来源可追溯、hash 可复算的官方 MySQL Schema 描述文件，以及 formula_1 结构与描述覆盖审计报告；尚不修改 Java。"
+  exit_condition: "结构可解析、锁定 hash 一致、formula_1 覆盖 13 表且无 gold SQL；若任一条件不满足，停止并报告，不进入 Step 5.2b。"
+  next_action: "向用户展示 Step 5.2a 实际结果并等待验收。"
+step_5_2a_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28，用户明确回复「批准 Step 5.2a」"
+  accepted_by_user: "2026-11-28，用户明确回复「验收通过 Step 5.2a」"
+  source:
+    revision: "5b256b5a9c17478f06ed6912612e9a14d17065c8"
+    path: "baseline_inference/schemas/mysql.json"
+    pinned: true
+  local_file: "eval/datasets/bird/schema/mysql.json"
+  size_bytes: 76862
+  sha256: "5B02CC1DCEF5D505687ED5E02964FE6C7708AA755E9ABC70A17A1243F858E0CE"
+  size_hash_match: true
+  root_structure: "JSON object: db_id -> schema text string"
+  db_count: 11
+  formula_1:
+    present: true
+    schema_text_length: 9647
+    create_table_count: 13
+    column_count: 94
+    primary_key_count: 13
+    foreign_key_count: 19
+    columns_with_description: 93
+    columns_with_comment_or_example: 94
+    fields_without_text_description:
+      - "alt"
+    columns_with_example_list: 94
+    independent_table_descriptions: 0
+    table_set_matches_verified_physical_schema: true
+    gold_sql_detected: false
+  security_scan: "SELECT/INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE 与 gold/answer/reference SQL 均 0 个匹配"
+  manifest_updated: true
+  manifest_parse: "PASS"
+  no_database_touched: true
+  no_ssh_tunnel: true
+  no_docker_operation: true
+  no_java_changed: true
+  no_prompt_import: true
+  report: "eval/reports/S2_STEP_5_2A.md"
+  risks:
+    - "官方文件只有字段级描述，没有独立表级描述。"
+    - "94 个字段都带官方示例列表，但 circuits.alt 只有示例、没有文字描述；示例尚未按受控样例策略审查或接入 Prompt。"
+    - "官方 Schema 是 DDL 风格文本，不是 Mschema 结构；Step 5.2b 仍需实现解析和严格校验。"
+  acceptance: "ACCEPTED_2026-11-28；只覆盖官方文件来源/hash/结构审计，不覆盖解析、描述合并、示例策略或真实列级核验。"
+step_5_2b_plan:
+  status: "STEP_5_2B_ACCEPTED_2026-11-28"
+  goal: "把官方 db_id→DDL 风格文本安全解析为结构化描述，并在不改变物理类型、主外键和样例策略的前提下，把字段描述严格合并到评测 Mschema；只做无数据库单测。"
+  rationale: "Step 5.2a 已证明官方文件可用，但文件不是 Mschema；直接塞入 Prompt 会失去表/字段边界校验。必须先建立受限解析器和严格合并层。"
+  expected_files:
+    new:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescription.java：官方单 db_id 描述模型。"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionParser.java：严格解析锁定 JSON 和单 db_id Schema 文本。"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionOverlay.java：按物理 Mschema 做严格表/列/键校验并合并字段描述。"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionParserTest.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionOverlayTest.java"
+      - "eval/reports/S2_STEP_5_2B.md"
+    modify:
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaTestFixtures.java（仅按需增加测试夹具）"
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "JSON 使用严格重复键检测，只选择调用方指定的 db_id；未知 db_id 或同一 db_id 冲突直接失败。"
+    - "只解析官方文件的固定 CREATE TABLE 子集，不实现通用 SQL parser；拒绝重复表/字段、未闭合括号、非 CREATE 语句、未加反引号标识符和无法识别的主外键行。"
+    - "字段描述与 `; example: [...]` 分离；本步只把描述用于合并，官方示例仅检查存在性/格式，不写入快照或 Prompt。"
+    - "合并时物理 Mschema 的 type/nullable/primaryKey/foreignKeys 保持权威；官方类型只作为待 Step 5.3 核对的审计信息。"
+    - "官方文件没有独立表级描述，因此不生成表业务含义；物理表注释为空时保持为空。"
+    - "字段注释：物理为空时使用官方描述；两者一致时保留；两者非空且冲突时失败，避免静默覆盖。"
+    - "严格核对 db_id、表集合、每表字段集合和主外键集合；任一缺表、多表、缺列、多列或键集合不一致整体失败。"
+  tests:
+    - "用真实官方文件解析 formula_1，断言 13 表/94 列/13 个主键约束/17 个主键列/19 外键/93 条文字描述/94 个示例，且 11 个 db_id 不串用。"
+    - "解析失败覆盖：未知 db_id、重复表、重复字段、畸形表块、非 CREATE 语句和未闭合示例字段。"
+    - "合并成功覆盖：描述写入、物理类型/可空性/主外键不变、官方示例未进入 Mschema、表注释不被编造。"
+    - "合并失败覆盖：db_id 不一致、缺表/多表、缺列/多列、主键集合不一致、外键集合不一致、物理与非空官方描述冲突。"
+    - "聚焦测试和全量 Maven 测试均无数据库；9 个既有环境门控跳过继续如实记录，不计为通过。"
+  boundary:
+    - "不连接 formula_1 或管理库、不建 SSH 隧道、不读取密码、不操作 Docker。"
+    - "不修改 SchemaProvider 接口、DodoAgent、AgentController、application.yml、业务默认 DataSource、Runner 或 Prompt。"
+    - "不采集受控样例、不把官方示例写入 Mschema、不调用 LLM、不选题。"
+  exit_condition: "解析器与合并层在真实官方文件和合成反例上全部测试通过；若发现格式假设不成立，保留真实失败并停止，不降级为静默跳过。"
+step_5_2b_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28，用户明确回复「批准 Step 5.2b」"
+  compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+  focused_tests: "12 run / 0 failures / 0 errors / 0 skipped"
+  focused_classes:
+    - "BirdSchemaDescriptionParserTest: 7"
+    - "EvaluationSchemaDescriptionOverlayTest: 5"
+  full_tests: "153 run / 0 failures / 0 errors / 9 skipped"
+  skipped: "Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  new_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescription.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionParser.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionOverlay.java"
+  new_test_files:
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionParserTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionOverlayTest.java"
+  parser_facts:
+    - "官方文件只选择指定 db_id；严格 JSON 重复键检测通过。"
+    - "formula_1 实测 13 表 / 94 列 / 17 个主键列 / 19 外键 / 93 条文字描述 / 94 个示例。"
+    - "circuits.alt 的描述为空、rawExamples=[]；官方示例没有进入 Mschema。"
+  overlay_guarantees:
+    - "物理 type/nullable/primaryKey/foreignKeys、表注释和物理 examples 保持不变。"
+    - "物理字段描述为空时合并官方描述；两者非空且冲突时整体失败。"
+    - "db_id、表集合、字段集合、主键集合或外键集合不一致整体失败。"
+  audit_correction: "Step 5.2a 的 94/94 描述口径已修正为 93/94 文字描述、94/94 示例；13 表/94 列/19 外键不变。"
+  test_correction: "首次聚焦运行有 1 个测试把主键列数 17 误当主键约束数 13；生产实现未变，修正测试后 12/12 通过。"
+  boundaries:
+    - "未连接数据库、未建 SSH 隧道、未操作 Docker、未读取密码、未调用 LLM。"
+    - "未修改 SchemaProvider、EvaluationSchemaService、EvaluationSchemaSnapshot、BirdSchemaProvider、DodoAgent、AgentController、application.yml 或业务 DataSource。"
+    - "解析器/合并层尚未接入 Service/Snapshot/Provider/Runner，官方示例未进入 Prompt。"
+  evidence:
+    - "target/step-5.2b-focused.log；3,986 bytes；SHA-256=AEFFFE030D2F8317F0DBA30301789655B1C7B7DB67B46FEC7E49DF6177EA8FDC"
+    - "target/step-5.2b-full.log；55,877 bytes；SHA-256=04C824F70C42D9764EC667FFE9F787A3181C61E5FD4F5615A46AE0486EA80B65"
+  diff_check: "PASS（exit 0；仅 LF/CRLF 换行提示，无空白错误）"
+  report: "eval/reports/S2_STEP_5_2B.md"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 5.2b」。仅覆盖严格解析器和描述合并层及无数据库单测，不覆盖描述型快照装配、真实库列级核验或第二 db_id。"
+  next_action: "Step 5.2c 已验收；Step 5.3a 方案已展示，等待用户批准后再连接真实 formula_1。"
+
+step_5_2c_plan:
+  status: "STEP_5_2C_ACCEPTED_2026-11-28"
+  goal: "把锁定的 BIRD 官方 Schema 描述接入评测 Schema 快照链路：文件大小/hash 先验、按目标 db_id 选择、规范表合并、独立 artifact policy、确定性 hash/缓存隔离和 Provider 输出，全部用无数据库测试验证。"
+  rationale: "Step 5.2b 只有独立解析器和合并器，尚未形成可缓存的描述型快照；若直接把解析结果塞给 Prompt，会绕过文件来源校验、目标绑定和缓存语义。先完成受控装配，再做真实库列级核验。"
+  expected_files:
+    new:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionCatalog.java：读取锁定文件的同一份字节、校验大小/SHA-256、按 db_id 严格解析并做实例级缓存。"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionCatalogTest.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionIntegrationTest.java"
+      - "eval/reports/S2_STEP_5_2C.md"
+    modify:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java：增加显式描述目录参数的快照方法，不改变现有 metadata-only 方法。"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSnapshot.java：增加 `metadata-plus-official-descriptions-v1` policy 常量。"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionOverlay.java：仅澄清输入是已规范化的基础 Schema，不改变合并语义。"
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "描述目录只接受显式 Path、期望大小和期望 SHA-256；读取一次字节并先校验，再用同一字节内容解析，避免校验后文件被替换。"
+    - "只按 `EvaluationExecutionContext.dbId()` 选择官方描述；目录实例只做本实例缓存，不使用静态或全局跨目标缓存。"
+    - "先在 `EvaluationSchemaService` 中完成物理 Schema 自省和规范表名映射，再把规范化 Schema 与官方描述合并；避免物理表前缀与官方表名不一致。"
+    - "官方字段描述只写入 `Mschema` comment；物理类型、可空性、主外键、表注释和物理样例保持权威，官方类型仍不入快照，官方 rawExamples 不入 Mschema/Prompt。"
+    - "新快照使用独立 policy `metadata-plus-official-descriptions-v1`；Schema hash 自动包含合并后的 comment，缓存键继续由目标、db_id、数据版本、引擎、Schema hash 和 policy 隔离。"
+    - "`BirdSchemaProvider` 不需要新增数据入口，继续只渲染绑定快照；新增集成测试证明官方描述可见，而官方示例不可见。"
+  tests:
+    - "用真实 `eval/datasets/bird/schema/mysql.json` 和锁定大小/hash 构造目录，确认只读成功且同一实例重复选择稳定；大小或 hash 不符时在解析前失败。"
+    - "分别选择 `formula_1` 与 `student_club`，断言表集合不同且不串用；未知 db_id 明确失败。"
+    - "用带物理前缀的 13 表合成 Mschema 和身份映射反例验证：先规范化再合并，官方 `formula_1` 描述可完整覆盖 93/94 字段，`circuits.alt` 仍为空描述。"
+    - "断言描述型快照与 metadata-only 快照的 schemaHash、artifactPolicy、cacheKey 均不同，`EvaluationSchemaCache` 可同时保存且不碰撞；重复导出的 hash 一致。"
+    - "通过 `BirdSchemaProvider` 断言真实官方描述可见，`example:` 和官方样例值不可见，业务 Sakila 文本不出现。"
+    - "运行聚焦测试和全量 Maven 测试；既有环境门控跳过项不计为通过。"
+  boundary:
+    - "不连接 formula_1 或管理库、不建 SSH 隧道、不读取密码、不操作 Docker、不导入数据、不执行 SQL。"
+    - "不修改 SchemaProvider 接口、主 DataSource、application.yml、DodoAgent、AgentController、Runner、Prompt 或业务入口。"
+    - "不把官方示例导入 Mschema 或 Prompt，不调用 LLM，不选题，不开始 Step 5.3 的真实库列级核对。"
+    - "本步使用合成物理 Schema 只验证装配逻辑，不作为真实数据库列级一致性的证据。"
+  expected_artifacts:
+    - "锁定文件校验通过且按 db_id 隔离的官方描述目录。"
+    - "带独立 policy、确定性 hash 和缓存键的官方描述型 Schema 快照。"
+    - "Provider 可见描述但不可见官方示例的集成测试证据。"
+    - "`eval/reports/S2_STEP_5_2C.md` 与更新的交接记录。"
+  validation: "聚焦与全量测试通过；真实文件 hash、聚焦/全量日志 hash、git diff --check 和所有边界声明写入报告；测试通过后状态仍为 PENDING_HUMAN，等待用户验收。"
+  exit_condition: "官方描述能够从锁定文件按目标 db_id 安全装配到快照，hash/cache/Provider 行为有真实文件与合成反例测试；任一 hash、db_id、表/字段/键集合或描述冲突失败时整体失败，不静默降级。"
+
+step_5_2c_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28，用户明确回复「批准 Step 5.2c」"
+  compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+  focused_tests: "5 run / 0 failures / 0 errors / 0 skipped"
+  focused_classes:
+    - "BirdSchemaDescriptionCatalogTest: 4"
+    - "EvaluationSchemaDescriptionIntegrationTest: 1"
+  full_tests: "158 run / 0 failures / 0 errors / 9 skipped"
+  skipped: "Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  new_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionCatalog.java"
+  modified_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSnapshot.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionOverlay.java"
+  new_test_files:
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdSchemaDescriptionCatalogTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaDescriptionIntegrationTest.java"
+  locked_source:
+    - "eval/datasets/bird/schema/mysql.json；76,862 bytes；SHA-256=5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce"
+  verified_behavior:
+    - "文件大小/hash 先验，校验与解析使用同一份内存字节；按 db_id 选择，实例内缓存，不跨目标回退。"
+    - "先规范化物理表名，再合并官方描述；formula_1 的 93/94 字段获得文字描述，circuits.alt 保持空描述。"
+    - "官方类型与 rawExamples 未进入快照；Provider 输出官方文字描述，但不出现 example:、Sepang International Circuit 或 Sakila。"
+    - "描述型快照与 metadata-only 快照的 schemaHash、artifactPolicy、cacheKey 不同；两者可同时缓存且不碰撞，重复导出 hash 一致。"
+  boundaries:
+    - "未连接数据库、未建 SSH 隧道、未操作 Docker、未读取密码、未调用 LLM。"
+    - "未修改 SchemaProvider 接口、主 DataSource、application.yml、DodoAgent、AgentController、Runner 或 Prompt。"
+    - "集成测试使用由官方描述构造的合成物理 Schema，只证明装配逻辑，不证明真实数据库列级一致性。"
+  evidence:
+    - "target/step-5.2c-focused-final.log；4,010 bytes；SHA-256=34C21AA14683A42365BC31C0CEBC500FC98799BE5548AF6CCF2E23F6FFF20622"
+    - "target/step-5.2c-full.log；56,413 bytes；SHA-256=BA441A1957B098664618049D1515F53A114328CAA2B48326CD27FBA475909F0E"
+  diff_check: "PASS（exit 0；仅 LF/CRLF 换行提示，无空白错误）"
+  report: "eval/reports/S2_STEP_5_2C.md"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 5.2c」。仅覆盖无数据库的描述目录、描述型快照、policy、hash/cache 和 Provider 输出，不覆盖真实库列级一致性、第二 db_id、Runner 或正式 20 题。"
+  next_action: "向用户展示 Step 5.3a 拟议方案并等待批准；未批准前不连接真实 formula_1、不建 SSH 隧道、不新增联库测试。"
+
+step_5_3a_plan:
+  status: "STEP_5_3A_ACCEPTED_2026-11-28"
+  goal: "对真实 formula_1 做只读列级核验：确认 13 表/94 列/19 外键，逐列对照官方类型与 information_schema.COLUMN_TYPE，并用真实数据库元数据生成描述型快照。"
+  rationale: "Step 5.2c 使用合成物理 Schema 证明装配逻辑，尚未证明真实数据库的列名、类型、主键和外键与锁定官方 Schema 一致。必须先取得真实只读证据，才能进入受控样例或第二个 db_id。"
+  expected_files:
+    new:
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/Formula1SchemaParityJdbcSmokeTest.java：环境门控的真实只读列级一致性测试。"
+      - "eval/reports/S2_STEP_5_3A.md"
+    modify:
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "复用现有 EvaluationTargetRegistry、EvaluationDataSourceManager、MschemaIntrospector 和 BirdSchemaDescriptionCatalog，不新增业务入口或主 DataSource 路径。"
+    - "测试先通过真实只读连接生成 metadata-only 与 official-description 两种快照；描述型快照必须成功，借此校验 13 表、94 字段、主键集合和每个外键元组完全一致。"
+    - "通过 information_schema.COLUMNS 读取同一连接的 TABLE_NAME/COLUMN_NAME/COLUMN_TYPE/IS_NULLABLE/COLUMN_KEY，不读取业务行或样例值。"
+    - "官方类型按低值分布锁定为 int 53、varchar(256) 16、text 17、double 6、date 2；对照只允许大小写、首尾空白和连续空白规范化，不做 int→bigint、varchar→text 等语义别名放宽。"
+    - "任一个 COLUMN_TYPE 不一致时收集全部差异后失败，不能静默映射或跳过；若真实结果与官方文件冲突，保留失败并停止。"
+    - "93/94 字段应获得官方文字描述，circuits.alt 保持空描述；官方 rawExamples 仍不得进入 Mschema 或 Provider。"
+    - "IS_NULLABLE 与 COLUMN_KEY 只作为真实观测记录；官方 Schema 未声明完整可空性规则，因此不声称完成官方可空性一致性验收。"
+  transport:
+    - "执行前只读确认服务器容器 bird_formula1_eval_v2 为 running、仅服务器 loopback 13307 监听，且本机 13307 未被其他进程占用；若占用则停止，不终止未知进程。"
+    - "通过现有 SSH 凭据建立仅本机 127.0.0.1:13307 的转发，不使用公网 13307，不修改 Docker 端口、容器、镜像或卷。"
+    - "服务器临时密码文件放 /tmp/bird_ro_password.step5.3a，权限 600；再复制到仓库外 $env:USERPROFILE\\.dodo-eval\\bird_ro_password.step5.3a。全程不打印密码，不写入仓库或命令参数。"
+    - "测试环境只注入 BIRD_EVAL_TARGET_ID/BIRD_EVAL_JDBC_URL/BIRD_EVAL_DB_USER/BIRD_EVAL_DB_PASSWORD_FILE；使用 bird_ro 只读账号。"
+  verification:
+    - "真实聚焦测试预期 1 run / 0 failures / 0 errors / 0 skipped；若出现类型差异，如实记录全部差异，不把失败改写为通过。"
+    - "测试后关闭 SSH 隧道并确认本机 13307 不再监听；按明确单文件路径删除本地和服务器临时密码文件，并确认不存在。"
+    - "随后在无 BIRD_EVAL_*、无隧道的进程运行全量测试，预计 159 run / 9 个既有跳过 + 1 个新联库门控跳过，共 10 skipped；跳过不计为通过。"
+    - "记录真实描述型快照 Schema hash、实际类型分布、表/列/主外键计数、测试日志大小/hash 和 git diff --check。"
+  boundary:
+    - "不执行 DDL/DML、不创建临时表、不采集业务行或样例值、不读取 gold。"
+    - "不访问管理库 13306、不查询 mysql.user、不连接第二个 db_id，不开始受控样例、Runner、Prompt 或 20 题。"
+    - "不修改生产代码、SchemaProvider 接口、主 DataSource、application.yml、DodoAgent 或 AgentController。"
+  expected_artifacts:
+    - "真实 formula_1 的 94 列类型对照结果及任何差异清单。"
+    - "真实元数据生成的描述型快照 hash 与 13/94/19 结构证据。"
+    - "无数据库全量测试结果及清理证据。"
+    - "eval/reports/S2_STEP_5_3A.md 与更新的交接记录。"
+  exit_condition: "真实只读连接的 13 表、94 列、19 外键、官方类型分布和描述型快照全部有可复核证据；存在任一差异时保留失败并停止，不进入 Step 5.3b 或 Step 6。"
+
+step_5_3a_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28，用户明确回复「批准 Step 5.3a」"
+  accepted_by_user: "2026-11-28，用户明确回复「验收通过 Step 5.3a」"
+  new_test_file: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/Formula1SchemaParityJdbcSmokeTest.java"
+  test_file_sha256: "5e04c3deddd1125ece39160b8f1f44fa6f9847ee6f0ffa63ca5ba2db9ad49599"
+  locked_source: "eval/datasets/bird/schema/mysql.json；76,862 bytes；SHA-256=5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce"
+  preflight:
+    - "server_hostname=lavm-h22qo14fh5；container=bird_formula1_eval_v2；status=running。"
+    - "容器镜像 ID=sha256:e940e93be26b7b609719310aac32c64fde819169406b22d412884f435c1126bf；仅 127.0.0.1:13307 -> 3306/tcp。"
+    - "服务器仅监听 127.0.0.1:13307；本机测试前 13307 未监听；容器密码文件可读。"
+  gate: "1 run / 0 failures / 0 errors / 1 skipped，未注入 BIRD_EVAL_* 时不会误连库。"
+  focused_tests: "1 run / 0 failures / 0 errors / 0 skipped"
+  focused_class:
+    - "Formula1SchemaParityJdbcSmokeTest: 1"
+  real_observations:
+    - "database=formula_1；current_user 前缀 bird_ro@；connection_read_only=true；mysql_version=8.4.0。"
+    - "tables=13；columns=94；foreignKeys=19；descriptions=93；circuits.alt 描述为空。"
+    - "types={date=2, double=6, int=53, text=17, varchar(256)=16}；94/94 COLUMN_TYPE 与官方 Schema 一致，无差异清单。"
+    - "nullable={NO=59, YES=35}；columnKeys={=57, MUL=15, PRI=17, UNI=5}；两项仅为真实观测，不声称完成官方可空性/列键一致性验收。"
+    - "schemaHash=a8ccbeb2e361b2e74cede80785ea0010506c2247dc4cff1f8f8f62345ea19b88。"
+    - "13/13 主键列集合一致；19/19 外键元组一致；官方示例未进入 Mschema。"
+  cleanup: "SSH 隧道已关闭；本机 13307 不再监听；本地与服务器临时密码文件均按明确单文件路径删除并复核不存在；未删除或修改容器、镜像、网络或数据卷。"
+  full_tests: "159 run / 0 failures / 0 errors / 10 skipped"
+  skipped: "Formula1SchemaParityJdbcSmokeTest 1 + Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  evidence:
+    - "target/step-5.3a-gate.log；2,838 bytes；SHA-256=144E01098242E7D036B488D1D23D7D5B33F4EDE0E9C5012A36C7AEBD96A9F23C"
+    - "target/step-5.3a-focused-real.log；4,204 bytes；SHA-256=1F0D5D1C53EA8702E53A308C6B18DBD324F257E017854D664EC687D93EE55AD3"
+    - "target/step-5.3a-full.log；56,673 bytes；SHA-256=297592AC976AEEF7ACAC8CF6A1FC730FEC6D37E01ADEC91565F38C0454A02202"
+  diff_check: "PASS（exit 0；仅 LF/CRLF 换行提示，无空白错误）"
+  report: "eval/reports/S2_STEP_5_3A.md"
+  boundaries:
+    - "未执行 DDL/DML、未创建临时表、未采集业务行或样例值、未读取 gold。"
+    - "未访问管理库 13306、未查询 mysql.user、未连接第二个 db_id。"
+    - "未修改生产代码、SchemaProvider 接口、主 DataSource、application.yml、DodoAgent、AgentController、Runner 或 Prompt。"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 5.3a」。本步仅覆盖真实只读列级核验、主外键与官方类型一致性、描述型快照 hash、清理和无数据库全量测试，不表示第二个 db_id、受控样例、Runner 或正式 20 题已完成。"
+  next_action: "等待用户指示下一步；未获新批准前不进入 Step 5.3b、受控样例、第二个 db_id、Runner 或正式 20 题。"
+
+step_5_3b1_plan:
+  status: "STEP_5_3B1_ACCEPTED_2026-11-28"
+  goal: "为 formula_1 的后续受控样例采集建立可测试、可审计的无数据库实现：显式预算、列类型与敏感列过滤、确定性查询、值清洗、fail-closed、独立 artifact policy 及 Service 装配。"
+  rationale: "Step 5.3a 已证明真实元数据与官方 Schema 一致，但还没有任何样例值进入 Prompt 的受控路径。若直接在真实库上试查询或把官方 rawExamples 塞入 Mschema，会绕过预算、敏感列过滤、目标绑定和缓存语义。先用 Mock JDBC 固化行为，再在下一步单独批准真实只读采集。"
+  expected_files:
+    new:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSamplePolicy.java：四项正数预算及默认值 3/30/120/2s。"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSampleCollector.java：评测专用、有界、fail-closed 的样例采集器。"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSamplePolicyTest.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSampleCollectorTest.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaTargetSamplesIntegrationTest.java"
+      - "eval/reports/S2_STEP_5_3B1.md"
+    modify:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSnapshot.java：新增 metadata-plus-official-descriptions-and-target-samples-v1 policy。"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java：新增描述加目标样例的快照装配方法，并修正过期类注释。"
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "只采集 VARCHAR/CHAR/ENUM/SET/TINYTEXT/TEXT/MEDIUMTEXT；按表名+列名规范化 token 跳过密码、密钥、token、邮箱、电话、地址、证件号、银行卡等疑似敏感列。"
+    - "采集顺序按表名、列名排序；每列执行 SELECT DISTINCT ... WHERE ... IS NOT NULL ORDER BY ... LIMIT n；标识符反引号转义。"
+    - "连接显式只读，Statement 设置 query timeout 和 max rows；值 trim、去空、拒绝超长及控制/格式/换行字符，去重排序。"
+    - "全库预算耗尽即停止；任一应采集列 SQL 失败时整体失败，不返回部分样例。"
+    - "Service 先在物理表名下采集，再映射规范表名并合并官方描述；新快照使用独立 policy，hash/cacheKey 与 metadata-only、描述型快照隔离。"
+    - "官方 rawExamples 不进入 Mschema/Prompt；样例只写入物理字段的 examples，供 Provider 渲染。"
+  tests:
+    - "预算默认值和四项非正数拒绝。"
+    - "文本列采集、INT/敏感列跳过、旧 examples 清空、SQL/只读/timeout/maxRows 断言。"
+    - "全库预算和稳定顺序；任一列 SQL 失败时整体失败。"
+    - "三种快照 hash/cacheKey 不同且可同时缓存；Provider 可见目标样例和官方描述，但不可见官方 rawExamples 与物理表前缀。"
+    - "运行聚焦测试和全量 Maven 测试；既有环境门控跳过项不计为通过。"
+  boundary:
+    - "不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不采集或保存真实 formula_1 值。"
+    - "不修改业务 MschemaIntrospector、SchemaProvider 接口、BirdSchemaProvider 业务入口、主 DataSource、application.yml、DodoAgent、AgentController。"
+    - "不使用 gold SQL，不把官方 rawExamples 写入 Mschema 或 Prompt，不调用 LLM，不选题。"
+    - "不进入 Step 5.3b2、第二个 db_id、Runner 或正式 20 题。"
+  expected_artifacts:
+    - "有界、确定性、fail-closed 的评测样例策略与采集器。"
+    - "独立 policy 的描述加目标样例快照和 hash/cache/Provider 隔离证据。"
+    - "7 个无数据库测试、全量测试结果和日志指纹。"
+    - "eval/reports/S2_STEP_5_3B1.md 与更新后的交接记录。"
+  validation: "聚焦测试与无数据库全量测试通过；日志大小/SHA-256、git diff --check 和边界声明写入报告；测试后状态为 EXECUTED_PENDING_HUMAN，等待用户验收。"
+  exit_condition: "样例采集的类型/敏感列过滤、预算、确定性、清洗、fail-closed、快照隔离和 Provider 输出均有测试证据；任一过滤或失败路径不成立时保持失败，不进入真实采集。"
+
+step_5_3b1_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28，用户明确回复「批准 Step 5.3b1」"
+  accepted_by_user: "2026-11-28，用户明确回复「验收通过 Step 5.3b1」"
+  compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+  focused_tests: "7 run / 0 failures / 0 errors / 0 skipped"
+  focused_classes:
+    - "EvaluationSamplePolicyTest: 2"
+    - "EvaluationSchemaSampleCollectorTest: 4"
+    - "EvaluationSchemaTargetSamplesIntegrationTest: 1"
+  full_tests: "166 run / 0 failures / 0 errors / 10 skipped"
+  skipped: "Formula1SchemaParityJdbcSmokeTest 1 + Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  new_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSamplePolicy.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSampleCollector.java"
+  modified_production_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSnapshot.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java"
+  new_test_files:
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSamplePolicyTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaSampleCollectorTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaTargetSamplesIntegrationTest.java"
+  verified_behavior:
+    - "默认预算 3 值/列、30 code points、120 总值、2s 超时；非正数预算拒绝。"
+    - "只采集文本类字段；敏感词根列与 INT 列不查询；无可采集列时不打开连接。"
+    - "SQL 使用 DISTINCT/IS NOT NULL/ORDER BY/LIMIT，连接只读，Statement 设置 timeout 与 max rows；值 trim、去空、去重排序、拒绝超长和控制字符。"
+    - "全库预算按稳定表列顺序生效；任一应采集列失败时整体失败并保留表列定位。"
+    - "描述加目标样例快照 policy 为 metadata-plus-official-descriptions-and-target-samples-v1；与 metadata-only、描述型快照的 schemaHash/cacheKey 不同且可同时缓存。"
+    - "Provider 可见目标样例和官方描述，不可见官方 rawExamples（Sepang 标记）与物理表前缀。"
+  boundaries:
+    - "只用 Mock JDBC 与合成 Mschema；未连接数据库、未建 SSH 隧道、未读取密码、未操作 Docker、未采集真实 formula_1 样例值。"
+    - "未修改业务 MschemaIntrospector、SchemaProvider 接口、BirdSchemaProvider 业务入口、主 DataSource、application.yml、DodoAgent 或 AgentController。"
+    - "未使用 gold SQL，未把官方 rawExamples 写入 Mschema/Prompt，未调用 LLM，未选题。"
+    - "未进入 Step 5.3b2、第二个 db_id、Runner 或正式 20 题。"
+  evidence:
+    - "target/step-5.3b1-focused-final.log；5,153 bytes；SHA-256=BD635D47F9E7B4B2778A5CF3312C555DC2A2C90F02C6F37C41DA633144CADB23"
+    - "target/step-5.3b1-full.log；57,468 bytes；SHA-256=2622386EB0AD78FD5272DB0D3408A6E922812FB856A5AEEBEA5FE419AE38C8E9"
+  diff_check: "PASS（exit 0；仅 LF/CRLF 换行提示，无空白错误）"
+  report: "eval/reports/S2_STEP_5_3B1.md"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 5.3b1」。仅覆盖 Mock JDBC 下的采集与装配行为，不证明真实 formula_1 样例质量、敏感列覆盖、权限或代表性。"
+  next_action: "向用户展示 Step 5.3b2 拟议方案并等待批准；未批准前不连接真实 formula_1、不建 SSH 隧道、不采集真实样例值。"
+
+step_5_3b2_plan:
+  status: "STEP_5_3B2_ACCEPTED_2026-11-28"
+  goal: "在真实 formula_1 只读目标上验证受控样例采集：用默认预算生成描述加目标样例快照，审计样例数量/长度/排序/去重/类型边界，并证明样例值来自真实目标而非官方 rawExamples。"
+  rationale: "Step 5.3b1 只用 Mock JDBC 证明实现逻辑，不能证明真实库的可读权限、实际样例分布、查询耗时、清洗后的结果或 Provider 输出。Step 5 要求通过现有 SchemaProvider 接入受控样例，因此需要在明确批准后做一次有界真实只读验证。"
+  expected_files:
+    new:
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/Formula1TargetSamplesJdbcSmokeTest.java：环境门控的真实只读样例采集测试。"
+      - "eval/reports/S2_STEP_5_3B2.md"
+    modify:
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "复用 EvaluationTargetRegistry.fromEnvironment、EvaluationTargetResolver、EvaluationDataSourceManager、MschemaIntrospector、EvaluationSchemaService、BirdSchemaDescriptionCatalog、EvaluationSamplePolicy.DEFAULT 和 EvaluationSchemaSampleCollector，不新增业务入口。"
+    - "测试调用 snapshotMetadataWithOfficialDescriptionsAndTargetSamples，一次生成描述加目标样例快照；同时生成 metadata-only 与描述型快照，断言三种 schemaHash/cacheKey 不同。"
+    - "断言 13 表/94 列/19 外键/93 条官方描述，circuits.alt 仍为空描述；官方 rawExamples 不进入 Mschema。"
+    - "断言只有文本类字段可能带样例；每列最多 3 个值、每值最多 30 code points、全库最多 120 个值；每个字段的值已排序、去重、非空，且不含换行/控制/格式字符。"
+    - "对抽样列做同 SQL 的直接查询对照，证明快照样例来自真实 formula_1；失败信息只输出表名/列名/计数/长度，不输出样例值。"
+    - "Provider 输出断言包含官方描述和 Examples 标记；缓存可按键取回同一快照。日志只输出聚合统计和 hash，不打印样例值。"
+  transport:
+    - "执行前只读确认服务器容器 bird_formula1_eval_v2 为 running、仅服务器 loopback 13307 监听、本机 13307 未被占用；若被占用则停止，不终止未知进程。"
+    - "通过现有 SSH 凭据建立仅绑定本机 127.0.0.1:13307 的转发，不使用公网 13307，不修改 Docker 端口/容器/镜像/卷。"
+    - "服务器临时密码文件使用明确单文件路径 /tmp/bird_ro_password.step5.3b2，权限 600；复制到仓库外 $env:USERPROFILE\\.dodo-eval\\bird_ro_password.step5.3b2。全程不打印密码，不写入仓库或命令参数。"
+    - "只注入 BIRD_EVAL_TARGET_ID/BIRD_EVAL_JDBC_URL/BIRD_EVAL_DB_USER/BIRD_EVAL_DB_PASSWORD_FILE；使用 bird_ro 只读账号。"
+  verification:
+    - "真实聚焦测试预期 1 run / 0 failures / 0 errors / 0 skipped；若样例分布或清洗结果与预期不符，保留真实结果并停止，不改测试迁就通过。"
+    - "记录 sampledColumns、sampledValues、每列 0/1/2/3 值分布、最大 code points、schemaHash、耗时和失败列；不记录样例原文。"
+    - "测试后关闭 SSH 隧道并确认本机 13307 不再监听；按明确单文件路径删除本地和服务器临时密码文件并复核不存在。"
+    - "随后在无 BIRD_EVAL_*、无隧道的进程运行全量测试；新增 1 个环境门控跳过，预计 167 run / 0 failures / 0 errors / 11 skipped，跳过不计为通过。"
+    - "记录聚焦/全量日志大小与 SHA-256、git diff --check，并更新报告和交接记录。"
+  boundary:
+    - "不执行 DDL/DML、不创建临时表、不导入数据、不读取 gold 或参考 SQL、不访问管理库 13306、不连接第二个 db_id。"
+    - "不修改生产代码、业务 MschemaIntrospector、SchemaProvider 接口、BirdSchemaProvider 业务入口、主 DataSource、application.yml、DodoAgent、AgentController、Runner 或 Prompt。"
+    - "不把样例值写入仓库、报告或日志；不把官方 rawExamples 当作样例来源；不调用 LLM、不选题、不跑正式 20 题。"
+    - "若真实测试暴露生产代码缺陷，停止并展示证据，等待单独批准后再改代码。"
+  expected_artifacts:
+    - "真实 formula_1 的描述加目标样例快照 hash 与聚合样例统计。"
+    - "样例来源对照、预算/长度/排序/去重/类型边界和 Provider 输出证据。"
+    - "隧道关闭、临时凭据清理、无数据库全量测试和日志指纹。"
+    - "eval/reports/S2_STEP_5_3B2.md 与更新后的交接记录。"
+  exit_condition: "真实只读测试证明受控样例确实来自 formula_1，且预算、类型边界、清洗、排序去重、描述合并、hash/cache 和 Provider 输出均符合约束；任一约束失败或出现未批准的数据访问时停止。"
+
+step_5_3b2_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28，用户明确回复「批准 Step 5.3b2」"
+  accepted_by_user: "2026-11-28，用户明确回复「验收通过 Step 5.3b2」"
+  new_test_file: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/Formula1TargetSamplesJdbcSmokeTest.java"
+  test_file_size: "16,291 bytes"
+  test_file_sha256: "C77781275F9DA0C7940B9744610A39C0150270CD38C28A854B984E7165CC4610"
+  locked_source: "eval/datasets/bird/schema/mysql.json；76,862 bytes；SHA-256=5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce"
+  preflight:
+    - "server_hostname=lavm-h22qo14fh5；container=bird_formula1_eval_v2；status=running；restart=unless-stopped。"
+    - "仅 127.0.0.1:13307 -> 3306/tcp；本机 13307 测试前未监听；服务器与本机临时密码文件均为 49 bytes。"
+  gate: "1 run / 0 failures / 0 errors / 1 skipped，未注入 BIRD_EVAL_* 时不会误连库。"
+  focused_tests: "1 run / 0 failures / 0 errors / 0 skipped"
+  focused_class:
+    - "Formula1TargetSamplesJdbcSmokeTest: 1"
+  real_observations:
+    - "database=formula_1；current_user 前缀 bird_ro@；connection_read_only=true；mysql_version=8.4.0。"
+    - "schemaHash=ee552465c429e6653bb41c77ca882f3b6e69a6ff0585776dc8b72406ec78b16d。"
+    - "tables=13；columns=94；foreignKeys=19；descriptions=93；circuits.alt 描述为空。"
+    - "eligibleColumns=33（text 17 + varchar(256) 16）；sampledColumns=28；totalValues=80；maxValuesPerColumn=3；maxCodePoints=23；elapsedMs=20585。"
+    - "非文本字段无样例；样例均排序、去重、非空、无控制/换行字符，未超过每列 3 个、全库 120 个和单值 30 code points 预算。"
+  provenance: "circuits.name、constructors.name、drivers.surname、status.status 四列与同 SQL 直接查询结果完全一致，证明样例来自真实 formula_1，不是官方 rawExamples；日志未输出样例原文。"
+  snapshot_guarantees:
+    - "metadata-only、描述型、描述加样例三种 schemaHash 互不相同；描述型与描述加样例 cacheKey 不同。"
+    - "EvaluationSchemaCache 可按 combined.cacheKey 取回同一快照。"
+    - "BirdSchemaProvider 输出包含 Examples: [ 和官方描述 full name of circuit。"
+  first_run_correction: "首次真实运行失败于测试自身预期 34 列，实际 33 列；Step 5.3a 已实测 text=17、varchar(256)=16，故只修正测试预期并重跑，生产代码未改。首次失败日志已被成功运行覆盖，未单独保留文件。"
+  cleanup: "SSH 隧道已关闭；本机 13307 不再监听；本地与服务器临时密码文件均按明确单文件路径删除并复核不存在；容器仍 running、restart=unless-stopped、仅 127.0.0.1:13307->3306/tcp；未删除或修改容器、镜像、网络、数据卷，未执行 prune。"
+  full_tests: "167 run / 0 failures / 0 errors / 11 skipped"
+  skipped: "Formula1SchemaParityJdbcSmokeTest 1 + Formula1TargetSamplesJdbcSmokeTest 1 + Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  evidence:
+    - "target/step-5.3b2-gate.log；2,840 bytes；SHA-256=79BB8A254BBC04EC6E7814A18A9FFF3A93945465497CED7B7ECC3FF5D89661D2"
+    - "target/step-5.3b2-focused-real.log；5,082 bytes；SHA-256=180A07CFE4635DAD4A13E1A0224646F7776E723366F38C7232EBF35D52EA0357"
+    - "target/step-5.3b2-full.log；57,733 bytes；SHA-256=9E29D006BB171806380194F572492F7E45541A0DAFC1993A8FC3852AC00A616C"
+  diff_check: "PASS（exit 0；仅 LF/CRLF 换行提示，无空白错误）"
+  report: "eval/reports/S2_STEP_5_3B2.md"
+  boundaries:
+    - "只读取真实 formula_1 的元数据和有界文本样例；未执行 DDL/DML、未导入数据、未读取 gold、未访问管理库 13306、未连接第二个 db_id。"
+    - "未修改生产代码、业务 MschemaIntrospector、SchemaProvider 接口、BirdSchemaProvider 业务入口、主 DataSource、application.yml、DodoAgent、AgentController、Runner 或 Prompt。"
+    - "样例值未写入仓库、报告或日志；未调用 LLM、未选题、未跑正式 20 题。"
+  risks:
+    - "33 个文本类候选列中有 5 列没有样例；本次只记录聚合数量，未逐列分类原因。"
+    - "未人工逐值审查 80 个样例；敏感列判断仍是名称启发式，不能替代完整数据分类。"
+    - "仅覆盖 formula_1，不覆盖第二个 db_id、Runner、Prompt 或正式 20 题。"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 5.3b2」。仅覆盖真实 formula_1 受控样例采集与清理，不表示第二个 db_id、Runner、Prompt 或正式 20 题已完成。"
+  next_action: "向用户展示 Step 6.1 拟议方案并等待批准；未批准前不修改生产代码、不接入 Runner/Prompt、不进入第二个 db_id 或正式 20 题。"
+
+step_6_1_plan:
+  status: "PROPOSED_AWAITING_APPROVAL"
+  goal: "在不修改生产代码的前提下，盘点 BIRD 提示词可能接触到的业务内容，并用无数据库契约测试锁定当前评测 SchemaProvider 的表集合隔离；同时记录业务 MSchema 样例的潜在越权风险，供下一步决策。"
+  rationale: "Step 5.3b2 已证明评测 Schema 快照能读取真实 formula_1，但尚未把它接入任何 Agent/Prompt。当前业务入口仍是 YAML Sakila 模式，包含 Sakila 表、术语表、currentTime 规则和业务工具；若直接把 DodoAgent 用于 BIRD，会把业务内容带进提示词。先审计并锁定隔离边界，再做生产改造。"
+  expected_files:
+    new:
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/BirdPromptIsolationContractTest.java：合成 13 表 formula_1 快照，验证 BirdSchemaProvider 只暴露目标表、拒绝管理表，且不出现 Sakila 术语。"
+      - "eval/reports/S2_STEP_6_1.md：泄漏面矩阵、当前证据、风险和下一步建议。"
+    modify:
+      - "docs/evaluation/S2_HANDOFF.md"
+  audit_matrix:
+    - "SystemPrompt：业务身份 + currentTime 规则；不含 Sakila 词，但不是 BIRD 专用提示词，不能直接复用。"
+    - "SchemaCatalogService/schema/dodo_agentx.yml：Sakila 表、业务术语和相对时间口径；当前 application.yml 为 provider=yml，业务入口会加载；BIRD 路径不得使用。"
+    - "LookupGlossaryTool：从 YAML glossary 构建，DodoAgent 作为延迟工具注册；直接复用 DodoAgent 会把 Sakila 术语带进 BIRD。"
+    - "MschemaProvider/MschemaCacheService：业务库自省和固定 Redis key；当前 provider=yml 未启用，但切到 mschema 后会进入业务路径；BIRD 必须使用 BirdSchemaProvider，不得复用该缓存。"
+    - "TimeTool：常驻 currentTime 工具；BIRD 相对时间应由数据/题目定义决定，不能默认使用系统当前时间。"
+    - "DodoAgent 工具面：Skills、文件、Tavily、图表、TodoWrite、Grep 等与 BIRD 无关，BIRD 工具集必须单独装配。"
+    - "管理表：agentx_session/agentx_conversation/agentx_file/agentx_trace/agentx_skill/agentx_memory/agentx_pause_state/sys_user 等位于业务库；formula_1 目标不包含它们，BirdSchemaProvider 必须拒绝未知表。"
+  latent_risk:
+    - "业务 MSchema 的 collectExamplesAsync 使用 SELECT DISTINCT ... LIMIT，不带数据范围条件；MschemaCacheService 以固定 key 全用户共享。当前 provider=yml，未启用；若切到 mschema，样例可能包含用户无权查看的行，是待修复风险，不能当作已安全。"
+  tests:
+    - "用 EvaluationSchemaTestFixtures 构造 13 表 formula_1 合成快照，断言 listTables 只出现 13 个 BIRD 表名，不出现任何 agentx_*、sys_* 或 user_profile。"
+    - "断言 describeTables 对 circuits 等目标表输出字段/描述/样例；对管理表返回未找到，不输出管理表字段或内容。"
+    - "断言 Provider 输出不出现 sakila、film、rental、payment、staff、store 等业务词根；测试只证明当前隔离契约，不证明真实 Agent 已接线。"
+    - "运行聚焦测试和无数据库全量测试；跳过项不计为通过。"
+  boundary:
+    - "不修改生产代码、SystemPrompt、DodoAgent、SchemaCatalogService、application.yml、主 DataSource 或任何业务入口。"
+    - "不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不调用 LLM、不接入 Runner/Prompt。"
+    - "不把审计结果写成已修复；业务 MSchema 样例风险和 currentTime/Sakila 隔离仍需后续生产改造。"
+    - "不进入第二个 db_id、正式 20 题或 Step 7 配置。"
+  expected_artifacts:
+    - "eval/reports/S2_STEP_6_1.md 中的泄漏面矩阵、当前证据和风险分级。"
+    - "BirdPromptIsolationContractTest 的通过的隔离契约测试。"
+    - "更新的交接记录和下一步选项。"
+  validation: "聚焦测试与无数据库全量测试通过；报告和交接记录写入实际测试结果、日志指纹和 git diff --check；状态保持 EXECUTED_PENDING_HUMAN。"
+  exit_condition: "评测 SchemaProvider 的表集合/未知表隔离有测试证据，业务提示词和样例风险有可复核的代码依据；不把审计完成当作生产隔离完成。"

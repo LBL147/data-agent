@@ -14,9 +14,10 @@ import java.util.Set;
 /**
  * Reads and validates metadata for exactly one registered benchmark target.
  *
- * <p>Sample values are deliberately disabled in this step. The service rejects
- * a database or table set that differs from the target registry instead of
- * returning a partially matching schema.</p>
+ * <p>Sample values are only collected through the explicit target-sample
+ * method and its bounded policy. The service rejects a database or table set
+ * that differs from the target registry instead of returning a partially
+ * matching schema.</p>
  */
 public final class EvaluationSchemaService {
 
@@ -56,5 +57,72 @@ public final class EvaluationSchemaService {
                             + ", unexpected=" + unexpected);
         }
         return schema;
+    }
+
+    /**
+     * Captures a canonical, hash-addressed snapshot without sample values.
+     */
+    public EvaluationSchemaSnapshot snapshotMetadata(EvaluationExecutionContext context) {
+        return snapshotMetadata(context, EvaluationSchemaSnapshot.METADATA_ONLY_V1);
+    }
+
+    public EvaluationSchemaSnapshot snapshotMetadata(
+            EvaluationExecutionContext context,
+            String artifactPolicy) {
+        Objects.requireNonNull(context, "context 不能为空");
+        Mschema canonical = canonicalSchema(context);
+        return EvaluationSchemaSnapshot.of(context, canonical, artifactPolicy);
+    }
+
+    /**
+     * Adds official field descriptions to a canonical metadata snapshot.
+     *
+     * <p>The catalog is an explicit trusted dependency. Descriptions are
+     * selected by the context's db_id and only alter prompt-visible comments;
+     * official types and raw examples are not imported.</p>
+     */
+    public EvaluationSchemaSnapshot snapshotMetadataWithOfficialDescriptions(
+            EvaluationExecutionContext context,
+            BirdSchemaDescriptionCatalog descriptions) {
+        Objects.requireNonNull(context, "context 不能为空");
+        Objects.requireNonNull(descriptions, "descriptions 不能为空");
+
+        Mschema canonical = canonicalSchema(context);
+        BirdSchemaDescription official = descriptions.select(context.dbId());
+        Mschema described = EvaluationSchemaDescriptionOverlay.apply(
+                context, canonical, official);
+        return EvaluationSchemaSnapshot.of(
+                context,
+                described,
+                EvaluationSchemaSnapshot.METADATA_PLUS_OFFICIAL_DESCRIPTIONS_V1);
+    }
+
+    public EvaluationSchemaSnapshot snapshotMetadataWithOfficialDescriptionsAndTargetSamples(
+            EvaluationExecutionContext context,
+            BirdSchemaDescriptionCatalog descriptions,
+            EvaluationSamplePolicy samplePolicy,
+            EvaluationSchemaSampleCollector sampleCollector) {
+        Objects.requireNonNull(context, "context 不能为空");
+        Objects.requireNonNull(descriptions, "descriptions 不能为空");
+        Objects.requireNonNull(samplePolicy, "samplePolicy 不能为空");
+        Objects.requireNonNull(sampleCollector, "sampleCollector 不能为空");
+
+        Mschema physical = introspectMetadata(context);
+        Mschema sampledPhysical = sampleCollector.collect(
+                dataSources.acquire(context), physical, samplePolicy);
+        Mschema canonical = EvaluationSchemaMapper.toCanonical(context, sampledPhysical);
+        BirdSchemaDescription official = descriptions.select(context.dbId());
+        Mschema described = EvaluationSchemaDescriptionOverlay.apply(
+                context, canonical, official);
+        return EvaluationSchemaSnapshot.of(
+                context,
+                described,
+                EvaluationSchemaSnapshot
+                        .METADATA_PLUS_OFFICIAL_DESCRIPTIONS_AND_TARGET_SAMPLES_V1);
+    }
+
+    private Mschema canonicalSchema(EvaluationExecutionContext context) {
+        Mschema physical = introspectMetadata(context);
+        return EvaluationSchemaMapper.toCanonical(context, physical);
     }
 }
