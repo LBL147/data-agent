@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 只读 SQL 执行器。
@@ -55,9 +56,21 @@ public class ReadOnlyQueryRunner {
      * 执行只读 SELECT/WITH 查询。
      */
     public SqlResult execute(String safeSql) {
+        return execute(dataSource, safeSql);
+    }
+
+    /**
+     * Executes against an explicitly supplied target DataSource.
+     *
+     * <p>The existing business method delegates to the main DataSource. A
+     * benchmark caller can pass its isolated read-only target without replacing
+     * the Spring main DataSource.</p>
+     */
+    public SqlResult execute(DataSource targetDataSource, String safeSql) {
+        Objects.requireNonNull(targetDataSource, "targetDataSource 不能为空");
         long t0 = System.currentTimeMillis();
         for (int attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt++) {
-            try (Connection conn = dataSource.getConnection()) {
+            try (Connection conn = targetDataSource.getConnection()) {
                 trySetReadOnly(conn);
                 try (Statement stmt = conn.createStatement(
                         ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {

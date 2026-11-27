@@ -14,6 +14,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * SQL 执行计划预检查。
@@ -37,13 +38,25 @@ public class ExplainPrecheckService {
     private long maxEstimatedRows;
 
     public PrecheckResult check(String finalSql) {
+        return check(dataSource, finalSql);
+    }
+
+    /**
+     * Runs the precheck against an explicitly supplied target DataSource.
+     *
+     * <p>The business path keeps using {@link #check(String)} and therefore the
+     * original main DataSource. Benchmark callers must pass their own read-only
+     * target DataSource explicitly.</p>
+     */
+    public PrecheckResult check(DataSource targetDataSource, String finalSql) {
+        Objects.requireNonNull(targetDataSource, "targetDataSource 不能为空");
         if (finalSql == null || finalSql.isBlank()) {
             return PrecheckResult.allow();
         }
 
         long t0 = System.currentTimeMillis();
         try {
-            List<ExplainRow> rows = explain(finalSql);
+            List<ExplainRow> rows = explain(targetDataSource, finalSql);
             PrecheckResult result = analyze(finalSql, rows);
             log.debug("[dodo-agentx] EXPLAIN 预检查 {} | planRows={} cost={}ms | reason={}",
                     result.allowed() ? "PASS" : "BLOCK", rows.size(),
@@ -65,9 +78,9 @@ public class ExplainPrecheckService {
         }
     }
 
-    private List<ExplainRow> explain(String finalSql) throws SQLException {
+    private List<ExplainRow> explain(DataSource targetDataSource, String finalSql) throws SQLException {
         List<ExplainRow> rows = new ArrayList<>();
-        try (Connection conn = dataSource.getConnection()) {
+        try (Connection conn = targetDataSource.getConnection()) {
             trySetReadOnly(conn);
             try (Statement stmt = conn.createStatement(
                     ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {

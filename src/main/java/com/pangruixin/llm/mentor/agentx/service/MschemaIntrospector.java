@@ -66,8 +66,46 @@ public class MschemaIntrospector {
      * @param excludeTables 需排除的表名（支持 * 通配符，为空则不过滤）
      */
     public Mschema readSchema(String catalog, String schema, List<String> excludeTables) {
+        return readSchema(dataSource, jdbcTemplate, catalog, schema, excludeTables, true);
+    }
+
+    /**
+     * Reads schema metadata and sample values from an explicitly supplied target.
+     *
+     * <p>This overload is the target-aware path for evaluation. It creates a
+     * local JdbcTemplate, so asynchronous sample collection captures the target
+     * instead of the application's main DataSource.</p>
+     */
+    public Mschema readSchema(DataSource targetDataSource, String catalog,
+                              String schema, List<String> excludeTables) {
+        return readSchema(targetDataSource, catalog, schema, excludeTables, true);
+    }
+
+    /**
+     * Reads schema metadata from an explicitly supplied target, optionally
+     * skipping sample-value collection for deterministic metadata-only use.
+     */
+    public Mschema readSchema(DataSource targetDataSource, String catalog,
+                              String schema, List<String> excludeTables,
+                              boolean collectExamples) {
+        Objects.requireNonNull(targetDataSource, "targetDataSource 不能为空");
+        return readSchema(targetDataSource, new JdbcTemplate(targetDataSource),
+                catalog, schema, excludeTables, collectExamples);
+    }
+
+    Mschema readSchema(DataSource targetDataSource, JdbcTemplate targetJdbcTemplate,
+                       String catalog, String schema, List<String> excludeTables) {
+        return readSchema(targetDataSource, targetJdbcTemplate, catalog, schema,
+                excludeTables, true);
+    }
+
+    Mschema readSchema(DataSource targetDataSource, JdbcTemplate targetJdbcTemplate,
+                       String catalog, String schema, List<String> excludeTables,
+                       boolean collectExamples) {
+        Objects.requireNonNull(targetDataSource, "targetDataSource 不能为空");
+        Objects.requireNonNull(targetJdbcTemplate, "targetJdbcTemplate 不能为空");
         long t0 = System.currentTimeMillis();
-        try (Connection conn = dataSource.getConnection()) {
+        try (Connection conn = targetDataSource.getConnection()) {
             DatabaseMetaData meta = conn.getMetaData();
 
             // 若未指定 catalog，从连接 URL 中取当前数据库名（MySQL 必须指定，否则查全库）
@@ -147,8 +185,10 @@ public class MschemaIntrospector {
                 }
             }
 
-            // 5. 采集示例值（异步并行，仅字符串列）
-            collectExamplesAsync(tables);
+            // 5. 采集示例值（可选；评测元数据只读路径可关闭）
+            if (collectExamples) {
+                collectExamplesAsync(tables, targetJdbcTemplate);
+            }
 
             log.info("[dodo-agentx] MschemaIntrospector 完成：{} 表, {} 外键, 耗时 {}ms",
                     tables.size(), fks.size(), System.currentTimeMillis() - t0);
@@ -159,7 +199,7 @@ public class MschemaIntrospector {
         }
     }
 
-    private void collectExamplesAsync(Map<String, TableDef> tables) {
+    private void collectExamplesAsync(Map<String, TableDef> tables, JdbcTemplate targetJdbcTemplate) {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         for (var tableEntry : tables.entrySet()) {
             String tableName = tableEntry.getKey();
@@ -172,7 +212,7 @@ public class MschemaIntrospector {
                 if (SAMPLE_VALUE_TYPES.contains(fd.type().toUpperCase())) {
                     futures.add(CompletableFuture.runAsync(() -> {
                         try {
-                            List<String> values = fetchDistinct(tableName, colName);
+                            List<String> values = fetchDistinct(targetJdbcTemplate, tableName, colName);
                             fieldEntry.getValue().examples().clear();
                             fieldEntry.getValue().examples().addAll(values);
                         } catch (Exception e) {
@@ -194,11 +234,12 @@ public class MschemaIntrospector {
     }
 
     @SuppressWarnings("unchecked")
-    private List<String> fetchDistinct(String tableName, String colName) {
+    private List<String> fetchDistinct(JdbcTemplate targetJdbcTemplate,
+                                       String tableName, String colName) {
         String sql = String.format(
                 "SELECT DISTINCT `%s` FROM `%s` WHERE `%s` IS NOT NULL LIMIT %d",
                 colName, tableName, colName, MAX_EXAMPLE_VALUES);
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql);
+        List<Map<String, Object>> rows = targetJdbcTemplate.queryForList(sql);
         return rows.stream()
                 .map(m -> m.get(colName))
                 .filter(Objects::nonNull)

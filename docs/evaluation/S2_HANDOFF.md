@@ -10,12 +10,15 @@ step_2_2d_status: ACCEPTED
 step_2_2e_status: ACCEPTED
 step_3_1_status: ACCEPTED
 step_3_2_status: ACCEPTED_2026-11-27
+step_4_1_status: ACCEPTED_2026-11-27
+step_4_2a_status: ACCEPTED_2026-11-27
+step_4_2b_status: ACCEPTED_2026-11-27
 confirmed_theory_points:
   - 1
   - 2
   - 3
 current_theory_point: null
-current_step: "Step 3.2 已验收；Step 4.1 方案待用户批准，尚未修改生产代码"
+current_step: "Step 4.2b 已获用户验收；下一步待展示 Step 5 方案。未获批前不实施 Step 5。"
 confirmed_steps:
   - "Step 1.1"
   - "Step 1.2"
@@ -25,6 +28,9 @@ confirmed_steps:
   - "Step 2.2e"
   - "Step 3.1"
   - "Step 3.2"
+  - "Step 4.1"
+  - "Step 4.2a"
+  - "Step 4.2b"
 executed_steps:
   - "Step 1.1：只读核实 BIRD Mini-Dev MySQL 来源、版本、文件 hash、引擎和比较器候选"
   - "Step 1.2：创建 eval/datasets/bird/manifest.json，记录已核实来源、文件 hash、镜像 digest、EX 候选脚本、evidence 输入口径和两个候选 db_id；仅做静态验证。"
@@ -36,11 +42,15 @@ executed_steps:
   - "Step 2.2e：新增独立 EvaluationTarget、唯一 formula_1 目标注册表、只读 Hikari 连接池和 3 个聚焦 JDBC 测试；通过 SSH 本机隧道连接 127.0.0.1:13307，验证 13 表/94 列/19 外键、只读授权、客户端只读拒绝、服务端 1142 拒绝和管理库隔离；未修改主 DataSource、DodoAgent、SchemaProvider 或 application.yml。"
   - "Step 3.1：新增 EvaluationSchemaRef；扩展 EvaluationTarget 的 connectionProfileId/schema；注册表增加 target_id/db_id 双向索引、只读账号校验、管理库/端口/公网 host 拒绝和 schemaKey 唯一性检查；formula_1 使用 13 张表 identity 映射；新增 10 个纯单测。未连接数据库、未建隧道、未改主链路。"
   - "Step 3.2：通过 SSH 本机转发 127.0.0.1:13307 连接 formula_1，运行真实 EvaluationTargetJdbcSmokeTest 和全量测试；验证 db_id 查找、13 表映射、只读授权、写拒绝和跨库隔离；服务器 smoke 通过并保存证据；临时密码文件已清理。未修改生产代码、未导入数据、未重跑初始化脚本。"
-pending_confirmation: "Step 4.1 方案待用户批准；批准前不修改生产代码、不接入 SchemaProvider/DodoAgent、不替换主 DataSource、不选题、不拉取 student_club"
-approved_scope: "Step 1.1 及用户要求重试后的官方直连只读核实：访问官方 BIRD 站点、GitHub、Hugging Face API、Docker Hub 和 OCI registry；只读取小体积标注/Schema 元数据并在内存复算 hash，不落盘数据、不拉取镜像层、不连接数据库、不执行 DDL/DML、不修改 Java 或评测脚本。Step 1.2：仅新增 eval/datasets/bird/manifest.json 并更新本交接记录；不下载数据、不拉取镜像层、不连接数据库、不选择 20 题、不修改 Java/脚本。Step 2.2d：用户明确批准执行持久隔离目标；已创建专用网络、命名数据卷、持久容器、loopback 端口和只读账号，未修改 Java、未接入 LLM、未选题、未接触管理库 13306；用户验收通过后，仅按明确名称清理失败容器 bird_formula1_eval 和失败卷 bird_minidev_formula1_data，不执行批量删除或 prune。Step 2.2e：用户回复「下一步」批准执行 Java 接入测试；仅新增 eval/targets 下的目标/注册表/只读连接池、一个聚焦 JDBC 测试和脱敏报告，未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml。"
+  - "Step 4.1：新增不可变 EvaluationExecutionContext 和 EvaluationTargetResolver；为 ExplainPrecheckService、ReadOnlyQueryRunner、MschemaIntrospector 增加显式 DataSource 重载；原有业务方法继续使用主 DataSource；新增无数据库单测，未连接 BIRD、未修改 AgentController/DodoAgent。"
+  - "Step 4.2a：新增评测专用 EvaluationDataSourceManager、EvaluationQueryService、EvaluationQueryOutcome 和 EvaluationSchemaService；增加 metadata-only 自省开关；完成 18 个聚焦测试和 117 个全量测试；未连接 BIRD、未执行 SQL、未修改 AgentController/DodoAgent/application.yml。"
+  - "Step 4.2b：通过仅绑定 127.0.0.1:13307 的 SSH 转发连接 formula_1，运行真实 Formula1PipelineSmokeTest；验证 13 表/94 列/19 外键、EXPLAIN/JDBC、bird_ro@%、MySQL 8.4.0、circuits=72、管理库隔离和 mysql.user 的 1142 拒绝；聚焦 3/3 通过，随后关闭隧道、清理临时凭据，并在无 BIRD 配置进程中完成 120 个全量测试（9 个环境门控跳过）。未修改生产代码，未接入 Agent/LLM，未跑正式 20 题。"
+pending_confirmation: "Step 5 方案尚未展示或批准；批准前不实现最终 BirdSchemaProvider、缓存隔离、受控样例值、第二个 db_id、Agent/LLM 接入或正式 20 题"
+approved_scope: "Step 1.1 及用户要求重试后的官方直连只读核实：访问官方 BIRD 站点、GitHub、Hugging Face API、Docker Hub 和 OCI registry；只读取小体积标注/Schema 元数据并在内存复算 hash，不落盘数据、不拉取镜像层、不连接数据库、不执行 DDL/DML、不修改 Java 或评测脚本。Step 1.2：仅新增 eval/datasets/bird/manifest.json 并更新本交接记录；不下载数据、不拉取镜像层、不连接数据库、不选择 20 题、不修改 Java/脚本。Step 2.2d：用户明确批准执行持久隔离目标；已创建专用网络、命名数据卷、持久容器、loopback 端口和只读账号，未修改 Java、未接入 LLM、未选题、未接触管理库 13306；用户验收通过后，仅按明确名称清理失败容器 bird_formula1_eval 和失败卷 bird_minidev_formula1_data，不执行批量删除或 prune。Step 2.2e：用户回复「下一步」批准执行 Java 接入测试；仅新增 eval/targets 下的目标/注册表/只读连接池、一个聚焦 JDBC 测试和脱敏报告，未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml。Step 4.2a：用户明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界」，仅新增评测专用目标池/查询/自省组件及纯单测，未连接 BIRD、未建立 SSH 隧道、未读取密码、未执行 SQL、未修改业务入口或 application.yml。"
 step_3_1_approved_scope: "用户回复「下一步」批准执行 Step 3.1；仅新增/修改 eval.targets 下的 EvaluationSchemaRef、EvaluationTarget、EvaluationTargetRegistry 和测试；未连接数据库、未建 SSH 隧道、未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml，未选题、未拉取 student_club。"
 step_3_2_approved_scope: "用户明确回复「批准 Step 3.2」，要求严格执行方案并彻底清理临时密码文件；仅建立 127.0.0.1:13307 SSH 本机转发、临时复制只读密码、运行现有 JDBC/全量测试和服务器 smoke；未修改生产代码、未导入数据、未执行 DDL/DML、未重跑初始化脚本、未删除容器/镜像/卷。"
-last_user_confirmation: "2026-11-27：用户验收 Step 2.2d 并批准精准清理；随后回复「下一步」，批准执行 Step 2.2e Java 接入测试；完成测试后用户再次回复「下一步」，据此将 Step 2.2e 记为验收通过，并批准展示 Step 3 方案；随后回复「下一步」，批准执行 Step 3.1；完成纯单测后再次回复「下一步」，据此验收 Step 3.1 并进入 Step 3.2 方案展示；随后明确回复「批准 Step 3.2」，并强调测试后彻底清理临时密码文件；Step 3.2 执行完成后用户再次回复「下一步」，据此验收 Step 3.2。"
+step_4_2b_approved_scope: "用户回复「下一步」，批准执行 Step 4.2b；仅通过 127.0.0.1:13307 SSH 本机转发连接 formula_1，临时复制只读密码并运行真实聚焦/全量测试；不访问管理库 13306，不重跑初始化脚本，不执行 DDL/DML，不改 Docker/端口/容器/镜像/数据卷，不接入 AgentController/DodoAgent/LLM，不选题，不拉取 student_club，不跑正式 20 题。测试后必须停止隧道、按明确单文件路径清理临时凭据。"
+last_user_confirmation: "2026-11-27：用户验收 Step 2.2d 并批准精准清理；随后回复「下一步」，批准执行 Step 2.2e Java 接入测试；完成测试后用户再次回复「下一步」，据此将 Step 2.2e 记为验收通过，并批准展示 Step 3 方案；随后回复「下一步」，批准执行 Step 3.1；完成纯单测后再次回复「下一步」，据此验收 Step 3.1 并进入 Step 3.2 方案展示；随后明确回复「批准 Step 3.2」，并强调测试后彻底清理临时密码文件；Step 3.2 执行完成后用户再次回复「下一步」，据此验收 Step 3.2；随后明确批准 Step 4.1 并限定只做无数据库单元测试；Step 4.1 完成后用户明确回复「验收通过 Step 4.1」，并要求展示 Step 4.2 方案、等待批准；随后明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界。跑完专项测试和全量测试后，展示结果并停下等验收。」；Step 4.2a 完成后用户明确回复「验收通过 Step 4.2a」，并要求展示 Step 4.2b 具体方案、等待批准；随后回复「下一步」，批准执行 Step 4.2b；Step 4.2b 完成后用户明确回复「验收通过 Step 4.2b」。"
 actual_validation:
   - "2026-11-27：用户确认 Step 2.2c 验收通过；临时容器已停止并删除，匿名卷已移除；本记录不改写先前实测值。"
   - "2026-11-27：用户授权持续处理直至拉取完成；已停止前两次无实质进展的 docker pull，保留 Docker 缓存，改用 dockerproxy.net 的同一 amd64 digest。"
@@ -166,6 +176,20 @@ actual_validation:
   - "2026-11-27：服务器最终 smoke 退出码 0，failures=[]；证据 /opt/dii-eval/evidence/step-3.2-final-smoke.json 为 2,452 字节，SHA-256=2476fab54c9245a57f3b08ce85a07fc4e8d6c5ce891cdc665a84ee95d8217903；容器仍 running，仅 127.0.0.1:13307->3306/tcp。"
   - "2026-11-27：清理完成：SSH 隧道已停止，实测本机 13307 不再监听；本机密码文件已按明确路径删除且不存在；服务器 /tmp/bird_ro_password.step3.2 已按明确路径删除且不存在；测试日志中未发现密码字符串。"
   - "2026-11-27：Step 3.2 执行完成后用户再次回复「下一步」，本记录已将状态改为 ACCEPTED_2026-11-27，确认步骤列表加入 Step 3.2。"
+  - "2026-11-27：用户明确批准 Step 4.1，要求不改动业务入口、增加显式 DataSource 重载、只做无数据库单元测试；本轮仅修改评测上下文/解析器和三个服务重载，未修改 AgentController、DodoAgent、application.yml 或主 DataSource。"
+  - "2026-11-27：Step 4.1 新增 EvaluationExecutionContext（不可变 target）和 EvaluationTargetResolver（按 trusted targetId 解析，未知/空白 ID 拒绝）。上下文不持有 DataSource 或密码。"
+  - "2026-11-27：ExplainPrecheckService 和 ReadOnlyQueryRunner 保留原业务方法，新增显式 DataSource 重载；业务方法继续使用原主 DataSource。MschemaIntrospector 新增显式 DataSource/JdbcTemplate 自省路径，异步样例采集捕获传入的目标模板。"
+  - "2026-11-27：Step 4.1 聚焦测试通过：EvaluationExecutionContextTest 3、ExplainPrecheckServiceDataSourceTest 3、ReadOnlyQueryRunnerDataSourceTest 3、MschemaIntrospectorDataSourceTest 2，合计 11 run / 0 failures / 0 errors / 0 skipped。"
+  - "2026-11-27：Step 4.1 全量 mvn test 通过：101 run / 0 failures / 0 errors / 6 skipped；6 个 skipped 为 2 个 JDBC 联库测试和 4 个既有 trace 环境门控测试，未将跳过计为通过。"
+  - "2026-11-27：Step 4.1 未建立 SSH 隧道、未读取 BIRD 密码、未连接 formula_1 或管理库、未调用 LLM、未执行 SQL；git diff --check 通过。"
+  - "2026-11-27：用户明确批准仅执行 Step 4.2a，并要求保持不连库、不改主业务入口；本步仅新增评测专用目标池、查询编排、Schema 自省和纯单测，未修改 AgentController、DodoAgent、application.yml 或普通业务入口。"
+  - "2026-11-27：Step 4.2a 新增 EvaluationDataSourceManager，按 target_id 懒加载并复用独立只读池；不同目标隔离，伪造/未知目标在连接前拒绝，支持单目标关闭和统一关闭。"
+  - "2026-11-27：Step 4.2a 新增 EvaluationQueryService/EvaluationQueryOutcome，执行 Guard → 目标 EXPLAIN → 目标 JDBC；Guard 或 EXPLAIN 拒绝时不执行后续 JDBC，不执行业务 DataScopeRewriter。"
+  - "2026-11-27：Step 4.2a 新增 EvaluationSchemaService，强制数据库名和目标物理表集合完全匹配；MschemaIntrospector 增加 metadata-only 开关，原业务默认样例采集行为不变。"
+  - "2026-11-27：Step 4.2a 聚焦测试通过：EvaluationDataSourceManagerTest 7、EvaluationQueryServiceTest 4、EvaluationSchemaServiceTest 4、MschemaIntrospectorDataSourceTest 3，合计 18 run / 0 failures / 0 errors / 0 skipped。"
+  - "2026-11-27：Step 4.2a 全量 mvn test 通过：117 run / 0 failures / 0 errors / 6 skipped；6 个 skipped 为 2 个 JDBC 联库测试和 4 个既有 trace 环境门控测试，未将跳过计为通过。"
+  - "2026-11-27：Step 4.2a 未建立 SSH 隧道、未读取 BIRD 密码、未连接 formula_1 或管理库、未调用 LLM、未执行 SQL；git diff --check 通过。当前 Guard 仍使用业务 LIMIT 配置，不将本次结果当作 BIRD 官方语义或正式分数。"
+  - "2026-11-27：用户明确回复「验收通过 Step 4.2a」，本记录将 Step 4.2a 状态改为 ACCEPTED_2026-11-27 并加入 confirmed_steps；验收只覆盖无数据库流水线组装、目标池隔离和 Schema 约束，不覆盖 formula_1 真实连接。"
 source_candidate:
   canonical_dataset_id: birdsql/bird_mini_dev
   canonical_dataset_url: https://huggingface.co/datasets/birdsql/bird_mini_dev
@@ -432,8 +456,17 @@ unresolved:
   - "Step 2.2e 的联库测试依赖 BIRD_EVAL_* 环境变量和 SSH 隧道；未配置时两个联库测试会跳过，不能把跳过计为通过。测试后隧道已停止、仓库外密码文件已删除；重跑需重新建立隧道并临时复制密码。"
   - "Step 2.2e 报告目录中的旧包 .txt/.xml（eval.target）是改包前历史残留；最终计数只取最新 eval.targets 报告与其余当前套件，不能把 22:01 的旧报告重复累加。"
   - "2.2e 只支持 formula_1；student_club 尚未拉取、安装、注册或做 Java 连接测试。目标注册表扩展到第二个 db_id 属于后续 Step。"
+  - "2026-11-27：Step 4.2b 首先运行无数据库的 mvn test-compile，发现新增 Formula1PipelineSmokeTest 缺少 EvaluationSchemaService 包导入；只修正测试导入后编译通过。未配置 BIRD_EVAL_* 时未提前连接数据库。"
+  - "2026-11-27：SSH 只读预检确认 hostname=lavm-h22qo14fh5、容器 bird_formula1_eval_v2 为 running、restart=unless-stopped、仅 127.0.0.1:13307->3306/tcp、Image ID=sha256:e940e93be26b7b609719310aac32c64fde819169406b22d412884f435c1126bf；33060 未发布。"
+  - "2026-11-27：真实聚焦 Formula1PipelineSmokeTest 结果为 3 run / 0 failures / 0 errors / 0 skipped；实测 Schema=13 表/94 列/19 外键且样例值为空，目标库=formula_1，账号以 bird_ro@ 开头，版本=8.4.0，circuits=72。"
+  - "2026-11-27：目标只读连接实测 SHOW DATABASES 无 dodo_agentx 和 student_club；查询 mysql.user 被服务端以 1142 拒绝。测试中的主 DataSource 使用显式拒绝连接替身，EXPLAIN/JDBC/Schema 均未借用业务库。"
+  - "2026-11-27：无 BIRD_EVAL_*、无 SSH 隧道的全量测试结果为 120 run / 0 failures / 0 errors / 9 skipped；9 个跳过包括 Formula1PipelineSmokeTest 3、EvaluationTargetJdbcSmokeTest 2、TraceMigrationIntegrationTest 2、TraceWriteHealthProbeIntegrationTest 2，均未计为通过。"
+  - "2026-11-27：Step 4.2b 证据哈希：聚焦日志 SHA-256=D6DD00AD6FC356996E10254D23991F3AC422D1FCEE4880FEF78BA1480341096A；全量日志 SHA-256=A71FEA19BCDCAD714DA465AFC62928832C0CF3CAD14C3B665ADBFB952394AC01；全量后 Formula1 Surefire XML 为 3 skipped，不能替代聚焦通过日志。"
+  - "2026-11-27：测试后 SSH 隧道已停止并确认本机 13307 不再监听；本地临时密码文件已按明确单文件路径删除；服务器 /tmp/bird_ro_password.step4.2b 已用 unlink 删除，二次 SSH 检查确认不存在；未删除容器、镜像、数据卷，未执行 prune。"
+  - "2026-11-27：git diff --check 通过；Step 4.2b 未修改生产代码，只新增真实环境门控测试、修正该测试导入，并新增报告/更新交接记录。"
+  - "2026-11-27：用户明确回复「验收通过 Step 4.2b」，据此仅将该子步记为 ACCEPTED；这不表示 S2 完整交付或 Step 5 已获批准。"
 step_4_plan:
-  status: "PROPOSED_PENDING_APPROVAL"
+  status: "STEP_4_2B_ACCEPTED_STEP_5_PENDING_PLAN"
   goal: "为公开评测请求建立不可变目标上下文，让 Guard 后的 EXPLAIN、JDBC 执行和 Schema 自省都只使用该目标的只读连接；业务默认链路继续使用原主 DataSource。"
   observed_gaps:
     - "ChatRequest 只有 query/conversationId/online/fileIds，没有 targetId；普通 /agent/stream 不能选择 BIRD 目标。"
@@ -446,7 +479,8 @@ step_4_plan:
     - "评测工具使用目标专属的只读 DataSource/组件；认证、会话、Skills、暂停和 trace 继续使用原管理 DataSource。"
     - "EXPLAIN、JDBC 和 Schema 自省只通过显式参数接收目标 DataSource/上下文，不使用全局可变 DataSource 或未传播的 ThreadLocal。"
   step_4_1:
-    status: "PROPOSED_PENDING_APPROVAL"
+    status: "ACCEPTED_2026-11-27"
+    accepted_by_user: "2026-11-27，用户明确回复「验收通过 Step 4.1」"
     goal: "建立不可变上下文、可信 targetId 解析和目标感知的 EXPLAIN/JDBC/Schema 接口；只做无数据库的连接契约与单元测试。"
     expected_files:
       - "eval/targets: 新增不可变 EvaluationExecutionContext/解析器；必要时补充目标 DataSource 生命周期接口。"
@@ -460,8 +494,196 @@ step_4_plan:
       - "不实现最终 BirdSchemaProvider，不选题，不拉取 student_club，不进入正式评测。"
     verification: "聚焦新增单测和既有全量测试；未连接数据库时任何 JDBC 环境门控测试仍按 skipped 记录，不能把跳过计为通过。"
   step_4_2:
-    status: "PLANNED_NOT_STARTED"
+    status: "STEP_4_2B_ACCEPTED_2026-11-27"
     goal: "把 Step 4.1 的目标感知接口接入评测查询链路，并用 formula_1 真实只读连接验证 EXPLAIN、JDBC 和 Schema 自省。"
-    verification: "真实 JDBC/EXPLAIN 与 Schema 自省结果必须对应 formula_1；同时验证业务默认路径仍使用管理 DataSource，且评测查询无管理表、无跨目标串用。"
+    boundary:
+      - "只建立评测专用查询/自省链路，不修改普通 /agent/stream、AgentController 或 DodoAgent 的业务装配。"
+      - "认证、会话、Skills、暂停和 trace 继续使用原管理 DataSource；评测连接只查询公开目标。"
+      - "评测链路不执行业务 DataScopeRewriter 改写；当前 SqlSafetyGuard 仍会按业务阈值补 LIMIT，这一步只验证目标上下文接线，不把结果当作 BIRD 官方最终语义或正式分数。"
+      - "不实现最终 BirdSchemaProvider，不修改 application.yml 全局开关，不选题，不拉取 student_club。"
+    step_4_2a:
+      status: "ACCEPTED_2026-11-27"
+      accepted_by_user: "2026-11-27，用户明确回复「验收通过 Step 4.2a」"
+      goal: "在不连接数据库的前提下，建立目标 DataSource 生命周期管理、评测查询服务和受约束的 Schema 自省服务，并用纯单测证明多目标隔离。"
+      files:
+        new:
+          - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationDataSourceManager.java"
+          - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/query/EvaluationQueryOutcome.java"
+          - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/query/EvaluationQueryService.java"
+          - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java"
+          - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationDataSourceManagerTest.java"
+          - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/query/EvaluationQueryServiceTest.java"
+          - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaServiceTest.java"
+        modify:
+          - "src/main/java/com/pangruixin/llm/mentor/agentx/service/MschemaIntrospector.java：增加 metadata-only 选项，评测自省默认不采集样例值；原业务默认行为保持不变。"
+          - "src/test/java/com/pangruixin/llm/mentor/agentx/service/MschemaIntrospectorDataSourceTest.java：验证关闭样例采集后不访问 JdbcTemplate。"
+        docs_after_execution:
+          - "eval/reports/S2_STEP_4_2A.md"
+          - "docs/evaluation/S2_HANDOFF.md"
+      design:
+        - "新增评测组件不注册为默认 Spring bean，不改变应用启动和业务工具装配；后续由评测 Runner 显式构建。"
+        - "EvaluationDataSourceManager 按已解析 target 懒加载独立 Hikari 只读池，按 target_id 缓存；同目标复用，不同目标绝不共用；提供显式 close(target_id) 和 close 全量关闭。"
+        - "Manager 在建立连接前重新通过注册表确认 target_id 与不可变 target 完全一致，拒绝伪造上下文或未知目标。"
+        - "EvaluationQueryService 只接收 EvaluationExecutionContext，依次执行 Guard → 目标 EXPLAIN → 目标 ReadOnlyQueryRunner；Guard 拒绝或 EXPLAIN 拦截时不执行 JDBC。"
+        - "返回值记录 target_id/db_id/schema_key、原始 SQL、Guard 后 SQL、EXPLAIN 结论、SqlResult；不执行 DataScope 改写，也不接触主 DataSource。"
+        - "EvaluationSchemaService 从目标连接读取元数据，强制校验 db_id 和物理表集合与 EvaluationSchemaRef.tableMappings 完全一致；不一致整体失败。"
+        - "本子步只做 metadata-only 自省，受控样例值留给 Step 5；避免 94 列异步样例采集导致 5 秒上限下的不稳定结果。"
+      verification:
+        - "Manager：同目标复用、不同目标隔离、伪造/未知目标拒绝、关闭单个池不影响另一个池、并发获取不串用。"
+        - "Query：Guard 失败不 EXPLAIN/不执行；EXPLAIN 拦截不执行；成功路径把同一个目标 DataSource 传给 EXPLAIN 和 JDBC；不调用业务 DataScopeRewriter。"
+        - "Schema：13 表完全匹配才通过；缺表、多表、错 db_id 均拒绝；metadata-only 不发起样例值查询。"
+        - "运行聚焦测试、全量 mvn test 和 git diff --check；2 个 JDBC 联库测试仍按 skipped 记录，不能把跳过计为通过。"
+      result:
+        compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+        focused_tests: "18 run / 0 failures / 0 errors / 0 skipped"
+        focused_classes:
+          - "EvaluationDataSourceManagerTest: 7"
+          - "EvaluationQueryServiceTest: 4"
+          - "EvaluationSchemaServiceTest: 4"
+          - "MschemaIntrospectorDataSourceTest: 3"
+        full_tests: "117 run / 0 failures / 0 errors / 6 skipped"
+        skipped: "2 个 JDBC 联库测试 + 4 个既有 trace 环境门控测试；未将跳过计为通过"
+        no_database_touched: true
+        report: "eval/reports/S2_STEP_4_2A.md"
+      non_goals:
+        - "不连接 formula_1、不建 SSH 隧道、不读取密码、不执行 SQL、不调用 LLM。"
+        - "不修改 AgentController/DodoAgent/application.yml，不建立 HTTP 评测入口，不实现最终 BIRD SchemaProvider。"
+    step_4_2b:
+      status: "ACCEPTED_2026-11-27"
+      accepted_by_user: "2026-11-27，用户明确回复「验收通过 Step 4.2b」"
+      goal: "使用 Step 4.2a 的真实评测查询/自省链路连接 formula_1，验证目标连接、Schema、EXPLAIN、JDBC 和只读隔离；不进入 Agent/LLM/正式评分。"
+      expected_files:
+        new:
+          - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/query/Formula1PipelineSmokeTest.java"
+          - "eval/reports/S2_STEP_4_2B.md"
+        modify:
+          - "docs/evaluation/S2_HANDOFF.md"
+        production_code: "计划无生产代码修改；若真实验证发现 Step 4.2a 缺陷，先报告实际失败并停止，不擅自扩大范围。"
+      preconditions:
+        - "Step 4.2a 已验收；服务器容器 bird_formula1_eval_v2 仍为 running，服务器只监听 127.0.0.1:13307。"
+        - "本机 13307 当前未监听；若被未知进程占用则停止并报告，不终止未知进程。"
+        - "SSH 登录只使用现有凭据；密码仅在交互提示中输入，不写入仓库、脚本、命令参数或日志。"
+        - "不访问管理库 13306，不拉取 student_club，不重跑初始化脚本。"
+      real_test_design:
+        - "新增环境门控测试 Formula1PipelineSmokeTest；未配置 BIRD_EVAL_* 时 assume-skip，不建立连接。"
+        - "用真实 EvaluationTargetRegistry/EvaluationTargetResolver 构造 formula_1 上下文；主 DataSource 使用显式拒绝连接的替身，确保三步只访问目标池。"
+        - "Schema：通过 EvaluationSchemaService 以 metadata-only 方式自省，断言 db_id=formula_1、13 张物理表与注册表完全一致、94 列、19 外键、样例值为空。"
+        - "查询：用真实 SqlSafetyGuard、ExplainPrecheckService 和 ReadOnlyQueryRunner 组装 EvaluationQueryService；执行 SELECT DATABASE(), CURRENT_USER(), VERSION() 和 SELECT COUNT(*) FROM circuits，断言 EXPLAIN 通过、JDBC 成功、数据库/账号/版本正确且 circuit_count>0。"
+        - "隔离：在目标连接上只读执行 SHOW DATABASES，断言无 dodo_agentx 和 student_club；执行 SELECT COUNT(*) FROM mysql.user，预期服务端 1142 拒绝。"
+        - "不重新执行 CREATE TABLE 等写探针；写拒绝复用 Step 3.2 已验收的服务端 1142 与客户端只读证据。"
+      transport_and_secret:
+        - "服务器只读预检：docker inspect/port 只读确认容器、镜像 digest、restart 策略和 127.0.0.1:13307 绑定。"
+        - "建立仅本机 SSH 转发：127.0.0.1:13307 -> 服务器 127.0.0.1:13307；退出时关闭。"
+        - "服务器端仅在 /tmp/bird_ro_password.step4.2b 临时保存密码，权限 600；再复制到仓库外 $env:USERPROFILE\\.dodo-eval\\bird_ro_password.step4.2b。"
+        - "只检查密码文件长度在 32-128 字符，不打印内容；BIRD_EVAL_* 只注入测试进程，不写入用户环境或仓库。"
+      verification:
+        - "真实聚焦测试：mvn -Dtest=Formula1PipelineSmokeTest test；预期 3 run / 0 failures / 0 errors / 0 skipped。"
+        - "后置全量测试在不注入 BIRD_EVAL_* 的进程中运行：预期 120 run / 0 failures / 0 errors / 9 skipped（新真实测试 3、现有 JDBC 联库 2、既有 trace 4），不使用跳过项冒充真实通过。"
+        - "将真实测试日志保存到 target/step-4.2b-pipeline.log（target/ 已忽略），报告记录实际值、测试计数、Surefire XML 与 SHA-256。"
+        - "git diff --check 通过；若无生产代码差异，明确记录只有测试和交接文档变化。"
+      cleanup:
+        - "无论成功/失败，停止 SSH 转发并实测本机 13307 不再监听。"
+        - "按明确单文件路径删除 $env:USERPROFILE\\.dodo-eval\\bird_ro_password.step4.2b 和服务器 /tmp/bird_ro_password.step4.2b，并确认不存在。"
+        - "不删除容器、镜像或数据卷，不执行 docker prune，不重跑初始化脚本，不修改数据库。"
+      result:
+        compile: "PASS（JDK 21.0.7 / Maven 3.8.8；修正测试缺少 EvaluationSchemaService 导入后 test-compile 通过）"
+        focused_tests: "3 run / 0 failures / 0 errors / 0 skipped"
+        full_tests: "120 run / 0 failures / 0 errors / 9 skipped"
+        skipped: "Formula1PipelineSmokeTest 3（全量进程未注入环境变量）+ EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+        schema: "13 表 / 94 列 / 19 外键；样例值为空；表集合与注册表一致"
+        runtime: "DATABASE()=formula_1；CURRENT_USER()=bird_ro@%；VERSION()=8.4.0；circuits=72"
+        isolation: "目标连接只读；SHOW DATABASES 无 dodo_agentx/student_club；查询 mysql.user 返回服务端 1142"
+        transport: "仅本机 127.0.0.1:13307 SSH 转发；测试后关闭并确认不再监听"
+        cleanup: "本地和服务器临时密码文件均按明确单文件路径删除并确认不存在；未删除容器/镜像/数据卷，未执行 prune"
+        evidence:
+          - "target/step-4.2b-pipeline.log SHA-256=D6DD00AD6FC356996E10254D23991F3AC422D1FCEE4880FEF78BA1480341096A"
+          - "target/step-4.2b-full.log SHA-256=A71FEA19BCDCAD714DA465AFC62928832C0CF3CAD14C3B665ADBFB952394AC01"
+        report: "eval/reports/S2_STEP_4_2B.md"
+        production_code_changed: false
+        acceptance: "ACCEPTED_2026-11-27；用户明确回复「验收通过 Step 4.2b」"
+      approval_required: true
+    approval_required: true
   approval_required: true
-next_action: "等待用户批准 Step 4.1；批准后只执行无数据库的上下文/接口/单测部分，完成即停止等待复核，不自动进入 Step 4.2。"
+step_4_1_result:
+  status: "ACCEPTED_2026-11-27"
+  accepted_by_user: "2026-11-27，用户明确回复「验收通过 Step 4.1」"
+  focused_tests: "11 run / 0 failures / 0 errors / 0 skipped"
+  focused_classes:
+    - "EvaluationExecutionContextTest: 3"
+    - "ExplainPrecheckServiceDataSourceTest: 3"
+    - "ReadOnlyQueryRunnerDataSourceTest: 3"
+    - "MschemaIntrospectorDataSourceTest: 2"
+  full_tests: "101 run / 0 failures / 0 errors / 6 skipped"
+  skipped: "2 个 JDBC 联库测试 + 4 个既有 trace 环境门控测试；未将跳过计为通过"
+  new_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationExecutionContext.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationTargetResolver.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationExecutionContextTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/service/ExplainPrecheckServiceDataSourceTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/service/ReadOnlyQueryRunnerDataSourceTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/service/MschemaIntrospectorDataSourceTest.java"
+  modified_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/service/ExplainPrecheckService.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/service/ReadOnlyQueryRunner.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/service/MschemaIntrospector.java"
+  no_database_touched: true
+  report: "eval/reports/S2_STEP_4_1.md"
+  not_done:
+    - "未接入 AgentController/DodoAgent，未建立评测入口，未连接 formula_1。"
+    - "未实现最终 BirdSchemaProvider，未进入 Step 4.2、选题或正式评测。"
+step_4_2a_result:
+  status: "ACCEPTED_2026-11-27"
+  accepted_by_user: "2026-11-27，用户明确回复「验收通过 Step 4.2a」"
+  compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+  focused_tests: "18 run / 0 failures / 0 errors / 0 skipped"
+  focused_classes:
+    - "EvaluationDataSourceManagerTest: 7"
+    - "EvaluationQueryServiceTest: 4"
+    - "EvaluationSchemaServiceTest: 4"
+    - "MschemaIntrospectorDataSourceTest: 3"
+  full_tests: "117 run / 0 failures / 0 errors / 6 skipped"
+  skipped: "2 个 JDBC 联库测试 + 4 个既有 trace 环境门控测试；未将跳过计为通过"
+  new_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationDataSourceManager.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/query/EvaluationQueryOutcome.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/query/EvaluationQueryService.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaService.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationDataSourceManagerTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/targets/EvaluationTestFixtures.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/query/EvaluationQueryServiceTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/schema/EvaluationSchemaServiceTest.java"
+  modified_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/service/MschemaIntrospector.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/service/MschemaIntrospectorDataSourceTest.java"
+  no_database_touched: true
+  report: "eval/reports/S2_STEP_4_2A.md"
+  not_done:
+    - "未连接 formula_1，未验证真实 13 表/94 列/19 外键、EXPLAIN 或只读查询。"
+    - "未接入 AgentController/DodoAgent/application.yml，未实现最终 BirdSchemaProvider。"
+    - "Step 4.2b 已在后续执行并获用户验收；Step 4.2a 报告不包含其真实联库结果。"
+step_4_2b_result:
+  status: "ACCEPTED_2026-11-27"
+  accepted_by_user: "2026-11-27，用户明确回复「验收通过 Step 4.2b」"
+  approved_by_user: "2026-11-27，用户回复「下一步」批准执行 Step 4.2b"
+  compile: "PASS（JDK 21.0.7 / Maven 3.8.8）"
+  precheck: "服务器 lavm-h22qo14fh5；容器 bird_formula1_eval_v2 running；restart=unless-stopped；仅 127.0.0.1:13307->3306/tcp；Image ID=sha256:e940e93be26b7b609719310aac32c64fde819169406b22d412884f435c1126bf"
+  focused_tests: "3 run / 0 failures / 0 errors / 0 skipped"
+  full_tests: "120 run / 0 failures / 0 errors / 9 skipped"
+  skipped: "Formula1PipelineSmokeTest 3 + EvaluationTargetJdbcSmokeTest 2 + TraceMigrationIntegrationTest 2 + TraceWriteHealthProbeIntegrationTest 2；未将跳过计为通过"
+  schema: "13 表 / 94 列 / 19 外键；样例值为空；表集合与注册表一致"
+  runtime: "DATABASE()=formula_1；CURRENT_USER()=bird_ro@%；VERSION()=8.4.0；circuits=72"
+  isolation: "目标连接只读；SHOW DATABASES 无 dodo_agentx/student_club；查询 mysql.user 返回服务端 1142；主 DataSource 使用显式拒绝连接替身"
+  evidence:
+    - "target/step-4.2b-pipeline.log SHA-256=D6DD00AD6FC356996E10254D23991F3AC422D1FCEE4880FEF78BA1480341096A"
+    - "target/step-4.2b-full.log SHA-256=A71FEA19BCDCAD714DA465AFC62928832C0CF3CAD14C3B665ADBFB952394AC01"
+  cleanup: "SSH 隧道已停止；本机 13307 不再监听；本地及服务器临时密码文件已按明确单文件路径删除并确认不存在；未删除容器/镜像/数据卷，未执行 prune"
+  no_production_code_changed: true
+  no_ddl_dml: true
+  no_llm_or_formal_score: true
+  report: "eval/reports/S2_STEP_4_2B.md"
+  not_done:
+    - "未接入 AgentController/DodoAgent/普通聊天入口，未调用 LLM。"
+    - "未实现最终 BirdSchemaProvider，未接入缓存隔离和受控样例值。"
+    - "未选题，未接入第二个 db_id，未拉取 student_club，未运行 BIRD 比较器或正式 20 题。"
+  acceptance: "ACCEPTED_2026-11-27；用户明确验收 Step 4.2b，仅代表该子步通过"
+next_action: "向用户展示 Step 5 的具体方案并等待批准；未获批前不实现 BirdSchemaProvider、缓存隔离、受控样例值、第二个 db_id、Agent/LLM 接入或正式 20 题。"
