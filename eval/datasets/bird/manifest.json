@@ -1,0 +1,167 @@
+{
+  "schema_version": "s2.bird-dataset-manifest.v1",
+  "dataset": {
+    "id": "birdsql/bird_mini_dev",
+    "url": "https://huggingface.co/datasets/birdsql/bird_mini_dev",
+    "dialect": "mysql",
+    "license": "CC-BY-SA-4.0",
+    "gated": false,
+    "selected_revision": "5b256b5a9c17478f06ed6912612e9a14d17065c8",
+    "release_branch": "release/minidev1024-20261026",
+    "release_branch_commit": "20d681f71f4293d720746d788783ba6e5c66a553",
+    "release_manifest": {
+      "path": "data/manifest.json",
+      "size_bytes": 2195,
+      "sha256": "66ddb0e39e4ee6a443abff8e8f915674ec1602a36e9f1c763f4750414bcf4611"
+    }
+  },
+  "files": [
+    {
+      "role": "mysql_annotations",
+      "path": "data/mini_dev_mysql.jsonl",
+      "size_bytes": 474422,
+      "sha256": "4012f6afbcbe12733e64ac563192ff80d87a2664d55f41fe55a3bc71e15cfdc6",
+      "rows": 500,
+      "question_id_range": [
+        0,
+        499
+      ],
+      "rows_with_evidence": 365
+    },
+    {
+      "role": "mysql_schema_snapshot",
+      "path": "baseline_inference/schemas/mysql.json",
+      "size_bytes": 76862,
+      "sha256": "5b02cc1dcef5d505687ed5e02964fe6c7708aa755e9abc70a17a1243f858e0ce",
+      "db_count": 11
+    }
+  ],
+  "runtime": {
+    "engine": "MySQL 8.4.0-1.el9",
+    "engine_evidence": "image config metadata and read-only container inspection",
+    "transport": "dockerproxy.net",
+    "image_id": "sha256:e940e93be26b7b609719310aac32c64fde819169406b22d412884f435c1126bf",
+    "local_size_bytes": 1738726348,
+    "architecture": "amd64",
+    "os": "linux",
+    "seed_sql_gz_path": "/opt/dii/seed.sql.gz",
+    "seed_sql_gz_size_bytes": 5585402,
+    "seed_sql_gz_sha256": "2eac45f5eda92f867e544053d04e0d476a633e5635b3501ea3fd95f85ec31022",
+    "seed_gzip_ok": true,
+    "seed_declared_database": "formula_1",
+    "seed_matches_image_dump": true,
+    "database_name": "formula_1",
+    "database_name_status": "VERIFIED_ISOLATED_RUNTIME",
+    "runtime_user": "dii@localhost",
+    "runtime_grants": [
+      "GRANT USAGE ON *.* TO `dii`@`localhost`",
+      "GRANT SELECT ON `formula_1`.* TO `dii`@`localhost`"
+    ],
+    "runtime_ready_marker": "fresh-verifier",
+    "runtime_network": "none",
+    "runtime_published_ports": [],
+    "runtime_named_volumes": 0,
+    "anonymous_volume_created_by_image": true,
+    "anonymous_volume_removed": true,
+    "runtime_status": "RUNTIME_VERIFIED_EPHEMERAL",
+    "table_count": 13,
+    "column_count": 94,
+    "foreign_key_count": 19,
+    "runtime_table_count": 13,
+    "runtime_column_count": 94,
+    "runtime_foreign_key_count": 19,
+    "table_names": [
+      "circuits",
+      "constructorResults",
+      "constructorStandings",
+      "constructors",
+      "driverStandings",
+      "drivers",
+      "lapTimes",
+      "pitStops",
+      "qualifying",
+      "races",
+      "results",
+      "seasons",
+      "status"
+    ],
+    "ddl_extracted_bytes": 7797,
+    "ddl_extracted_sha256": "9d1c3adeee5b72766fec5ca43aca116e6d75ab3fd2934d727cb1c371c4b3fa22",
+    "ddl_extraction_note": "CREATE TABLE blocks filtered from seed; not an official schema snapshot",
+    "schema_layout_status": "RUNTIME_VERIFIED_EPHEMERAL",
+    "status": "RUNTIME_VERIFIED_EPHEMERAL"
+  },
+  "candidate_images": [
+    {
+      "db_id": "formula_1",
+      "repository": "3036197201/bird-mini-dev-mysql",
+      "tag": "harbor-minidev1024-r1-formula_1-2eac45f5eda9-1e876b3a",
+      "multi_arch_digest": "sha256:4a94ece4453a89b7b53b407197571183d222d93b44433eb93dceeb79a5b5e6fe",
+      "linux_amd64_digest": "sha256:64065f11b9a422d868a71b816da8e594ca475f4dae3ad8b0ffcb33f1a324a3a8",
+      "compressed_size_bytes": 751190715,
+      "status": "RUNTIME_VERIFIED_EPHEMERAL"
+    },
+    {
+      "db_id": "student_club",
+      "repository": "3036197201/bird-mini-dev-mysql",
+      "tag": "harbor-minidev1024-r1-student_club-e01d879b2beb-1e876b3a",
+      "multi_arch_digest": "sha256:4cbd9142d1df0e43a770090fc416f973b62ee04f28699b66f234e7694974e08e",
+      "linux_amd64_digest": "sha256:55bc70d3c287a2c4ef002b15e2cdb810e84a41883f83558e8ce1379005c7e9cd",
+      "compressed_size_bytes": 746035213,
+      "status": "DIGEST_VERIFIED_LAYER_NOT_PULLED"
+    }
+  ],
+  "comparator": {
+    "protocol": "EX",
+    "repository": "https://github.com/bird-bench/mini_dev",
+    "commit": "1c49a375e76c471e218564da3f4617513d33e371",
+    "files": [
+      {
+        "path": "evaluation_ex.py",
+        "sha256": "DA1BBCD4530BE83692D7C650C814EA9704BB710D0C953EB75D02CCB38233CF89"
+      },
+      {
+        "path": "evaluation_utils.py",
+        "sha256": "F6943D249CAAC5AEAEF9BCE21D43DBF29DCEF85A0C965A76DF032A9542F308BF"
+      },
+      {
+        "path": "run_evaluation.sh",
+        "sha256": "22E9F3E0254CF92895C40B08E08F52C846BE76A8B22479F413F9FF3714C1EE87"
+      }
+    ],
+    "semantics": "set equality; row order and duplicates ignored; column order significant",
+    "timeout_seconds": 30,
+    "status": "CANDIDATE_PENDING_S3_HARDENING"
+  },
+  "input_policy": {
+    "main_result": "question + evidence 原样输入",
+    "empty_evidence": "保留为空，不自动切换为无 evidence 模式",
+    "gold_sql_visible": false,
+    "no_evidence_ablation": "仅作为单独的非官方实验"
+  },
+  "subset_policy": {
+    "planned_total": 20,
+    "planned_per_db": 10,
+    "required_db_ids": 2,
+    "candidate_db_ids": [
+      "formula_1",
+      "student_club"
+    ],
+    "selection_status": "NOT_SELECTED",
+    "selection_timing": "Step 8",
+    "difficulty_policy": "按实际数据分布处理，不套用 README 的 30/50/20"
+  },
+  "verification": {
+    "verified_at": "2026-11-27",
+    "method": "remote HTTP read-only; selected files hashed in memory",
+    "local_dataset_present": false,
+    "local_hash_recomputed": false,
+    "formal_acceptance": false
+  },
+  "unresolved": [
+    "formula_1 的 seed hash、13 表/94 列/19 外键和只读账号已在临时隔离容器验证；尚未建立持久隔离目标或供 Java 使用的连接契约。",
+    "20 题子集尚未选择，至少在 Step 8 完成锁定和人工审核。",
+    "官方 EX 候选脚本尚未完成 S3 的条数、异常、超时和连接契约测试。",
+    "镜像与 2026 Mini-Dev 数据的发布对应关系及许可证再分发条款仍待人工签认。"
+  ]
+}

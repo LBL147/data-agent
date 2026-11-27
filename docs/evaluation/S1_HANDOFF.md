@@ -168,7 +168,7 @@ actual_validation:
   - "Step 3 未决边界：SessionService.deleteConversation 仍会按 conversationId 删除 agentx_session 消息，未在本批扩大修改；/agent/stop 仍缺少会话所有者校验；MinIO 删除异常仍被吞掉后继续删 DB，可能留下孤儿对象。这些不是本次路径 4-8 的新增缺陷，但仍是后续安全/一致性风险。"
   - "2026-11-21：工作区在提交 a66406c 后干净；用户已提交 Step 1-3 变更。"
   - "Step 4.1 环境预检：JDK 21.0.7；Maven 3.8.8 使用 Java 21.0.7；运行 JAR SHA-256=1675061E96E84A4AC83BE3296C47424DCE69A3BD64C75D64B658129C62F7392F；应用 PID=33672，监听 8889；admin 登录返回 HTTP 200。"
-  - "Step 4.1 依赖连通性：36.151.145.166 的 MySQL 13306、Redis 16379、MinIO 19000 均 TCP 可达；该结果只证明端口连通，不代表业务查询或完整链路已验收。"
+  - "Step 4.1 依赖连通性：<服务器公网IP> 的 MySQL 13306、Redis 16379、MinIO 19000 均 TCP 可达；该结果只证明端口连通，不代表业务查询或完整链路已验收。"
   - "Step 4.1 oracle 独立核算：仅解析冻结 sql/init.sql 的 payment INSERT 行，得到 payment_rows=16044、payment_total=67406.56；未调用被测 Agent，也未使用权限改写器生成预期。"
   - "Step 4.1 身份夹具：admin（userId=1、ALL）、mgr_test（10、DEPT_AND_SUB）、analyst_test（11、DEPT）、sh_sales（20、SELF）；首样本拟使用 admin。"
   - "Step 4.1 模型路径：DodoAgent 当前构建 DeepSeek deepseek-chat；配置中同时存在的 qwen-plus 不在当前主 ChatModel 构建路径。"

@@ -1,0 +1,11 @@
+[mysqld]
+mysqlx=0
+skip-log-bin
+performance-schema=OFF
+sql-mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION
+default-time-zone=+00:00
+character-set-server=utf8mb4
+collation-server=utf8mb4_0900_ai_ci
+innodb-buffer-pool-size=256M
+max-connections=32
+local-infile=0
