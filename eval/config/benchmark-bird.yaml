@@ -1,0 +1,64 @@
+config_version: benchmark-bird-v1
+profile: benchmark-bird
+status: DRAFT_PENDING_STEP8
+
+target:
+  target_id: bird-mini-dev/formula_1
+  db_id: formula_1
+  schema_policy: metadata-plus-official-descriptions-and-target-samples-v1
+  prompt_contract: bird-prompt-isolation-v2
+
+prompt:
+  identity: bird-mini-dev-text-to-sql
+  official_evidence: allowed
+  business_glossary: forbidden
+  current_time: forbidden
+  skills: forbidden
+  session_files: forbidden
+  max_prompt_code_points: 200000
+
+tools:
+  allowed:
+    - listTables
+    - describeTables
+    - validateSql
+    - executeSql
+  forbidden:
+    - SkillsTool
+    - tool_search
+    - Tavily
+    - FileSystem
+    - Grep
+    - Bash
+    - AnalyzeFile
+    - chart
+    - TimeTool
+    - LookupGlossary
+    - calculate
+  deferred_tool_search: false
+
+sql_policy:
+  read_only: true
+  allow_multi_statement: false
+  dangerous_statement_protection: true
+  max_joins:
+    business_default: 3
+    benchmark_effective: 3
+    verification_status: PENDING_STEP8
+  limit:
+    probe_max_rows: 200
+    final_sql_auto_limit: false
+    verification_status: PENDING_S3
+  explain_precheck:
+    mode: business_block
+    silent_rewrite: false
+    verification_status: PENDING_STEP8
+
+evidence:
+  official_evidence_allowed: true
+  gold_sql_allowed: false
+
+pending_verification:
+  - "benchmark_effective max_joins 当前继承业务值 3，Step 8 需用真实题目核实是否足够"
+  - "final_sql_auto_limit=false 需在 S3 独立执行验证器中实现并验证"
+  - "EXPLAIN 预检查当前继承业务拦截策略，Step 8 需实测是否会误拦真实 BIRD 查询"

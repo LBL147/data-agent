@@ -4,6 +4,7 @@ import com.pangruixin.llm.mentor.agentx.domain.entities.Mschema;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -22,6 +23,10 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 @EnableScheduling
+@ConditionalOnProperty(
+        name = "data-agent.schema.provider",
+        havingValue = "mschema",
+        matchIfMissing = true)
 public class MschemaCacheService {
 
     private static final String REDIS_KEY = "data-agent:mschema:schema";
@@ -29,6 +34,7 @@ public class MschemaCacheService {
     private final StringRedisTemplate redis;
     private final MschemaIntrospector introspector;
     private final ObjectMapper objectMapper;
+    private final boolean collectExamples;
 
     @Value("${data-agent.schema.mschema.exclude-tables:}")
     private String excludeTablesConfig;
@@ -40,10 +46,13 @@ public class MschemaCacheService {
 
     public MschemaCacheService(StringRedisTemplate redis,
                                MschemaIntrospector introspector,
-                               ObjectMapper objectMapper) {
+                               ObjectMapper objectMapper,
+                               @Value("${data-agent.schema.mschema.collect-examples:false}")
+                               boolean collectExamples) {
         this.redis = redis;
         this.introspector = introspector;
         this.objectMapper = objectMapper;
+        this.collectExamples = collectExamples;
     }
 
     @PostConstruct
@@ -58,7 +67,12 @@ public class MschemaCacheService {
     public void refresh() {
         try {
             List<String> excludeTables = parseExcludeTables();
-            Mschema schema = introspector.readSchema(null, null, excludeTables);
+            if (collectExamples) {
+                log.warn("[dodo-agentx] MSchema 样例采集已显式开启；当前不包含行级授权，"
+                        + "不能用于受数据范围保护的业务表");
+            }
+            Mschema schema = introspector.readSchema(
+                    null, null, excludeTables, collectExamples);
             String json = objectMapper.writeValueAsString(schema);
             redis.opsForValue().set(REDIS_KEY, json, 7, TimeUnit.DAYS);
             this.fallback = schema;

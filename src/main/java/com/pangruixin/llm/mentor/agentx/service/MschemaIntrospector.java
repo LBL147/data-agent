@@ -70,6 +70,18 @@ public class MschemaIntrospector {
     }
 
     /**
+     * 读取业务库 schema，并由调用方显式决定是否采集样例值。
+     *
+     * <p>业务 MSchema 的共享缓存不应默认读取真实行值；只有经过行级授权
+     * 和缓存隔离验证的调用方才能传入 {@code true}。</p>
+     */
+    public Mschema readSchema(String catalog, String schema,
+                              List<String> excludeTables, boolean collectExamples) {
+        return readSchema(dataSource, jdbcTemplate, catalog, schema,
+                excludeTables, collectExamples);
+    }
+
+    /**
      * Reads schema metadata and sample values from an explicitly supplied target.
      *
      * <p>This overload is the target-aware path for evaluation. It creates a
