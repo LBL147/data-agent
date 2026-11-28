@@ -24,12 +24,17 @@ step_6_1_status: ACCEPTED_2026-11-28
 step_6_2_status: ACCEPTED_2026-11-28
 step_6_3a_status: ACCEPTED_2026-11-28
 step_6_3b_status: ACCEPTED_2026-11-28
+step_7_1_status: ACCEPTED_2026-11-28
+step_7_2a_status: ACCEPTED_2026-11-28
+step_7_2b1_status: ACCEPTED_2026-11-28
+step_7_2b2_status: ACCEPTED_2026-11-28
+step_7_status: ACCEPTED_2026-11-28
 confirmed_theory_points:
   - 1
   - 2
   - 3
 current_theory_point: null
-current_step: "Step 6.3b 已于 2026-11-28 验收通过。已升级契约版本 v2，加入题面/evidence 字符预算、控制字符拒绝和伪造分段转义；新增 6 个输入边界测试，聚焦 15/15、无数据库全量 185 run / 0 failures / 0 errors / 11 skipped 通过。下一步展示 Step 7 的配置与提示词声明方案，等待用户批准；未批准前不进入真实模型调用、第二个 db_id 或正式 20 题。"
+current_step: "Step 7 已验收：7.1 独立配置、7.2a 四工具、7.2b1 Agent 装配和 7.2b2 真实模型单题冒烟均通过。真实 deepseek-chat 调用成功并返回 SQL；数据库打开 0、连接 0；聚焦 1/1，全量 216 run / 0 failures / 0 errors / 12 skipped。下一步 Step 8 尚未开始，需另行展示至少两个 db_id 的 20 题工程子集方案并等待批准。"
 confirmed_steps:
   - "Step 1.1"
   - "Step 1.2"
@@ -53,6 +58,10 @@ confirmed_steps:
   - "Step 6.2"
   - "Step 6.3a"
   - "Step 6.3b"
+  - "Step 7.1"
+  - "Step 7.2a"
+  - "Step 7.2b1"
+  - "Step 7.2b2"
 executed_steps:
   - "Step 1.1：只读核实 BIRD Mini-Dev MySQL 来源、版本、文件 hash、引擎和比较器候选"
   - "Step 1.2：创建 eval/datasets/bird/manifest.json，记录已核实来源、文件 hash、镜像 digest、EX 候选脚本、evidence 输入口径和两个候选 db_id；仅做静态验证。"
@@ -78,7 +87,11 @@ executed_steps:
   - "Step 6.2：为 MschemaCacheService 增加 data-agent.schema.provider=mschema 条件装配、读取 collect-examples 并默认 false，为 MschemaIntrospector 增加显式 collectExamples 重载，新增 MschemaCacheSamplePolicyTest；聚焦 6/6、无数据库全量 174 run / 0 failures / 0 errors / 11 skipped 通过；未连接数据库、未操作 Docker、未接入 Runner/Prompt；用户已验收通过。"
   - "Step 6.3a：新增 BirdPrompt 与 BirdPromptBuilder，从 EvaluationSchemaSnapshot 和目标 Schema 生成独立 BIRD 提示词，支持可选官方 evidence、空白问题拒绝和确定性输出；新增 5 个隔离测试，并用合成快照生成 943 bytes 提示词预览；聚焦 9/9、无数据库全量 179 run / 0 failures / 0 errors / 11 skipped 通过；未连接数据库、未调用 LLM、未接入 Runner/Prompt；用户已验收通过。"
   - "Step 6.3b：将 BIRD 提示词契约升级为 bird-prompt-isolation-v2；为题面和 evidence 增加 4,000/8,000 code points 上限，为 Schema 和整段提示词增加 200,000 code points 上限；拒绝 NUL 和其他 ISO 控制字符，保留换行/制表符，并把外部文本中的【】转义为[]；新增 6 个输入边界测试，并用 emoji 验证按 code point 计数；聚焦 15/15、无数据库全量 185 run / 0 failures / 0 errors / 11 skipped 通过；未连接数据库、未调用 LLM、未接入 Runner/Prompt；用户已验收通过。"
-pending_confirmation: "Step 6.3b 已于 2026-11-28 验收通过。Step 7 的配置与提示词声明方案待用户批准；批准前不执行代码修改，不接入真实模型、不进入第二个 db_id 或正式 20 题。"
+  - "Step 7.1：新增独立 benchmark-bird 配置、不可变配置模型和 fail-closed 加载器，锁定 formula_1、提示词隔离、四工具白名单、只读/单语句/危险语句防护、官方 evidence 和 gold SQL 禁止；显式保留 JOIN/LIMIT/EXPLAIN 待验证项；新增 13 个无数据库测试，聚焦 13/13、全量 198 run / 0 failures / 0 errors / 11 skipped 通过；未连接数据库、未调用 LLM、未接入 Runner/Prompt、未修改业务入口；用户已验收通过。"
+  - "Step 7.2a：新增 BIRD 专用四工具集和探针结果渲染器，工具只绑定单一 EvaluationSchemaSnapshot，校验 target_id/db_id/schema_policy 一致，构造评测专用 SqlSafetyGuard 和 EvaluationQueryService；executeSql 不含 userId/targetId/dbId 参数；新增 10 个无数据库测试，聚焦 10/10、全量 208 run / 0 failures / 0 errors / 11 skipped 通过；未接入 Spring/Agent/LLM/真实数据库、未修改业务入口；用户已验收通过。"
+  - "Step 7.2b1：新增 BirdEvaluationAgentFactory，从独立 BIRD 配置、提示词、Schema 快照和四工具集构造 ReactAgent；显式关闭 session/trace/askUser，不设置 dataSource 或 deferredTools；新增 7 个 Mock ChatModel/无数据库测试，聚焦 7/7、全量 215 run / 0 failures / 0 errors / 11 skipped 通过；未调用模型推理、未连接数据库、未接入 Runner、未修改业务入口；用户已验收通过。"
+  - "Step 7.2b2：新增环境门控的真实模型单题冒烟，使用 deepseek-chat 对合成 formula_1 形状快照调用一次隔离 BIRD Agent；模型调用 describeTables 并返回 SELECT circuitId FROM circuits；数据库打开 0、连接 0、EXPLAIN/Runner 调用 0；聚焦 1/1、无凭据全量 216 run / 0 failures / 0 errors / 12 skipped 通过；未连接 MySQL/SSH/Docker、未接入 Runner、未产生正式评分；用户已验收通过。"
+pending_confirmation: "Step 7 已整体验收，包括 7.1、7.2a、7.2b1 和 7.2b2。等待用户决定是否展示 Step 8（至少两个 db_id、20 题工程子集、真实 Schema 导出与预检查）方案；未批准前不进入 Step 8、不接入第二个 db_id、不运行 20 题，也不把单题冒烟写成正式成绩。"
 approved_scope: "Step 1.1 及用户要求重试后的官方直连只读核实：访问官方 BIRD 站点、GitHub、Hugging Face API、Docker Hub 和 OCI registry；只读取小体积标注/Schema 元数据并在内存复算 hash，不落盘数据、不拉取镜像层、不连接数据库、不执行 DDL/DML、不修改 Java 或评测脚本。Step 1.2：仅新增 eval/datasets/bird/manifest.json 并更新本交接记录；不下载数据、不拉取镜像层、不连接数据库、不选择 20 题、不修改 Java/脚本。Step 2.2d：用户明确批准执行持久隔离目标；已创建专用网络、命名数据卷、持久容器、loopback 端口和只读账号，未修改 Java、未接入 LLM、未选题、未接触管理库 13306；用户验收通过后，仅按明确名称清理失败容器 bird_formula1_eval 和失败卷 bird_minidev_formula1_data，不执行批量删除或 prune。Step 2.2e：用户回复「下一步」批准执行 Java 接入测试；仅新增 eval/targets 下的目标/注册表/只读连接池、一个聚焦 JDBC 测试和脱敏报告，未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml。Step 4.2a：用户明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界」，仅新增评测专用目标池/查询/自省组件及纯单测，未连接 BIRD、未建立 SSH 隧道、未读取密码、未执行 SQL、未修改业务入口或 application.yml。"
 step_3_1_approved_scope: "用户回复「下一步」批准执行 Step 3.1；仅新增/修改 eval.targets 下的 EvaluationSchemaRef、EvaluationTarget、EvaluationTargetRegistry 和测试；未连接数据库、未建 SSH 隧道、未修改主 DataSource、DodoAgent、ReadOnlyQueryRunner、SchemaProvider 或 application.yml，未选题、未拉取 student_club。"
 step_3_2_approved_scope: "用户明确回复「批准 Step 3.2」，要求严格执行方案并彻底清理临时密码文件；仅建立 127.0.0.1:13307 SSH 本机转发、临时复制只读密码、运行现有 JDBC/全量测试和服务器 smoke；未修改生产代码、未导入数据、未执行 DDL/DML、未重跑初始化脚本、未删除容器/镜像/卷。"
@@ -90,9 +103,13 @@ step_5_3b2_approved_scope: "用户明确回复「批准 Step 5.3b2」；仅新�
 step_6_2_approved_scope: "用户明确回复「批准执行 Step 6.2」；仅允许为 MschemaCacheService 增加 provider 条件装配、读取 collect-examples 并默认 false，为 MschemaIntrospector 增加显式 collectExamples 重载，更新本地 application.yml，新增无数据库策略测试、报告和交接记录；不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不调用 LLM、不读取 gold/参考 SQL，不修改主 DataSource、DodoAgent、SchemaProvider 接口、Runner、Prompt 或评测目标，不进入第二个 db_id、正式 20 题或 Step 7。"
 step_6_3a_approved_scope: "用户明确回复「批准 Step 6.3a」；仅允许新增独立 BirdPrompt/BirdPromptBuilder、无数据库隔离测试、合成提示词预览、报告和交接记录；不修改业务 SystemPrompt、DodoAgent、SchemaCatalogService、MschemaCacheService、application.yml、主 DataSource、Runner 或评测目标，不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不调用 LLM、不读取 gold/参考 SQL，不创建 benchmark-bird.yaml，不进入 Step 7。"
 step_6_3b_approved_scope: "用户明确回复「批准 Step 6.3b」；仅允许修改 BirdPromptBuilder、同步 BirdPromptIsolationTest 的契约版本断言、新增 BirdPromptInputBoundaryTest、报告和交接记录；不修改 BirdPrompt 记录结构、BirdSchemaProvider、EvaluationSchemaService、业务 SystemPrompt、DodoAgent、application.yml、主 DataSource、Runner 或评测目标；不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不调用 LLM、不读取 gold/参考 SQL，不创建 benchmark-bird.yaml，不进入 Step 7。"
-last_user_confirmation: "2026-11-28：用户明确回复「验收通过 Step 6.3b」；此前验收与批准历史见 last_user_confirmation_history。"
+step_7_1_approved_scope: "用户明确回复「批准 Step 7.1」；仅允许新增 eval/config/benchmark-bird.yaml、BenchmarkBirdConfig、BenchmarkBirdConfigLoader、BenchmarkBirdConfigTest、报告和交接记录；配置只声明评测目标策略，不携带 JDBC URL、账号、密码或 API Key；不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不调用 LLM、不接入 Runner/Prompt，不修改 SystemPrompt、DodoAgent、application.yml、主 DataSource、SqlSafetyGuard、SchemaCatalogService、EvaluationTargetRegistry 或业务入口，不进入 Step 7.2、第二个 db_id 或正式 20 题。"
+step_7_2a_approved_scope: "用户明确回复「批准 Step 7.2a」；仅允许新增 eval.agent 下的 BirdEvaluationToolset、BirdEvaluationSqlRenderer、对应无数据库测试、报告和交接记录；只构造 BIRD 专用四工具集，绑定单一 Schema 快照和显式评测目标查询链；不注册 Spring Bean、不接入 Agent/LLM/Runner、不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不修改 DodoAgent、AgentController、SystemPrompt、application.yml、业务工具、主 DataSource、SchemaCatalogService、EvaluationTargetRegistry 或业务入口，不进入 Step 7.2b、第二个 db_id 或正式 20 题。"
+step_7_2b1_approved_scope: "用户明确回复「批准 Step 7.2b1」；仅允许新增 eval.agent 下的 BirdEvaluationAgentFactory、对应无 LLM/无数据库测试、报告和交接记录；只装配独立 ReactAgent，绑定 BIRD 提示词、四工具和单一 Schema 快照，显式关闭 session/trace/askUser，不设置 dataSource 或 deferredTools；不调用模型推理、不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不修改 DodoAgent、AgentController、SystemPrompt、application.yml、业务工具、主 DataSource、Runner 或业务入口，不进入真实模型冒烟、第二个 db_id 或正式 20 题。"
+step_7_2b2_approved_scope: "用户明确回复「批准执行 Step 7.2b2」；仅允许新增环境门控的真实模型单题冒烟测试、报告和交接记录；只使用一题、最多 4 个 Agent 轮次、合成 formula_1 形状快照和真实 DeepSeek ChatModel；凭据仅从环境变量或现有安全配置注入，不打印、不落盘；数据库 opener 固定 DB_DISABLED，Explain/Runner 使用测试替身；不连接 MySQL、不建 SSH 隧道、不操作 Docker、不访问管理库、不读取 gold、不接入 Runner、不产生正式 EX，不进入第二个 db_id、20 题或 Step 8。"
+last_user_confirmation: "2026-11-28：用户明确回复「验收，然后总结一下step 7,我提交一次」；据此验收 Step 7.2b2 和 Step 7 整体，并要求总结后由用户自行提交 Git。此前验收与批准历史见 last_user_confirmation_history。"
 last_user_confirmation_history:
-  last_user_confirmation: "2026-11-27：用户验收 Step 2.2d 并批准精准清理；随后回复「下一步」，批准执行 Step 2.2e Java 接入测试；完成测试后用户再次回复「下一步」，据此将 Step 2.2e 记为验收通过，并批准展示 Step 3 方案；随后回复「下一步」，批准执行 Step 3.1；完成纯单测后再次回复「下一步」，据此验收 Step 3.1 并进入 Step 3.2 方案展示；随后明确回复「批准 Step 3.2」，并强调测试后彻底清理临时密码文件；Step 3.2 执行完成后用户再次回复「下一步」，据此验收 Step 3.2；随后明确批准 Step 4.1 并限定只做无数据库单元测试；Step 4.1 完成后用户明确回复「验收通过 Step 4.1」，并要求展示 Step 4.2 方案、等待批准；随后明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界。跑完专项测试和全量测试后，展示结果并停下等验收。」；Step 4.2a 完成后用户明确回复「验收通过 Step 4.2a」，并要求展示 Step 4.2b 具体方案、等待批准；随后回复「下一步」，批准执行 Step 4.2b；Step 4.2b 完成后用户明确回复「验收通过 Step 4.2b」；随后查看 Step 5 方案并回复「下一步」，批准执行 Step 5.1；Step 5.1 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.1」；随后用户明确回复「批准 Step 5.2a」；Step 5.2a 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2a」；随后用户明确回复「批准 Step 5.2b」；Step 5.2b 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2b」；随后用户明确回复「批准 Step 5.2c」；Step 5.2c 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2c」；随后用户明确回复「批准 Step 5.3a」；Step 5.3a 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3a」；随后用户明确回复「批准 Step 5.3b1」；Step 5.3b1 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3b1」；随后用户明确回复「批准 Step 5.3b2」；Step 5.3b2 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3b2」；Step 6.3a 完成后用户于 2026-11-28 明确回复「验收通过 Step 6.3a」；Step 6.3b 完成后用户于 2026-11-28 明确回复「验收通过 Step 6.3b」。"
+  last_user_confirmation: "2026-11-27：用户验收 Step 2.2d 并批准精准清理；随后回复「下一步」，批准执行 Step 2.2e Java 接入测试；完成测试后用户再次回复「下一步」，据此将 Step 2.2e 记为验收通过，并批准展示 Step 3 方案；随后回复「下一步」，批准执行 Step 3.1；完成纯单测后再次回复「下一步」，据此验收 Step 3.1 并进入 Step 3.2 方案展示；随后明确回复「批准 Step 3.2」，并强调测试后彻底清理临时密码文件；Step 3.2 执行完成后用户再次回复「下一步」，据此验收 Step 3.2；随后明确批准 Step 4.1 并限定只做无数据库单元测试；Step 4.1 完成后用户明确回复「验收通过 Step 4.1」，并要求展示 Step 4.2 方案、等待批准；随后明确回复「批准仅执行 Step 4.2a。请严格保持不连库、不改主业务入口的边界。跑完专项测试和全量测试后，展示结果并停下等验收。」；Step 4.2a 完成后用户明确回复「验收通过 Step 4.2a」，并要求展示 Step 4.2b 具体方案、等待批准；随后回复「下一步」，批准执行 Step 4.2b；Step 4.2b 完成后用户明确回复「验收通过 Step 4.2b」；随后查看 Step 5 方案并回复「下一步」，批准执行 Step 5.1；Step 5.1 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.1」；随后用户明确回复「批准 Step 5.2a」；Step 5.2a 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2a」；随后用户明确回复「批准 Step 5.2b」；Step 5.2b 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2b」；随后用户明确回复「批准 Step 5.2c」；Step 5.2c 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.2c」；随后用户明确回复「批准 Step 5.3a」；Step 5.3a 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3a」；随后用户明确回复「批准 Step 5.3b1」；Step 5.3b1 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3b1」；随后用户明确回复「批准 Step 5.3b2」；Step 5.3b2 完成后用户于 2026-11-28 明确回复「验收通过 Step 5.3b2」；Step 6.3a 完成后用户于 2026-11-28 明确回复「验收通过 Step 6.3a」；Step 6.3b 完成后用户于 2026-11-28 明确回复「验收通过 Step 6.3b」；随后用户明确回复「批准 Step 7.1」；Step 7.1 完成后用户于 2026-11-28 明确回复「验收通过 Step 7.1」；随后用户明确回复「批准 Step 7.2a」；Step 7.2a 完成后用户于 2026-11-28 明确回复「验收通过 Step 7.2a」；随后用户明确回复「批准 Step 7.2b1」；Step 7.2b1 完成后用户于 2026-11-28 明确回复「验收通过 Step 7.2b1」；随后用户明确回复「批准执行 Step 7.2b2」；Step 7.2b2 完成后用户于 2026-11-28 明确确认验收，并要求总结 Step 7 后自行提交 Git。"
 step_5_2b_approved_scope: "用户明确回复「批准 Step 5.2b」；仅实现官方 Schema 严格解析模型/解析器、按物理 Mschema 的描述合并层及无数据库单测；不连接数据库、不建 SSH 隧道、不操作 Docker、不修改 SchemaProvider/EvaluationSchemaService/DodoAgent/AgentController/application.yml，不把官方示例写入 Mschema 或 Prompt。"
 step_5_2c_approved_scope: "用户明确回复「批准 Step 5.2c」；仅实现锁定官方描述目录、描述型 Schema 快照、独立 artifact policy、hash/cache 隔离、Provider 输出集成及无数据库测试；不连接数据库、不建 SSH 隧道、不操作 Docker、不调用 LLM、不修改 SchemaProvider 接口、主 DataSource、application.yml、DodoAgent、AgentController、Runner、Prompt 或业务入口，不把官方示例写入 Mschema 或 Prompt。"
 step_5_2a_approved_scope: "用户明确回复「批准 Step 5.2a」；仅按锁定 revision 下载一个官方 baseline_inference/schemas/mysql.json，校验大小/hash，保存到明确单文件路径，只读解析结构并更新 manifest/报告；不连接数据库、不建 SSH 隧道、不操作 Docker、不修改 Java、不采集或接入 Prompt 样例值、不接触 gold SQL。"
@@ -280,6 +297,15 @@ actual_validation:
   - "2026-11-28：Step 6.3a 使用 JDK 21 + 合成 formula_1 快照生成提示词预览 target/step-6.3a-prompt-preview.txt（943 bytes，DE09AA1C7C5E12C40D07E4E1D4D66287B8062A0C0C3C14A803ACF46991B6CF77）；预览含 13 个表块、713 个字符，所有 Sakila/管理表/业务工具/时间/豆豆禁用词扫描均为 False。"
   - "2026-11-28：Step 6.3a 证据为 target/step-6.3a-focused.log（3,955 bytes，84C60FF2B5AD37DB46687C0D1DCD213D27DB904A1DED11D18ABEFD39860567E5）、target/step-6.3a-full.log（59,024 bytes，1F7D2013FCFED84F454F9F7EA807D8EC5F673B04D5054B896D18190B46760BEC）和 eval/reports/S2_STEP_6_3A.md（6,924 bytes，628BA54AB0FC24943AB5342BEE99177E3E824CA1C6E940BFE67074325291CD93）；git diff --check 通过。"
   - "2026-11-28：Step 6.3a 的隔离测试只证明字符串组装和禁用词边界，不证明模型遵守提示词、不证明真实 Agent 已接入、不证明提示注入防护或 token 预算；该限制已写入报告，本步状态保持 EXECUTED_PENDING_HUMAN，未加入 confirmed_steps。"
+  - "2026-11-28：用户明确回复「批准执行 Step 7.2b2」；本步仅新增环境门控的真实模型单题冒烟、报告和本交接记录，不修改生产代码，不连接 MySQL、不建 SSH 隧道、不操作 Docker、不访问管理库、不读取 gold、不接入 Runner、不产生正式 EX。"
+  - "2026-11-28：Step 7.2b2 首跑在工具集合顺序断言处失败（expected 与 actual 集合内容相同、顺序不同）；该失败发生在真实模型调用前。已改为 Set 比较，未放宽“恰好四工具”、提示词隔离、无 DataSource/session/deferred tools 或无数据库边界。"
+  - "2026-11-28：Step 7.2b2 使用真实 deepseek-chat 成功完成一题冒烟；模型调用 describeTables({\"tableNames\":[\"circuits\"]})，返回 SELECT circuitId FROM circuits;。完成事件 1、错误事件 0，耗时 3051 ms，prompt/completion tokens 为 2510/55，回答 52 字符、SHA-256=6FDCF4B684208A997F679DF6626B04929807022C1AA59D71085E9B718C18CD78。"
+  - "2026-11-28：Step 7.2b2 使用 13 表合成 formula_1 形状快照，schema_hash=92d894e9bacfe7831c17e438ed974fe3f7ed05be04f962e404d3bdaae96b7ae1，prompt_sha256=5B9552A831355D8DA1FB91A69F818145B71B3C2254213D38F323475D74511C4F，prompt_code_points=1599；该快照不是官方真实 Schema，不能用于评价 NL2SQL 语义质量。"
+  - "2026-11-28：Step 7.2b2 的 EvaluationDataSourceManager opener 固定 DB_DISABLED；实测数据库打开 0、连接 0，ExplainPrecheckService 与 ReadOnlyQueryRunner 交互 0；未建 SSH 隧道、未操作 Docker、未访问 13306/13307。"
+  - "2026-11-28：Step 7.2b2 真实模型聚焦测试为 1 run / 0 failures / 0 errors / 0 skipped，BUILD SUCCESS；无凭据全量测试为 216 run / 0 failures / 0 errors / 12 skipped，BUILD SUCCESS；新增真实模型测试在无凭据时跳过，跳过项未计为通过。"
+  - "2026-11-28：Step 7.2b2 证据日志为 target/step-7.2b2-precheck.log（2,844 bytes，F9BDAC2C5CA38DF0D68F7A86C7043DF1B29526D91E9D6E25353D0BFD83378435）、target/step-7.2b2-real-model.log（4,805 bytes，E9882A6DE77979C973C560EBDF8BB1BEEB677E961D4D97712DDB40792FC4A003）、target/step-7.2b2-full.log（60,525 bytes，25842770028FB091BA04C403037DAEF272948EB9BD285DD7CA721E3F91C4BC7E）；日志凭据模式扫描无命中。"
+  - "2026-11-28：Step 7.2b2 报告为 eval/reports/S2_STEP_7_2B2.md（5,917 bytes，E79282199D824B9EFB622ABC0E1BF2337C6755E8E0CBBC3D9EA15187FAE0B3F5）；测试源码 13,313 bytes，SHA-256=1DF68F014DEF17D71B98A65528D56500FC13223BC9A6E7873C3CAB4821D6D8CD；用户已验收，加入 confirmed_steps。"
+  - "2026-11-28：用户明确确认 Step 7.2b2 验收通过，并要求总结 Step 7 后自行提交 Git；据此将 Step 7.1、7.2a、7.2b1、7.2b2 汇总为 Step 7 已验收。该验收不表示官方真实 Schema、EX、第二个 db_id、20 题、Runner 或 Step 8 已完成。"
 source_candidate:
   canonical_dataset_id: birdsql/bird_mini_dev
   canonical_dataset_url: https://huggingface.co/datasets/birdsql/bird_mini_dev
@@ -1714,3 +1740,514 @@ step_6_3b_result:
     - "未接 Runner/LLM，不能写成 BIRD Agent 已接通。"
   acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 6.3b」。仅覆盖提示词输入规范化、控制字符拒绝、分段转义、字符预算、无数据库测试和记录完整性；不表示模型遵守提示词、Agent/Runner 已接入、精确 token 预算、行级授权或 Step 7 已完成。"
   next_action: "Step 7 的配置与提示词声明方案待批准；批准前不修改代码，不进入真实模型调用、第二个 db_id 或正式 20 题。"
+
+step_7_1_plan:
+  status: "ACCEPTED_2026-11-28"
+  parent_step: "S2 Step 7"
+  title: "独立 benchmark-bird 配置与严格加载"
+  goal: "为 BIRD 公开评测建立独立、可审查的配置声明，锁定目标、提示词隔离、工具白名单、只读 SQL 策略、evidence 边界和待验证差异；用无数据库测试保证未知字段、业务提示词、业务工具、gold SQL 和凭据均 fail-closed。"
+  why_now: "Step 6 已证明独立提示词和输入边界可用，但尚未把公开评测需要的目标、工具、SQL 和 evidence 策略写成独立契约。若直接进入 Agent/Runner 装配，业务配置、工具面和 SQL 策略可能被隐式继承。"
+  approved_by_user: "2026-11-28：用户明确回复「批准 Step 7.1」"
+  recommended_scope: "只新增 eval.config 下的配置模型/加载器和独立 YAML，并增加无数据库配置测试、报告与交接记录；不接 Runner/LLM，不改业务入口。"
+  files:
+    new:
+      - "eval/config/benchmark-bird.yaml"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfig.java"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigLoader.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigTest.java"
+      - "eval/reports/S2_STEP_7_1.md"
+    modify_record:
+      - "docs/evaluation/S2_HANDOFF.md"
+  non_goals:
+    - "不把配置接入 Spring、DodoAgent、AgentController、Runner、Prompt 或工具工厂。"
+    - "不连接数据库、不建 SSH 隧道、不读取密码、不操作 Docker、不调用 LLM、不读取 gold/参考 SQL。"
+    - "不修改 SystemPrompt、application.yml、主 DataSource、SqlSafetyGuard、SchemaCatalogService、EvaluationTargetRegistry 或业务入口。"
+    - "不新增第二个 db_id、不创建 20 题子集、不产生公开评测成绩。"
+  design:
+    - "配置版本 benchmark-bird-v1、profile benchmark-bird、状态 DRAFT_PENDING_STEP8。"
+    - "只引用 bird-mini-dev/formula_1；Schema policy 使用官方描述和受控目标样例版本；提示词契约使用 bird-prompt-isolation-v2。"
+    - "业务 glossary、当前时间、Skills、会话文件禁止进入 BIRD 提示词；官方 evidence 允许，gold SQL 禁止。"
+    - "工具白名单严格为 listTables、describeTables、validateSql、executeSql；必需业务工具禁用且不得冲突；deferred tool search 关闭。"
+    - "SQL 只读、单语句、危险语句防护开启；JOIN 上限、最终 SQL LIMIT 和 EXPLAIN 策略显式记录并标注待验证状态。"
+    - "加载器拒绝未知字段、敏感文本、错误 target/db_id 组合、错误契约版本和非安全 SQL 策略；配置不含连接串或凭据。"
+  tests:
+    - "加载真实仓库 YAML，核对版本、目标、提示词、工具、SQL 和 evidence 值。"
+    - "拒绝未知顶层/嵌套字段、目标不一致、业务提示词、错误契约版本、业务工具、deferred tool search、非安全 SQL、gold SQL、凭据、缺失待核实项和不完整 JOIN 声明。"
+  verification:
+    focused: "mvn -Dtest=BenchmarkBirdConfigTest test；0 failures、0 errors。"
+    full: "mvn test；环境门控跳过项如实记录，不计为通过。"
+    static: "git diff --check 和 git diff --cached --check 通过；报告记录文件 hash、测试计数和边界。"
+  expected_artifacts:
+    - "独立 YAML、不可变配置模型和严格加载器。"
+    - "13 个无数据库配置测试和实际测试日志。"
+    - "报告与更新后的交接记录，状态先为 EXECUTED_PENDING_HUMAN。"
+  approval_required: true
+  exit_condition: "配置能独立表达 BIRD 目标、提示词、工具和 SQL 边界；错误或危险配置 fail-closed；仍未接入运行时、真实数据库或模型。"
+
+step_7_1_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28：用户明确回复「批准 Step 7.1」"
+  accepted_by_user: "2026-11-28：用户明确回复「验收通过 Step 7.1」"
+  executed_at: "2026-11-28（Asia/Shanghai）"
+  report: "eval/reports/S2_STEP_7_1.md"
+  report_size_bytes: 9399
+  report_sha256: "B0450E2B2DB2DB0E10E90859B62C6E9401CCCC1B534EE2DEF0AA365162461E48"
+  new_files:
+    - "eval/config/benchmark-bird.yaml"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfig.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigLoader.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigTest.java"
+    - "eval/reports/S2_STEP_7_1.md"
+  modified_files:
+    - "docs/evaluation/S2_HANDOFF.md"
+  actual_behavior:
+    - "配置仅引用 bird-mini-dev/formula_1，未携带 JDBC URL、账号、密码或 API Key。"
+    - "提示词身份为 bird-mini-dev-text-to-sql；业务 glossary、当前时间、Skills 和会话文件禁止；官方 evidence 允许，gold SQL 禁止。"
+    - "工具白名单严格为 listTables、describeTables、validateSql、executeSql；业务/通用工具明确禁用；deferred tool search 关闭。"
+    - "SQL 只读、单语句、危险语句防护开启；JOIN/LIMIT/EXPLAIN 差异显式标记为 PENDING_STEP8 或 PENDING_S3。"
+    - "加载器拒绝未知字段、敏感文本、错误目标、错误契约和非安全策略；未注册 Spring Bean，未接运行时。"
+  tests:
+    focused: "13 run / 0 failures / 0 errors / 0 skipped；BUILD SUCCESS"
+    new_tests: "BenchmarkBirdConfigTest 13 个"
+    full_no_database: "198 run / 0 failures / 0 errors / 11 skipped；BUILD SUCCESS"
+    skipped_not_counted_as_passed: true
+    skipped_breakdown: "Formula1SchemaParityJdbcSmokeTest 1；Formula1TargetSamplesJdbcSmokeTest 1；Formula1PipelineSmokeTest 3；EvaluationTargetJdbcSmokeTest 2；TraceMigrationIntegrationTest 2；TraceWriteHealthProbeIntegrationTest 2"
+    environment:
+      - "JDK 21.0.7"
+      - "Maven 3.8.8"
+      - "BIRD_EVAL_ENV_COUNT=0"
+      - "LOCAL_13307_LISTENING=False"
+  evidence:
+    - path: "target/step-7.1-focused.log"
+      size_bytes: 3701
+      sha256: "BD369E5271B740B01926E8A7F6AD95B65B207775711D189C331BA93DBF84242D"
+    - path: "target/step-7.1-full.log"
+      size_bytes: 59510
+      sha256: "56FB6CBCE9E71165CEE87F2A07CF0C0189EB85A6A89498D4FB1CB127AB6C43B1"
+    - path: "eval/config/benchmark-bird.yaml"
+      size_bytes: 1591
+      sha256: "748878993C51C490982F40D692A51D01326DDD08A820853922B7CCA9399AFAB6"
+    - path: "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfig.java"
+      size_bytes: 2725
+      sha256: "2AA28E7D40FBF7CCE3F2EB7BF40874103F1AA388F3A8A69A35FA47B27CEA1DF9"
+    - path: "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigLoader.java"
+      size_bytes: 11365
+      sha256: "E8707D6EAD0AA605A792DFF49E23DD133398511CF0E79C172D28DBA93ABC976E"
+    - path: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigTest.java"
+      size_bytes: 8340
+      sha256: "70CCCD848EDBEDC95D37F65F541ACD40236DFA7297AE0E8CD67EFF35627ACB65"
+  execution_baseline:
+    head: "2ae22a5"
+    worktree_clean_before_report: true
+  diff_check: "PASS（git diff --check 与 git diff --cached --check 均为 exit 0；测试执行时无未提交改动）"
+  boundaries:
+    - "未连接数据库、未建 SSH 隧道、未读取密码、未操作 Docker、未调用 LLM、未读取 gold/参考 SQL。"
+    - "未修改 SystemPrompt、DodoAgent、AgentController、application.yml、主 DataSource、SqlSafetyGuard、SchemaCatalogService、EvaluationTargetRegistry、Runner 或业务入口。"
+    - "未把配置注册为 Spring Bean，未装配工具，未进入 Step 7.2、第二个 db_id 或正式 20 题。"
+  risks:
+    - "配置尚未被运行时读取；工具白名单只是声明，不能证明运行时业务工具不可达。"
+    - "仅覆盖 formula_1；第二个 db_id 和 20 题工程子集仍属于 Step 8。"
+    - "max_joins=3 与 EXPLAIN business_block 是否适合真实 BIRD 查询待 Step 8 实测。"
+    - "最终 SQL 不自动 LIMIT 尚未实现，留待 S3 独立执行验证器。"
+    - "字符预算不是精确 token 预算，未按实际模型 tokenizer 复核。"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 7.1」。仅覆盖独立配置、严格加载器、13 个无数据库测试和记录完整性；不表示配置已接入运行时、BIRD Agent/Runner 已接通、真实数据库已评测、第二个 db_id/20 题已完成或 Step 7/Step 8 全部完成。"
+  next_action: "向用户展示 Step 7.2 装配方案并等待批准；未批准前不修改业务入口、不接入 Runner/LLM、不连接数据库、不进入第二个 db_id 或正式 20 题。"
+
+step_7_2a_plan:
+  status: "ACCEPTED_2026-11-28"
+  parent_step: "S2 Step 7.2"
+  title: "BIRD 专用工具集隔离"
+  goal: "在不接入模型和数据库的前提下，建立只绑定单一 BIRD Schema 快照的四工具集，证明工具名、参数、Schema 来源、目标上下文和 SQL 策略与业务链路隔离。"
+  why_now: "Step 7.1 只完成配置声明；现有 ListTablesTool、DescribeTablesTool、ValidateSqlTool、ExecuteSqlTool 绑定业务 Schema、SQL Guard、userId 和主 DataSource，不能直接用于公开评测。先隔离工具层，再谈 Agent/LLM 装配。"
+  approved_by_user: "2026-11-28：用户明确回复「批准 Step 7.2a」"
+  recommended_scope: "只新增 eval.agent 下的专用工具集、探针结果渲染器、无数据库测试、报告和交接记录；不接 Spring/Agent/LLM/真实数据库。"
+  files:
+    new:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationToolset.java"
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationSqlRenderer.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationToolsetTest.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationSqlRendererTest.java"
+      - "eval/reports/S2_STEP_7_2A.md"
+    modify_record:
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "工厂校验 benchmark 配置的 target_id、db_id、schema_policy 与 Schema 快照完全一致。"
+    - "使用配置值构造评测专用 SqlSafetyGuard，不修改业务 Guard Bean。"
+    - "使用 EvaluationQueryService、目标 EXPLAIN 和显式目标 ReadOnlyQueryRunner 组成探针查询链。"
+    - "只导出 listTables、describeTables、validateSql、executeSql；不出现 userId/targetId/dbId 工具参数。"
+    - "工具集不是 Spring Bean，不注册延迟工具搜索，不引用业务工具、DataScope、SensitiveFilter 或业务 Schema 服务。"
+    - "validateSql/executeSql 只用于探针；最终 SQL 与 LIMIT 语义仍属 S3。"
+  tests:
+    - "验证恰好四个回调、非 Spring 组件、无用户/目标参数。"
+    - "验证 Schema 工具只读取 formula_1 快照并拒绝未知表。"
+    - "验证目标不一致时在开池前失败。"
+    - "验证探针 LIMIT、DDL/多语句拒绝、Guard 拒绝、EXPLAIN 拒绝和成功预览。"
+    - "验证预览最多 20 行、空结果与失败输出明确。"
+  verification:
+    focused: "mvn -Dtest=BirdEvaluationToolsetTest,BirdEvaluationSqlRendererTest test；0 failures、0 errors。"
+    full: "mvn test；环境门控跳过项如实记录，不计为通过。"
+    static: "检查新增源码无 Spring Bean、业务工具、DataScope、SensitiveFilter、业务 Schema/Prompt/DodoAgent 引用；git diff --check 通过。"
+  expected_artifacts:
+    - "BIRD 专用四工具集和探针结果渲染器。"
+    - "10 个无数据库测试和实际测试日志。"
+    - "报告与更新后的交接记录，状态先为 EXECUTED_PENDING_HUMAN。"
+  approval_required: true
+  exit_condition: "工具集只能暴露四个 BIRD 探针工具，绑定单一目标和 Schema 快照，不携带业务身份/数据源；未接模型仍可独立验证。"
+
+step_7_2a_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28：用户明确回复「批准 Step 7.2a」"
+  accepted_by_user: "2026-11-28：用户明确回复「验收通过 Step 7.2a」"
+  executed_at: "2026-11-28（Asia/Shanghai）"
+  report: "eval/reports/S2_STEP_7_2A.md"
+  report_size_bytes: 9530
+  report_sha256: "DBF76B0B07C3D743C7E1B671C094C41C6B5B06E7543DE114AFF529B604C07FD3"
+  new_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationToolset.java"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationSqlRenderer.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationToolsetTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationSqlRendererTest.java"
+    - "eval/reports/S2_STEP_7_2A.md"
+  modified_files:
+    - "docs/evaluation/S2_HANDOFF.md"
+  actual_behavior:
+    - "工具回调严格为 listTables、describeTables、validateSql、executeSql。"
+    - "工具集不是 Spring Bean；未引用业务工具、DataScopeRewriter、SensitiveFilter、SchemaCatalogService、MschemaCacheService、SystemPrompt 或 DodoAgent。"
+    - "配置 target_id/db_id/schema_policy 与快照不一致时在打开目标池前拒绝。"
+    - "使用 probe_max_rows=200 和 benchmark_effective max_joins=3 构造评测专用 SqlSafetyGuard。"
+    - "executeSql(String sql) 无 userId/targetId/dbId 参数，固定使用快照上下文。"
+    - "Guard 拒绝不打开目标池或调用 EXPLAIN；EXPLAIN 拒绝不调用 JDBC。"
+    - "探针结果预览最多 20 行，明确标注不是最终 SQL 提交。"
+    - "未注册 Spring Bean，未接入 Agent/LLM/Runner。"
+  tests:
+    focused: "10 run / 0 failures / 0 errors / 0 skipped；BUILD SUCCESS"
+    new_tests: "BirdEvaluationToolsetTest 8 个；BirdEvaluationSqlRendererTest 2 个"
+    first_run: "首跑 10 run / 1 failure；渲染器测试误要求失败分支包含最终提交尾注，修正测试断言后通过，未放宽安全检查。"
+    full_no_database: "208 run / 0 failures / 0 errors / 11 skipped；BUILD SUCCESS"
+    skipped_not_counted_as_passed: true
+    skipped_breakdown: "Formula1SchemaParityJdbcSmokeTest 1；Formula1TargetSamplesJdbcSmokeTest 1；Formula1PipelineSmokeTest 3；EvaluationTargetJdbcSmokeTest 2；TraceMigrationIntegrationTest 2；TraceWriteHealthProbeIntegrationTest 2"
+    environment:
+      - "JDK 21.0.7"
+      - "Maven 3.8.8"
+      - "BIRD_EVAL_ENV_COUNT=0"
+      - "LOCAL_13307_LISTENING=False"
+  evidence:
+    - path: "target/step-7.2a-focused.log"
+      size_bytes: 4854
+      sha256: "91E9FD1E35D2EAA1D01B261ADE511973BA922B72C51B72DAECF85B7C727CBC6B"
+    - path: "target/step-7.2a-full.log"
+      size_bytes: 60005
+      sha256: "9AA4E95DB1527CA32DDD3A6604BA6B22F6AE6AE3FD22AE05D81FBF193FE6A3B6"
+    - path: "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationToolset.java"
+      size_bytes: 9747
+      sha256: "55D7ED1A45AB2E973DACA7CA4FD8784601D8AF6509049538C3CCD282317824C4"
+    - path: "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationSqlRenderer.java"
+      size_bytes: 4698
+      sha256: "94C4EED977C44BEC263F03476511332C8C0E9D8317DA396E559327DDE0E2ED0B"
+    - path: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationToolsetTest.java"
+      size_bytes: 10269
+      sha256: "EFF2A41D0363DE7E83CCBEB38BF05C1C7BD1DD4A8F1F9ED831A587C6382656F4"
+    - path: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationSqlRendererTest.java"
+      size_bytes: 2987
+      sha256: "3435D100C0E30B32E2E70D26D25C75D8478094F7736E309C25D54066825D99AC"
+  static_audit:
+    - "新增生产源码无 @Component/@Service。"
+    - "静态搜索 userId 仅命中类注释中的说明文字；工具 Schema 和描述由测试断言不含 userId。"
+    - "新增文件无行尾空白。"
+  diff_check: "PASS（git diff --check 与 git diff --cached --check 均为 exit 0）"
+  boundaries:
+    - "未连接数据库、未建 SSH 隧道、未读取密码、未操作 Docker、未调用 LLM。"
+    - "未修改 DodoAgent、AgentController、SystemPrompt、application.yml、业务工具、主 DataSource、SqlSafetyGuard、ExplainPrecheckService、ReadOnlyQueryRunner、SchemaCatalogService、EvaluationTargetRegistry 或 EvaluationQueryService。"
+    - "未注册 Spring Bean，未接入 Agent/Runner，未进入 Step 7.2b、第二个 db_id 或正式 20 题。"
+  risks:
+    - "未调用 LLM，不能证明模型会选择工具、正确传参或停止探索。"
+    - "未连接真实数据库，真实 EXPLAIN/JDBC 行为仍依赖既有 Step 4.2b 验证，未在本步重复。"
+    - "ReadOnlyQueryRunner 的行数/超时仍由现有 Bean 配置提供；运行时装配需复核与 benchmark 配置一致。"
+    - "探针结果预览不套用业务敏感字段脱敏；当前目标为公开 BIRD 数据，若未来目标含敏感数据需重评。"
+    - "max_joins=3 和 EXPLAIN 拦截策略仍待 Step 8 用真实题目验证。"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 7.2a」。仅覆盖 BIRD 专用四工具集、探针渲染器、10 个无数据库测试和静态边界核查；不表示 Agent/LLM 已接通、真实数据库已执行、第二个 db_id/20 题已完成或 Step 7.2 全部完成。"
+  next_action: "向用户展示 Step 7.2b1（BIRD 专用 ReactAgent 装配契约）方案并等待批准；批准前不修改业务入口、不调用 LLM、不连接数据库。"
+
+step_7_2b1_plan:
+  status: "ACCEPTED_2026-11-28"
+  parent_step: "S2 Step 7.2b"
+  title: "BIRD 专用 ReactAgent 装配契约"
+  goal: "在无 LLM 调用、无数据库连接的前提下，把 benchmark-bird 配置、BIRD 提示词、目标 Schema 快照和四工具集装配成独立 ReactAgent，并证明未继承 DodoAgent 的会话、业务工具、业务提示词和主 DataSource。"
+  why_now: "Step 7.1 只声明配置，Step 7.2a 只验证工具可构造。若直接接真实模型，尚无证据证明 Agent 装配没有带入业务上下文。先用假 ChatModel 锁定装配契约，再做真实模型冒烟。"
+  approved_by_user: "2026-11-28：用户明确回复「批准 Step 7.2b1」"
+  recommended_scope: "只新增 eval.agent 下的 BirdEvaluationAgentFactory、无 LLM/无数据库测试、报告和交接记录；不修改 DodoAgent、AgentController、SystemPrompt、application.yml、主 DataSource、Runner 或业务入口。"
+  files:
+    new:
+      - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentFactory.java"
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentFactoryTest.java"
+      - "eval/reports/S2_STEP_7_2B1.md"
+    modify_record:
+      - "docs/evaluation/S2_HANDOFF.md"
+  design:
+    - "工厂显式接收 BenchmarkBirdConfig、EvaluationSchemaSnapshot、ChatModel、question/evidence、评测目标查询依赖和 maxRounds；不读取业务配置，不自行创建模型。"
+    - "提示词只来自 BirdPromptBuilder；工具只来自 BirdEvaluationToolset 的四个回调。"
+    - "ReactAgent 不配置 deferredTools、dataSource、业务 prompt、Skills、文件、Tavily、图表、时间、术语表或 calculate。"
+    - "显式 enableSession(false)、enableTrace(false)、askUser(false)；maxRounds 由调用方显式传入并校验，测试使用 12，不把 12 写成最终生产预算。"
+    - "不注册 Spring Bean，不暴露 HTTP 入口；测试使用 Mock ChatModel，不发送网络请求。"
+  tests:
+    - "工厂构建出的 ReactAgent 恰好暴露四个 BIRD 工具，不含 tool_search 或其他业务工具。"
+    - "agent.instructions 只含当前问题、官方 evidence、目标 Schema 和 BIRD 要求，不含 Sakila、豆豆、currentTime、Skills 或管理表。"
+    - "未设置 DataSource，未启用 session/trace/askUser，未注册 deferredTools。"
+    - "目标或 Schema 不一致、空问题、空 ChatModel、非法 maxRounds 均 fail-closed。"
+    - "构建过程不触发模型 call/stream，不打开目标连接池，不调用 EXPLAIN/JDBC。"
+  verification:
+    focused: "mvn -Dtest=BirdEvaluationAgentFactoryTest test；0 failures、0 errors。"
+    full: "mvn test；环境门控跳过项如实记录，不计为通过。"
+    static: "检查工厂和测试不引用 DodoAgent、业务工具、SchemaCatalogService、SystemPrompt、主 DataSource、Session 或 Runner；git diff --check 通过。"
+  expected_artifacts:
+    - "可显式构造的 BIRD 专用 ReactAgent 工厂。"
+    - "无 LLM/无数据库测试和实际测试日志。"
+    - "报告与更新后的交接记录，状态先为 EXECUTED_PENDING_HUMAN。"
+  approval_required: true
+  exit_condition: "工厂能在假 ChatModel 下构建 ReactAgent；工具恰好四个、提示词只含 BIRD 题面与目标 Schema，且无 deferredTools/dataSource/session/业务工具；仍未发生模型推理或数据库调用。"
+
+step_7_2b1_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28：用户明确回复「批准 Step 7.2b1」"
+  executed_at: "2026-11-28（Asia/Shanghai）"
+  report: "eval/reports/S2_STEP_7_2B1.md"
+  report_size_bytes: 7939
+  report_sha256: "263D3ED12F266324BEFF3D506E543E531039D9EED8301CB3E1C94256A128B32F"
+  new_files:
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentFactory.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentFactoryTest.java"
+    - "eval/reports/S2_STEP_7_2B1.md"
+  modified_files:
+    - "docs/evaluation/S2_HANDOFF.md"
+  actual_behavior:
+    - "工厂显式接收 config、Schema 快照、ChatModel、查询依赖、题面/evidence 和 maxRounds，不读取业务配置。"
+    - "提示词只来自 BirdPromptBuilder，工具严格来自 BirdEvaluationToolset 的四个回调。"
+    - "ReactAgent 显式 enableSession(false)、enableTrace(false)、askUser(false)，不设置 dataSource、deferredTools、stateStore 或业务工具。"
+    - "工厂校验 prompt_contract、official evidence 策略、目标/快照一致性、题面边界和 maxRounds=1..100。"
+    - "暂停状态为框架默认 InMemoryPauseStateStore，不是 JDBC 持久化状态。"
+    - "工厂不是 Spring Bean，未暴露 HTTP/Runner 入口。"
+  tests:
+    focused: "7 run / 0 failures / 0 errors / 0 skipped；BUILD SUCCESS"
+    new_tests: "BirdEvaluationAgentFactoryTest 7 个"
+    first_environment_run: "默认 JAVA_HOME=JDK 17 时 Maven release 21 编译失败；切换 JDK 21.0.7 后重跑，未修改项目配置。"
+    first_jdk21_run: "7 run / 2 failures；测试误要求 ChatModel 零交互，且误要求 stateStore 为 null。修正为禁止 call/stream、暂停状态必须是内存实现；未放宽安全边界。"
+    full_no_database: "215 run / 0 failures / 0 errors / 11 skipped；BUILD SUCCESS"
+    skipped_not_counted_as_passed: true
+    skipped_breakdown: "Formula1SchemaParityJdbcSmokeTest 1；Formula1TargetSamplesJdbcSmokeTest 1；Formula1PipelineSmokeTest 3；EvaluationTargetJdbcSmokeTest 2；TraceMigrationIntegrationTest 2；TraceWriteHealthProbeIntegrationTest 2"
+    environment:
+      - "JDK 21.0.7"
+      - "Maven 3.8.8"
+      - "BIRD_EVAL_ENV_COUNT=0"
+      - "LOCAL_13307_LISTENING=False"
+  evidence:
+    - path: "target/step-7.2b1-focused.log"
+      size_bytes: 3726
+      sha256: "3CC24665945692CE0BD107FCFCB62AB2AB7DE450014C8C805A65821F2A1CA4EA"
+    - path: "target/step-7.2b1-full.log"
+      size_bytes: 60255
+      sha256: "9CD93AC5AF7F709E0E83F1E1F0C961636E07AC27326AF5430883BF19FF59D7E3"
+    - path: "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentFactory.java"
+      size_bytes: 4544
+      sha256: "AF650F864D6F1E61B01E513CAFAF2A66564358EC72DEF6E5E221B03CB6691841"
+    - path: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentFactoryTest.java"
+      size_bytes: 14019
+      sha256: "588AB942DE69EA5AB01A4F99119AC118B209B2B434C54DD15E45D829E11D4DA4"
+  static_audit:
+    - "工厂无 @Component/@Service/@Configuration。"
+    - "工厂不引用 DodoAgent、AgentController、SchemaCatalogService、SystemPrompt、业务工具或主 DataSource。"
+    - "工厂只把 dataSources 传给 BirdEvaluationToolset.create，ReactAgent 构建时不设置 dataSource。"
+    - "测试断言四个工具、BIRD 提示词、无 session/trace/deferred tools、无目标池打开。"
+    - "Spring AI 构建 ChatClient 时会读取一次 Mock ChatModel 的默认 options，但没有 call/stream；测试按此事实断言。"
+    - "新增文件无行尾空白。"
+  diff_check: "PASS（git diff --check 与 git diff --cached --check 均为 exit 0）"
+  boundaries:
+    - "未调用模型推理、未连接数据库、未建 SSH 隧道、未读取密码、未操作 Docker。"
+    - "未修改 DodoAgent、AgentController、SystemPrompt、application.yml、业务工具、主 DataSource、Runner、SchemaCatalogService、EvaluationTargetRegistry 或 EvaluationQueryService。"
+    - "未接入 Runner/SSE/trace/预算/并发限制，未进入 Step 7.2b2、第二个 db_id 或正式 20 题。"
+  risks:
+    - "未调用真实模型，不能证明模型会选择工具、正确传参、遵守提示词或停止探索。"
+    - "未连接真实数据库，本步没有新增 EXPLAIN/JDBC/Schema 实测证据。"
+    - "maxRounds=12 只是测试入参，不是最终评测预算。"
+    - "未设计管理库 trace 接入；后续 Runner 若要采集 LLM/TOOL span，需要单独验证。"
+    - "仍只覆盖 formula_1，未完成第二个 db_id 或 20 题工程子集。"
+  acceptance: "ACCEPTED_2026-11-28；用户明确回复「验收通过 Step 7.2b1」。本次验收只覆盖 BIRD 专用 ReactAgent 工厂、7 个无 LLM/无数据库测试、静态边界和记录完整性；不表示真实模型已调用、Runner 已接通、真实数据库已执行、第二个 db_id 或正式 20 题已完成。"
+  next_action: "向用户展示 Step 7.2b2（真实模型单题冒烟，不连数据库）方案并等待批准；批准前不新增或修改代码，不调用模型，不连接数据库。"
+
+step_7_2b2_plan:
+  status: "ACCEPTED_2026-11-28"
+  parent_step: "S2 Step 7.2b"
+  title: "真实模型单题冒烟（不连数据库）"
+  goal: "用一次单题真实模型冒烟（题目数固定为 1，Agent 最多 4 轮）验证隔离 BIRD Agent 能接收 BIRD 提示词和四个工具定义，并产生可记录的完成回答或工具事件；不执行真实数据库查询，不产生正式 EX 或公开成绩。"
+  why_now: "Step 7.2b1 只用 Mock ChatModel 证明了装配契约，尚未证明真实模型端点可用、真实请求能携带 BIRD 提示词和工具、响应能被运行时正确收口。先做单题、无数据库冒烟，再决定是否进入正式 Runner 和 20 题。"
+  recommended_scope: "只新增一个环境门控的真实模型冒烟测试、对应报告和交接记录；复用现有 BirdEvaluationAgentFactory、BirdEvaluationToolset 和 benchmark-bird 配置，不修改生产代码、DodoAgent、AgentController、主 DataSource、Runner、application.yml 或 Docker。"
+  files:
+    new:
+      - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentRealModelSmokeTest.java"
+      - "eval/reports/S2_STEP_7_2B2.md"
+    modify_record:
+      - "docs/evaluation/S2_HANDOFF.md"
+  model_access:
+    - "测试只从环境变量读取非公开凭据：BIRD_EVAL_LLM_API_KEY、BIRD_EVAL_LLM_BASE_URL、BIRD_EVAL_LLM_MODEL；若环境变量缺失，执行者可在当前进程内从现有安全模型配置读取并注入子进程环境，测试本身不加载 Spring application.yml 或启动 Spring 上下文，不打印、不落盘、不写报告。"
+    - "模型调用采用项目现有的 DeepSeek ChatModel 依赖，显式固定本次冒烟模型 ID 和温度；模型 ID、base URL 主机和参数写入报告，API Key 永不记录。"
+    - "本次只允许一题、最多 4 个 Agent 轮次，网络请求产生费用；若模型端点不可达、鉴权失败或超时，记录 BLOCKED，不扩成批跑、不伪造回答。"
+  fixture:
+    - "复用 7.2b1 的 13 表 formula_1 形状合成快照，仅用于验证真实模型能收到 BIRD 提示词结构和四个工具定义；报告明确标注它不是官方真实 Schema 快照，不能据此评价 NL2SQL 语义质量。"
+    - "题目固定为可由合成快照回答的单题，例如“List the circuit identifiers in the current BIRD target.”；问题、evidence、schema_hash 和 prompt hash 均写入报告。"
+    - "不读取 gold SQL、参考 SQL、20 题子集或人工审核材料。"
+  runtime_boundaries:
+    - "用真实 EvaluationDataSourceManager 构造，但 opener 固定 fail-fast，抛 DB_DISABLED，绝不创建 Hikari 连接池、JDBC 连接或 SSH 隧道；任何 executeSql 只能得到工具级拒绝，不能访问 MySQL。"
+    - "ExplainPrecheckService 与 ReadOnlyQueryRunner 使用测试替身，若被调用只返回明确拒绝，不执行 SQL。"
+    - "不启动 Docker、不访问 13306/13307、不读取数据库密码、不接触认证、会话、Skills、trace 或管理库。"
+    - "使用 streamForResult 记录 ToolStart/ToolEnd/Complete，限制 maxRounds 为小值（建议 4），超时或失败即停止；不把模型回答当成正确 SQL。"
+  tests:
+    - "普通 mvn test 在缺少模型凭据时跳过真实调用，skipped 不计为通过。"
+    - "有凭据时只执行一个题面，必须出现 Complete 事件和最终非空回答；工具调用序列只作为过程证据，只有工具调用而没有最终回答不算通过；若端点/鉴权/超时失败则测试失败并记录原因类别。"
+    - "静态断言 Agent 仍只有四个 BIRD 工具、无 session/trace/dataSource/deferredTools，且没有任何数据库连接被创建。"
+  verification:
+    focused: "带显式环境变量运行 mvn -Dtest=BirdEvaluationAgentRealModelSmokeTest test；记录真实模型调用结果；凭据不输出。"
+    full: "不带模型凭据运行 mvn test，真实模型测试应跳过；环境门控跳过项不计为通过。"
+    static: "git diff --check 和 git diff --cached --check 通过；报告记录请求参数、prompt/schema hash、工具事件、耗时、响应摘要、失败类别和边界。"
+  expected_artifacts:
+    - "一条可复核的真实模型单题调用记录，或如实记录的 BLOCKED 结果。"
+    - "隔离 BIRD Agent 的提示词/四工具/无数据库边界证据。"
+    - "报告和更新后的 S2_HANDOFF.md，状态先为 EXECUTED_PENDING_HUMAN。"
+  approval_required: true
+  exit_condition: "真实模型端点返回可识别的完成回答或工具事件，且全过程无 JDBC/SSH/Docker 连接、无管理库访问、无正式评分；或如实记录无法调用及具体阻塞。"
+
+step_7_2b2_result:
+  status: "ACCEPTED_2026-11-28"
+  approved_by_user: "2026-11-28：用户明确回复「批准执行 Step 7.2b2」"
+  executed_at: "2026-11-28（Asia/Shanghai）"
+  report: "eval/reports/S2_STEP_7_2B2.md"
+  report_size_bytes: 5917
+  report_sha256: "E79282199D824B9EFB622ABC0E1BF2337C6755E8E0CBBC3D9EA15187FAE0B3F5"
+  new_files:
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentRealModelSmokeTest.java"
+    - "eval/reports/S2_STEP_7_2B2.md"
+  modified_files:
+    - "docs/evaluation/S2_HANDOFF.md"
+  model_call:
+    provider: "DeepSeek"
+    model: "deepseek-chat"
+    base_host: "api.deepseek.com"
+    temperature: 0.0
+    max_output_tokens: 1024
+    max_rounds: 4
+    http_timeout_seconds: 90
+    stream_timeout_seconds: 120
+    result: "SUCCESS"
+    question: "List the circuit identifiers in the current BIRD target."
+    evidence: null
+    schema_input: "synthetic 13-table formula_1-shaped snapshot, not official real schema"
+    schema_hash: "92d894e9bacfe7831c17e438ed974fe3f7ed05be04f962e404d3bdaae96b7ae1"
+    prompt_sha256: "5B9552A831355D8DA1FB91A69F818145B71B3C2254213D38F323475D74511C4F"
+    prompt_code_points: 1599
+    tool_names:
+      - "describeTables"
+      - "validateSql"
+      - "executeSql"
+      - "listTables"
+    tool_calls:
+      - tool: "describeTables"
+        arguments: "{\"tableNames\": [\"circuits\"]}"
+    complete_events: 1
+    error_events: 0
+    elapsed_ms: 3051
+    prompt_tokens: 2510
+    completion_tokens: 55
+    answer: "SELECT circuitId FROM circuits;"
+    answer_chars: 52
+    answer_sha256: "6FDCF4B684208A997F679DF6626B04929807022C1AA59D71085E9B718C18CD78"
+  database_boundary:
+    open_attempts: 0
+    connections_created: 0
+    explain_calls: 0
+    runner_calls: 0
+    ssh_used: false
+    docker_used: false
+    mysql_13306_accessed: false
+    mysql_13307_accessed: false
+  tests:
+    focused: "1 run / 0 failures / 0 errors / 0 skipped；BUILD SUCCESS"
+    precheck_without_credentials: "1 run / 0 failures / 0 errors / 1 skipped；BUILD SUCCESS"
+    full_no_credentials: "216 run / 0 failures / 0 errors / 12 skipped；BUILD SUCCESS"
+    skipped_not_counted_as_passed: true
+    skipped_breakdown: "新增真实模型测试 1；既有 JDBC/环境门控测试 11"
+    first_run: "工具集合顺序断言失败，发生在真实模型调用前；改为 Set 比较后重跑成功，未放宽任何安全边界。"
+  credentials:
+    source: "执行进程在内存中从现有本地安全模型配置读取，并注入子进程环境变量"
+    test_env_names:
+      - "BIRD_EVAL_LLM_API_KEY"
+      - "BIRD_EVAL_LLM_BASE_URL"
+      - "BIRD_EVAL_LLM_MODEL"
+    printed_or_persisted: false
+    log_secret_scan: "PASS：sk-*、Bearer *、api-key:*、authorization:* 均无命中"
+  evidence:
+    - path: "target/step-7.2b2-precheck.log"
+      size_bytes: 2844
+      sha256: "F9BDAC2C5CA38DF0D68F7A86C7043DF1B29526D91E9D6E25353D0BFD83378435"
+    - path: "target/step-7.2b2-real-model.log"
+      size_bytes: 4805
+      sha256: "E9882A6DE77979C973C560EBDF8BB1BEEB677E961D4D97712DDB40792FC4A003"
+    - path: "target/step-7.2b2-full.log"
+      size_bytes: 60525
+      sha256: "25842770028FB091BA04C403037DAEF272948EB9BD285DD7CA721E3F91C4BC7E"
+    - path: "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/BirdEvaluationAgentRealModelSmokeTest.java"
+      size_bytes: 13313
+      sha256: "1DF68F014DEF17D71B98A65528D56500FC13223BC9A6E7873C3CAB4821D6D8CD"
+  static_audit:
+    - "未修改生产代码、DodoAgent、AgentController、主 DataSource、application.yml 或 Runner。"
+    - "未启动 Spring 上下文；测试为普通 JUnit，模型依赖为显式构造。"
+    - "只从环境变量读取模型凭据；Key 未写入源码、报告、日志或本交接记录。"
+    - "工具集合仍严格为 listTables/describeTables/validateSql/executeSql。"
+    - "未启用 session/trace/askUser，未设置 dataSource 或 deferredTools。"
+    - "数据库 opener 固定 DB_DISABLED；未创建 HikariDataSource，未调用 JDBC。"
+  boundaries:
+    - "未连接 MySQL、未建立 SSH 隧道、未启动或操作 Docker、未访问 13306/13307。"
+    - "未读取 gold SQL、参考 SQL、20 题子集或人工审核材料。"
+    - "未接入 Runner、SSE、trace 管理库、预算、并发或正式评分。"
+    - "未进入第二个 db_id、20 题工程子集或 Step 8。"
+  risks:
+    - "使用 13 表合成快照，不是官方真实 13 表/94 列 Schema；不能证明真实 Schema 上的语义质量。"
+    - "只跑一题，不能证明 20 题覆盖、难度分布或稳定性。"
+    - "仍只有 formula_1；student_club 未接入。"
+    - "模型输出具有随机性；本次会话不能证明重复运行稳定。"
+    - "没有真实数据库执行、EX、执行计划、比较器或审核证据。"
+    - "本次真实模型调用产生一次网络请求和费用，未扩成批跑。"
+  acceptance: "ACCEPTED_2026-11-28；用户明确确认验收。只覆盖真实 deepseek-chat 接收 BIRD 提示词和四工具、调用 describeTables 并返回非空 SQL、完成事件收口、凭据不落盘和无数据库连接；不表示官方 Schema 语义质量、EX、Runner、第二个 db_id 或 20 题已完成。"
+  next_action: "Step 7 已整体验收；等待用户决定是否展示 Step 8 方案。未获新批准前不进入第二个 db_id、20 题、正式 Runner、评分或 Step 8。"
+
+step_7_summary:
+  status: "ACCEPTED_2026-11-28"
+  title: "独立 BIRD 配置、工具、Agent 装配与真实模型冒烟"
+  sub_steps:
+    - "Step 7.1：独立 benchmark-bird 配置、不可变模型、严格加载器和 13 个无数据库测试。"
+    - "Step 7.2a：绑定单一 Schema 快照的四个 BIRD 工具和探针渲染器，10 个无数据库测试。"
+    - "Step 7.2b1：BIRD 专用 ReactAgent 工厂，关闭 session/trace/askUser，不接主 DataSource/deferred tools，7 个 Mock 测试。"
+    - "Step 7.2b2：真实 deepseek-chat 单题冒烟，调用 describeTables 并返回 SELECT circuitId FROM circuits;；数据库打开 0、连接 0。"
+  test_evidence:
+    latest_focused: "Step 7.2b2：1 run / 0 failures / 0 errors / 0 skipped"
+    latest_full_no_database: "216 run / 0 failures / 0 errors / 12 skipped"
+    skipped_not_counted_as_passed: true
+  artifacts:
+    - "eval/config/benchmark-bird.yaml"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/config/"
+    - "src/main/java/com/pangruixin/llm/mentor/agentx/eval/agent/"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/config/BenchmarkBirdConfigTest.java"
+    - "src/test/java/com/pangruixin/llm/mentor/agentx/eval/agent/"
+    - "eval/reports/S2_STEP_7_1.md"
+    - "eval/reports/S2_STEP_7_2A.md"
+    - "eval/reports/S2_STEP_7_2B1.md"
+    - "eval/reports/S2_STEP_7_2B2.md"
+  boundaries:
+    - "未修改 DodoAgent、AgentController、主 DataSource、application.yml、业务工具或业务入口。"
+    - "未连接真实 MySQL、未建 SSH 隧道、未操作 Docker、未访问管理库。"
+    - "未读取 gold SQL、参考 SQL、20 题子集或人工审核材料。"
+    - "未接入正式 Runner、SSE、trace 管理库、预算、并发或正式评分。"
+    - "真实模型冒烟使用合成 13 表快照，只证明链路连通，不证明官方真实 Schema 语义质量。"
+  remaining_gaps:
+    - "第二步 db_id（student_club）尚未接入。"
+    - "20 题工程子集尚未选题、导出和预检查。"
+    - "官方真实 Schema 快照、两库隔离、交替/并发访问验证仍属于 Step 8。"
+    - "真实 SQL 执行、EX、比较器、Runner、trace 和正式报告尚未开始。"
+  next_step: "Step 8 尚未开始；需先展示至少两个 db_id 的 20 题工程子集方案并等待用户批准。"
