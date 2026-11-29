@@ -1,28 +1,37 @@
 # Dodo-Agentx 评测工程实施需求
 
+## 全局工程准则：学习实验优先（2026-11-29 更新）
+
+本项目当前目标是**看大模型怎么做题、SQL 怎么执行、准确率怎么算**。这是本地/内部学习实验，不交付企业生产系统。本节依据用户最新要求，优先于本文旧计划、历史交接记录和旧提示词中的冲突要求，适用于 S1–S9 及后续任务。
+
+1. **先跑通核心闭环**：优先完成真实题目 → 模型调用/工具过程 → 明确最终 SQL → 执行预测与参考 SQL → 比较结果 → 逐题得分。辅助设施不能长期挡在第一题之前。
+2. **相关动作合并执行**：每个 Session 默认安排 3–4 个有学习意义的 Step；一个 Step 内可以包含改代码、编译、聚焦测试、真实运行和结果说明。禁止继续发明 `8.7b1/8.7b2a` 这样的审批层级。
+3. **只保留实验需要的边界**：使用测试数据库和只读查询账号，保留已有权限/脱敏功能，避免把参考答案交给模型，密码不入报告。公网防御、高并发、企业安全审计、防篡改证明、逐文件指纹链、重复封箱校验都不属于默认交付。
+4. **文档从简**：交接记录只写当前状态、做了什么、实际结果、怎么运行、已知问题、下一步，新增摘要通常不超过 60 行；一份结果表即可，不为每次编译或运行单独建报告。已有历史记录保留，仅在排错时查询。
+5. **小错直接修复**：当前 Step 内的编译、参数、连接、解析或断言错误直接修复并继续，最后简要说明。只有改变题意/Gold/判分规则、明显扩大任务、显著增加模型费用或破坏已有数据时，才需要停下来确认。
+6. **不推倒已有成果**：S1 已完成；S2 已有数据、Schema、Agent 工具和验证结果应直接复用。不要为满足简化后的目录或措辞重写已有实现、删除历史证据或重新跑全部测试。
+
 ## 人机协作交互规范
 
-- **AI 的角色**：Codex 同时是导师和执行者。每次开始新的 Session，先核对学习交接记录，再做微理论科普；不能直接开始写代码、迁移或批跑。本节约束 S1–S9 全部会话。
-- **理论逐条讲解原则**：各 Session 的【🎓 学习目标与微理论】是待讲清单，不是一次性授课稿。按 1、2、3 的顺序，每次只讲一个序号，结合真实代码说明概念、为什么本项目需要它，并给出一个反例。讲完问“这一点听懂了吗？”，停下来等用户回复“继续”或提问；提问只授权解释当前点，答疑后再次等待，不能自行推进下一点。绝对不要一次性把全部理论讲完。
-- **理论到实操的门槛**：所有理论点都获得用户明确理解确认后，单独询问是否进入 Step 1；最后一个理论点后的“继续”可作为进入 Step 1 的确认，但不替代代码修改或数据库执行方案的专项确认。阅读清单、沉默、等待超时、完成本文改写，都不代表理论过关。
-- **分步执行原则**：实操以 Step 1、Step 2 等推进，每次只做一个 Step；若一步包含多个独立改动，先拆成 Step 1.1、Step 1.2 等小步，一次只做一个小步。每步先解释“为什么改这里”“改了有什么作用”，列出涉及文件、具体方案和本步验收；获得本步所需确认后，只完成该范围并展示实际结果，然后停下来等待确认，才能进入下一步。禁止一次写完整个 Session 的代码或顺手完成后续步骤。
-- **确认边界**：S1 的工具契约、数据库迁移和文件权限修复必须先给具体方案再等待确认。SQL 应先展示适用于目标库的语句和执行目标，确认后才能执行；写好迁移文件不等于获准连接数据库执行。当前小步获准后，其范围内必要编译、测试和报错修复可继续，不能借此扩大范围。用户明确批准的一组剩余路径可按批准范围处理；默认仍逐路径推进。
-- **每轮交互格式**：理论轮次为“当前理论编号 → 项目代码锚点 → 一个反例 → 理解确认并停止”；实操轮次为“当前 Step → 原因/方案 → 等待必要确认 → 本步执行与验证 → 结果解释 → 下一步预告并停止”。不能在等待期间并行补写下游脚手架、提前跑批或代替人做语义裁决。
-- **进度持久化**：在对应 `docs/evaluation/S<n>_HANDOFF.md` 记录已确认理论、当前理论/Step、待确认方案、用户批准范围、实际验证和下一动作，字段见 3.4。首次尚无交接文件时先在对话中建立进度，经确认进入实操后再创建文件。重开会话先恢复检查点，不重复已确认内容，不跳过未确认项。记录进度属于当前小步收尾，不能借机执行下一步。
-- **文档与执行区分**：下面完整列出课程提纲和未来任务，便于长期执行；列出它们不代表已讲解或已实施。本次文档更新后仅开始 S1 理论 1，不执行任何 S1 工程变更。
+- **导师职责**：每次新 Session 先读取本文件和交接摘要，结合当前真实源码讲理论，不臆造能力。
+- **理论仍逐条讲**：按本 Session 理论清单，每次只讲一个点，解释概念、项目用途和一个反例，问是否听懂并等待“继续”或答疑。已确认的理论不重讲，全部确认后进入实操。
+- **实操按完整步骤教**：每步先说明目标、修改位置、预期结果，再按用户授权完成该 Step 的相关实现、必要测试和运行；小错直接修复。完成后解释结果，等待用户继续下一大步。不要把“逐步教学”理解为每个文件、每条命令都要审批。
+- **确认只针对实质决策**：普通只读查询、导出、编译、当前步骤内修错和简短记录不单独请求批准；DDL 首次执行须说明目标和语句，已有明确授权可继续。Gold、判分规则、数据破坏和明显费用增加仍需人判断。
+- **交接只记有效进度**：对应 `docs/evaluation/S<n>_HANDOFF.md` 的摘要写清已学理论、当前大步、实际结果、运行命令和下一步，不复制整段聊天、批准话术或每个文件的 hash。旧记录的多层步骤编号只作历史索引。
+- **不自动跨 Session**：完成一个 Session 后说明成果与下一个 Session 的目标，由用户决定继续；本次简化文档不等于已执行 S3 或产生评测分数。
 
 ## 0. 全局上下文与前置修复项
 
 ### 0.1 文档定位与项目现状
 
 - 本文件是后续 S1–S9 开发会话的唯一执行蓝图。每次执行指定 Session 前，先读取本文件、该 Session 的交接记录、当前源码和工作区差异；未通过验收的事项不得标记完成。
-- 文档创建日期：2026-11-17，时区 Asia/Shanghai。源码基准：`7ddf011e8adb602267f3797ea009ff9936261382` 加创建时已有的未提交改动；后续运行必须重新记录实际源码指纹。
+- 文档创建日期：2026-11-17；本次范围调整：2026-11-29，时区 Asia/Shanghai。下面初始源码描述保留作背景；实际进度以交接摘要和当前文件为准。
 - 当前项目是单模块 Java Web 应用，使用 Java 21、Spring Boot 3.5.6、Spring AI 1.1.0 和外部依赖 `spring-ai-agentx-core:1.0.1-M2`。MySQL 主数据源同时承担业务、用户权限、会话和框架持久化。
-- 已有 `AgentController → DodoAgent → ReactAgent → ToolCallback` 链路，以及 SQL 校验、权限改写、EXPLAIN 预检查、JDBC 执行、脱敏、计算、文件解析、Skills 和 MCP 能力；尚缺本文件要求的完整评测工程。
+- 已有 `AgentController → DodoAgent → ReactAgent → ToolCallback` 链路，以及 SQL 校验、权限改写、EXPLAIN 预检查、JDBC 执行、脱敏、计算、文件解析、Skills 和 MCP 能力。S1 已交付冒烟闭环，S2 已形成 BIRD 目标接入；后续重点为真实题目执行和判分。
 - 当前默认使用静态 YAML Schema，权限和脱敏开启，查询行数上限 200、JOIN 上限 3，工具表格只预览前 20 行。预览数据不能作为完整执行结果评分。
 - PgVector 有实现但当前配置未提供 `embeddings.store.*`，真实 RAG 可用性未确认；图片通过多模态服务生成文字描述并缓存，再交给主 Agent。Tavily、图表 MCP 和模型服务的实际可用性须由运行前检查确认。
-- `agentx-core` 源码未内置于当前仓库。本地 JAR 字节码确认存在 `TraceStore`、LLM/TOOL span、工具耗时和 Hook 接口，trace 默认开启；实际数据库是否已迁移、span 是否落库仍未确认。不得将“依赖具备接口”写成“线上运行已验证”。
-- 本文件创建只交付需求文档，不代表下面的源码修复、迁移、脚本或评测已实施。初始状态全部为 `TODO`。
+- `agentx-core` 源码未内置于当前仓库。S1 已记录 trace 表迁移、真实 LLM/TOOL span 落库及 12 样本冒烟；这些结果可复用，不为进入 S3 重做整套健康检查。S1 的 `agentx_session` 持久化 SQL 问题仍需按交接记录说明影响。
+- 各 Session 的完成状态见 0.5；仅写好代码或文档不能冒充已运行模型或已得到准确率。
 
 ### 0.2 源码证据与路径约定
 
@@ -44,7 +53,9 @@
 
 本地已核对 JAR：`C:/maven/repository/com/agentx/ai/spring-ai-agentx-core/1.0.1-M2/spring-ai-agentx-core-1.0.1-M2.jar`，SHA-256 为 `C596AD97CCB41F189CEE77A04B6965D2BE15DD763D06FFF4865A22171B38FCEF`。这是创建时的证据，执行时须按实际 Maven 解析结果重新获取，不硬编码本机路径。
 
-### 0.3 必须最先解决的三个已知源码隐患
+### 0.3 S1 前置修复的复用边界
+
+以下三项是最初识别的问题，S1 已记录修复和验收，保留作源码背景，不要求在 S2/S3 重做。文件权限用于后续业务评测，公开 BIRD 使用公开数据与只读目标；额外的文件、对象存储或公网安全专项不再作为 NL2SQL 学习前置条件。
 
 1. **Skill 契约不一致：`variables` 与 `variablesJson`。**
    - 证据：`skills/data-analysis/SKILL.md` 示例传入 `variables` 对象；`tools/CalculateTool.java` 实际接收 `String expression, String variablesJson`。
@@ -61,27 +72,27 @@
    - 要求：检查 `FileController` 的公共缓存策略及 MinIO 直链是否绕过后端授权；若存在绕过，纳入本项修复和兼容说明。
    - 验收：用户 A 能访问自己的文件，用户 B 和缺失身份请求不能读取、关联或改写 A 的文件；在异步工具、RAG 和图片缓存路径重复验证。至少覆盖元数据、内容、预览、下载、会话关联、RAG、图片缓存、删除八类路径；断言拒绝前没有调用外部读取/推理或发生数据修改。
 
-三个隐患须在 S1 前或 S1 中修复并留下回归证据。文件归属跨多个入口，S1 包含这部分工作后不应按一篇文章的工作量估算。只完成 Runner 而未关闭这三项，S1 仍为未完成。
+上述详细要求记录了原 S1 的修复范围，不作为后续追加安全工作的依据。已完成实现继续使用，遇到影响当前实验的真实缺陷时再做必要修复。
 
-### 0.4 统一工程契约与产物约定
+### 0.4 最小工程契约与产物约定
 
 - **复用分类**：已有可直接使用的能力记为 `REUSE`；现有代码需改造记为 `ADAPT`；仓库没有的能力记为 `NEW`。以下拟新增路径是要求，不是已有能力证据。
 - **建议目录**：`eval/schemas/` 保存 JSON Schema，`eval/config/` 保存套件和预算配置，`eval/datasets/` 保存受版本管理的小型用例与数据 manifest，`eval/scripts/` 保存入口脚本，`eval/judge/` 保存 rubric 和校准材料，`eval/runs/<run_id>/` 保存运行包。大数据与密钥不进入 Git，按 manifest 定位。
 - **新增 Java 代码**：应用集成组件放在现有根包下的 `eval` 子包；生产功能修复仍放在原模块。继续使用单 Maven 模块，除非在本文件中记录了有证据支持的调整。
 - **命令入口**：提供 Windows PowerShell 可直接运行的预检查、执行、续跑、评分、比较、trace 查询和重放命令。README 中必须写明参数、环境变量、退出码；不将不可运行的伪命令作为交付。
-- **Run manifest 必填**：`schema_version/run_id/suite_id/dataset_version/dataset_hash/subset_hash/code_revision/worktree_diff_hash/dependency_hashes/config_hash/schema_hash/skill_hashes/tool_schema_hashes/model_id/model_parameters/evidence_mode/identity_fixture/time_anchor/engine_version/comparator_version/budgets/started_at`。不支持固定 seed 的模型明确记录，不承诺逐字复现。
-- **运行记录最少字段**：`run_id/case_id/variant_id/attempt_id/conversation_id/session_id/target_id/user_fixture_id/status/error_kind/answer/evidence_ids/started_at/ended_at`。某能力未启用时相关字段应显式为 `null` 或声明不适用，不伪造值。
+- **实验配置**：只需记录数据来源/版本、题号列表、数据库引擎、模型/参数、提示词版本、evidence 开关、比较器版本和简单超时。已有 manifest 可继续使用，不为每个产物新增指纹、签名或防伪链。
+- **逐题记录**：至少保留 `run_id/question_id/db_id/final_sql/status/correct/error/duration_ms`，答案和工具事件按需附加；需要定位时附现成的会话或调用 ID。新增字段以排错需要为准，不能先设计大 Schema 再等待跑第一题。
 - **状态语义**：终态为 `completed/failed/timed_out/cancelled/interrupted/policy_blocked/skipped`。`completed` 仅代表执行完成，不代表答案正确；预期拒绝可以是业务用例通过，但必须保留实际拦截状态；跳过原因和数量必须报告。
 - **状态分层**：区分框架调用完成、工具业务成功、策略允许、答案正确和评测用例通过。正常返回的错误文本、MCP `isError`、保护性拒绝都不能一律标成工具业务成功。
-- **关联与时间**：以 `run_id → case_id/variant_id/attempt_id → conversation_id/session_id → tool_call_id/span_id` 关联，保留真实服务端时间与耗时。`session_id` 表示框架本次调用 ID，不凭旧表注释假定为某条消息行主键；身份切换必须使用独立会话。
-- **SQL 阶段**：保留原始候选 SQL、Guard 处理后 SQL、权限改写后 SQL、实际执行 SQL、最终提交引用及其 hash。探针、失败、重试、最终答案查询必须可区分；不默认选择最后一次 SQL。
+- **关联与时间**：题号、运行 ID 和耗时足以串起最小实验；复用已有 session/tool/span ID，不再为证明记录可信新增关联层。
+- **SQL 阶段**：明确区分探针、最终提交 SQL 和实际执行 SQL。仅在 SQL 被改写时记录差异，不为每个阶段生成 hash；不默认选择最后一次 SQL。
 - **结果采集**：从结构化 `SqlResult` 和业务事件采集，不能反向解析 Markdown 预览作为完整结果。业务数据只持久化授权且脱敏后的证据，敏感命中记录列名/数量/hash；不要为评测新增明文敏感快照。
-- **运行包**：至少包含 `manifest.json/cases.jsonl/events.jsonl/trace-index.jsonl/summary.json`；S3 起增加 `predictions.jsonl/verification.jsonl`；S7 起增加 `scores.jsonl/report.md/report.html`。离线评分只读这些运行产物，不再次调用被测 Agent。
+- **运行产物**：配置/题号清单、逐题 JSONL/CSV 和一份汇总表即可；需要时保存工具事件。已有运行包直接复用，不强制每步生成一套目录、JSON Schema、Markdown 与 HTML。重新汇总已有结果不调用 Agent。
 - **隔离**：业务回归和公开 BIRD 使用不同套件、提示词、数据与策略声明。主库承载认证/会话/trace，公开目标只读；不得全局替换主数据源、关闭生产权限或把 gold 暴露给被测模型。目标由可信 Runner 的白名单注册表选择。
-- **首批运行即有边界**：S1 提供最小 wall-time、轮数和并发限制，S4 批跑前必须启用；S9 再将其扩展为跨 Agent、JDBC 重试和外部调用的一致预算。不能等 S9 才限制早期批跑。
-- **实操小步约定**：S2–S9 下列任务编号分别对应 Step 1、Step 2 等，不代表一次执行的整包。每个 Step 均须先说明代码位置、原因、影响与验证方式，必要时继续拆子步；完成当前小步后停止，等待用户确认。批跑的 20→100→完整集、校准材料准备→判分→分析也必须分开确认。
+- **执行边界**：默认串行，设置单题超时和轮数上限即可；S9 学习累计预算，不提前实现并发调度和完整取消框架。
+- **完整 Step 约定**：理论逐点确认；工程按本文件新的大步执行，不再细分审批编号。现有脚本/类型足够时直接复用，不重复搭建。
 - **可观测性验收**：本地依赖已有 span 优先复用，新增业务阶段事件补缺；在 S1 没有落库证据前不得宣称 trace 接通。框架 Hook 的精确接口以锁定 JAR/源码为准，不臆造扩展 API。
-- **安全的 gold**：BIRD 参考 SQL、人工裁决和业务 oracle 只供验证器/审核使用，必须与模型可访问的 Schema、文件系统工具和诊断工具隔离。
+- **评分有效性**：参考 SQL 只交给验证器，不进入模型提示词；模型只装配实验需要的工具即可，不建设答案防篡改或企业级审计体系。
 
 ### 0.5 会话依赖与完成状态
 
@@ -94,7 +105,7 @@ S1 → S2 → S3 → S4 ─┐
 | Session | 初始状态 | 必要依赖 | 完成证据 |
 | --- | --- | --- | --- |
 | S1 | DONE | 可用隔离环境；三项前置修复纳入本会话 | 12/12 PASS；可控超时与续行通过；见 `eval/reports/S1_SMOKE_REPORT.md` 与 `docs/evaluation/S1_HANDOFF.md`；用户 2026-11-25 确认验收通过 |
-| S2 | TODO | S1 | 待填写 |
+| S2 | DONE | S1 | 双目标 20 题工程子集、Schema/目标映射/预检查、14/14 离线校验与真实双库最终隔离均已交付；S2-C3 管理链路保留 `PARTIAL`，EXPLAIN fail-open 留 S3；见 `eval/reports/S2_STEP_8_7.md` 与 `docs/evaluation/S2_HANDOFF.md`；用户 2026-11-29 确认验收并正式结案 |
 | S3 | TODO | S2 | 待填写 |
 | S4 | TODO | S3 | 待填写 |
 | S5 | TODO | S1 | 待填写 |
@@ -108,6 +119,8 @@ S1 → S2 → S3 → S4 ─┐
 ## 1. 核心实施会话（S1 - S9）
 
 ### S1：执行与 trace 冒烟闭环
+
+> **当前状态：DONE（用户已于 2026-11-25 验收）**。本节详细拆分保留为历史实现记录；后续会话只需读取 `S1_HANDOFF.md` 和 `S1_SMOKE_REPORT.md` 的摘要。不要重做 12 样本、trace 迁移、健康检查或按旧子步骤继续审批。S1 的目标已交付，不应因为计划写得长而重新打开。
 
 #### 【🎓 学习目标与微理论】
 
@@ -196,35 +209,30 @@ S1 → S2 → S3 → S4 ─┐
 
 #### 【🎓 学习目标与微理论】
 
-学习目标：认识公开 SQL 数据、比较口径和 Schema 输入，能解释为什么必须隔离目标库。每次只讲一个序号。
+学习目标：认识 BIRD 题目如何映射到数据库、Schema 和模型工具。当前项目已有双目标与 20 题接入资产；课程重点转向用它们做出实际模型运行。
 
-1. **什么是 BIRD 评测？** 代码锚点：拟新增 BIRD manifest、现有 `SchemaProvider` 与 `ReadOnlyQueryRunner`。讲解重点：以锁定的自然语言问题、数据库和参考 SQL 评公开结果，当前仓库尚未接入。反例：直接把 Sakila 业务问题命名为 BIRD，或让 Agent 读取参考 SQL，再报告公开成绩。
-2. **什么是 EX（执行准确率）？** 代码锚点：拟新增 S3 独立验证器、锁定官方比较器。讲解重点：按照固定协议比较预测与参考 SQL 的执行结果，并保留分母。反例：SQL 能执行就记为正确，忽略查错部门；这既不能证明 EX 正确，也不能证明权限正确。
-3. **为什么 Schema 改造是 NL2SQL 的核心难点？** 代码锚点：`SchemaCatalogService` 的固定 YAML、`MschemaCacheService` 的固定 key 与业务 glossary。讲解重点：模型看到的表、列、关系和口径须对应当前目标。反例：切换 `db_id` 却复用上一库 Schema，生成语法正确但目标错误的 SQL。
+1. **什么是 BIRD 评测？** 代码锚点：`eval/datasets/bird/manifest.json`、`subset-20.jsonl`、`BirdEvaluationAgentFactory`。讲解重点：公开题目、对应数据库和 reference SQL 构成评测输入；项目已有题目/目标映射和隔离 Agent 骨架。反例：用项目内 Sakila 业务问句冒充 BIRD 公开题目。
+2. **什么是 EX（执行准确率）？** 代码锚点：`BirdEvaluationToolset.executeSql`、`EvaluationQueryService` 与 S3 比较器。讲解重点：将模型最终 SQL 与 gold SQL 在对应数据库执行，再比较结果；目前尚无正式 BIRD EX 报告。反例：SQL 成功执行就算正确，哪怕返回了错误列或错误记录。
+3. **为什么 Schema 改造是 NL2SQL 的核心难点？** 代码锚点：`BirdSchemaProvider`、`EvaluationSchemaSnapshot`、`EvaluationTargetRegistry`。讲解重点：模型必须看到所选 db_id 的真实表、列、关系和描述；项目已有双目标快照。反例：把 `formula_1` 问题路由给 `student_club` 的 Schema，SQL 语法看起来成立也无法回答原题。
 
-- **目标**：将锁定版本的 BIRD Mini-Dev MySQL 数据和 Schema 接入隔离目标，确保公开数据查询与应用管理持久化互不串用。
-- **涉及模块/文件**：`SchemaProvider`、`YamlSchemaProvider`、`SchemaCatalogService`、`MschemaProvider`、`MschemaIntrospector`、`MschemaCacheService`、`DodoAgent`、`ReadOnlyQueryRunner`、`ExplainPrecheckService`、`application.yml`；新增 `EvaluationTarget`、目标注册表、BIRD Schema Provider 和转换脚本。
-- **前置依赖**：S1 完成；取得可用的官方数据、数据库说明及其版本/来源记录。默认路线为 Mini-Dev MySQL，具体 revision、完整集大小和官方比较脚本在本会话核实；不能沿用未核实的历史数量。
+- **目标**：复用已接入的 BIRD 双目标和 20 题子集，跑通至少一题“真实模型 → 该题目标只读 SQL → 保存最终 SQL/结果”的实际闭环，为 S3 判分准备运行输入。
+- **涉及模块/文件**：`eval/datasets/bird/manifest.json`、`subset-20.jsonl`、`annotations/`、`exports/`、`eval/config/benchmark-bird.yaml`、`BirdEvaluationAgentFactory`、`BirdEvaluationToolset`、`EvaluationTargetRegistry`、`BirdSchemaProvider`、`EvaluationQueryService`；只在闭环缺失时改动必要代码。
+- **前置依赖**：S1 DONE；复用 S2_HANDOFF 已记录并验收的 BIRD 数据、双目标、只读账号、Schema 和 Agent/Tool 接入。先核对汇总和现成运行命令，不重新下载、部署或重复证明已经完成的事项。
 - **具体任务拆解**：
-  1. **Step 1**：固定数据版本、来源、文件 hash、数据库引擎版本、evidence 开关和子集选择方法；保存官方比较器 revision。记录标注修订信息，不自动跟随上游更新。
-  2. **Step 2**：构建隔离 MySQL 目标与只读查询连接，管理数据源继续服务认证、Skills、会话、暂停和 trace；不能直接替换 `DodoAgent` 的持久化 DataSource。
-  3. **Step 3**：建立可信 `target_id/db_id → 连接、catalog/schema、表映射` 注册表。以所选数据包实际布局为准，允许同实例多库或逻辑目标映射；不能假定每个 `db_id` 必须对应一个新数据源。
-  4. **Step 4**：改造查询与 Schema 获取的目标上下文，覆盖 Guard 后的 EXPLAIN、JDBC 和 Schema 自省；使用显式不可变上下文或经过测试的异步传播机制，避免全局可变数据源与未传播的 ThreadLocal。
-  5. **Step 5**：通过已有 `SchemaProvider` 接口接入表、列、类型、主外键、描述和受控样例。解除静态字典路径与固定缓存 key 对评测的限制；缓存至少按数据版本、引擎、目标和 Schema hash 隔离。
-  6. **Step 6**：防止 Sakila glossary、默认业务时间口径和管理表串入 BIRD 提示词。样例值采集不得读取 gold，业务模式使用 MSchema 时还须检查样例值是否泄露未授权行。
-  7. **Step 7**：创建独立 `benchmark-bird` 配置与提示词声明，保留只读与危险语句防护；公开评测需要的 LIMIT/JOIN/EXPLAIN 差异必须显式记录，不能全局修改业务模式。
-  8. **Step 8**：固定覆盖至少两个 `db_id` 的 20 题工程子集，导出 Schema、工具 Schema、目标映射和预检查报告。SQLite/PostgreSQL 适配不属于本次默认交付，若切换路线须更新本文件与验收条件。
+  1. **Step 1：复用并核对现成资产。** 根据 S2_HANDOFF 确认题目到 db_id/target_id 的映射、两个 Schema 快照以及只读目标的连接方式；发现真实缺失才修，不重新做 8.1–8.7 的静态审计、双库部署、压力测试、签名或封箱。
+  2. **Step 2：跑一题真实端到端样本。** 从现有 20 题挑一题，用现成 BIRD Agent、模型配置和目标路由进行单题运行；让模型探索并提交 SQL，再由正确的只读目标执行。记录题号、模型、db_id、最终 SQL、结果摘要、工具调用/耗时和失败原因。模型没调用查询工具或未产生最终 SQL 时，定位并修到这条样本可观察，不预先扩展框架。
+  3. **Step 3：对照这一题的结果。** 用已锁定的 BIRD gold 对应 SQL/官方比较器验证预测与参考结果；确认模型输入不包含 gold。记录 `correct/incorrect/unscored` 和原因。若官方 comparator 尚未验证，先对这一题按现有官方规则手工复算，并明确标为 smoke，不宣称正式 EX。
+  4. **Step 4：简要交接。** 保留可复制的单题运行命令、逐题结果和不超过一页的当前状态/阻塞/下一步摘要；确认闭环后再由用户决定是否扩到 20 题。
 - **验收标准**：
-  - 20/20 题都有稳定 `question_id/db_id/target_id` 映射；相同输入重复导出 Schema 的 hash 一致。
-  - 至少两个 `db_id` 的表/字段/外键与数据库元数据或正式数据包描述逐项核对；交替及并发访问不混用 Schema/连接。
-  - 业务库与公开目标隔离验证通过：公开查询不出现管理表，认证/会话/trace 仍写入管理库；未知或越权目标 ID 被拒绝。
-  - 缓存 key、Schema 快照与模型输入不包含参考 SQL、标准答案或人工审核材料。
-  - 公开目标写入尝试被拒绝；默认业务权限和脱敏配置未因 benchmark 配置而全局失效。
+  - 20 题中至少一题完成真实模型调用、目标路由、只读 SQL 执行并保存最终 SQL 和结果；模型/数据库不可用时明确记录当前真实阻塞，不伪造成功。
+  - 本题选择了正确的 db_id/Schema/只读目标；一次只读查询证明账号可读且不能写入。复用 S2 已有隔离检查，不要求重复跑并发/整套隔离测试。
+  - gold 未提供给 Agent；本题结果记录为 `correct/incorrect/unscored` 之一，题目、预测 SQL、参考 SQL 比较结果能互相对应。
+  - 有一条可复制的运行命令和简短结果摘要；未要求完整 20 题 EX、重复构建哈希或封箱报告。
 - **交接给下游的产物**：
-  - `EvaluationTarget`、目标注册表、BIRD Provider 及数据源/缓存隔离测试。
-  - `eval/datasets/bird/manifest.json`、`subset-20.jsonl`、Schema 快照、数据安装/校验脚本及引擎版本记录。
-  - `eval/config/benchmark-bird.yaml` 与专用提示词、evidence 和策略差异声明。
-  - `docs/evaluation/S2_HANDOFF.md`，交接 20 题、目标布局、只读连接契约与未确认标注。
+  - 一题端到端运行记录（可保存到现成 `eval/runs/`）；包括模型、题号、目标、最终 SQL、结果、判定和运行命令。
+  - `docs/evaluation/S2_HANDOFF.md` 顶部的简短当前摘要；S2 原始开发日志保留为历史，不再继续新增逐微步骤报告。
+
+**S2 执行边界**：20 题、两个真实目标、Schema 快照、只读配置、Agent/四工具隔离代码及先前测试已经存在于工作区；本 Session 不要求重建这些能力。S2 的 `8.7a/8.7b/8.7c` 防篡改、压力测试和封箱报告不再是学习主线的强制门槛。S2 不等于正式 benchmark 完成；全量执行准确率与正式报告留给后续会话。
 
 ### S3：最终 SQL 提交与执行验证
 

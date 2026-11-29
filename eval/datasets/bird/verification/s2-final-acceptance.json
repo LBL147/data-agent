@@ -1,0 +1,299 @@
+{
+  "artifact_schema_version": "s2-bird-final-acceptance-v1",
+  "generated_at": "2026-11-29T16:44:02+08:00",
+  "session": "S2",
+  "status": "ACCEPTED_2026-11-29",
+  "formal_acceptance": true,
+  "accepted_by_user": true,
+  "accepted_at": "2026-11-29",
+  "accepted_phrase": "验收通过 S2。S2 正式结案。",
+  "acceptance_authority": "The user explicitly accepted S2 with the phrase '验收通过 S2。S2 正式结案。'.",
+  "scope": "BIRD Mini-Dev MySQL dual-target engineering subset and offline package integrity; this closure step performs no database, SSH, Docker, LLM, BIRD 20-question, gold SQL, or EX run.",
+  "deliverables": {
+    "report": "eval/reports/S2_STEP_8_7.md",
+    "manifest": "eval/datasets/bird/manifest.json",
+    "install_check": "eval/datasets/bird/verification/s2-install-check.json",
+    "human_documents": [
+      "eval/datasets/bird/exports/README.md",
+      "eval/datasets/bird/exports/precheck-report.md",
+      "eval/reports/S2_STEP_8_6B2B.md"
+    ]
+  },
+  "locked_inputs": {
+    "dataset": {
+      "id": "birdsql/bird_mini_dev",
+      "selected_revision": "5b256b5a9c17478f06ed6912612e9a14d17065c8",
+      "release_branch": "release/minidev1024-20261026",
+      "release_branch_commit": "20d681f71f4293d720746d788783ba6e5c66a553",
+      "release_manifest_sha256": "66ddb0e39e4ee6a443abff8e8f915674ec1602a36e9f1c763f4750414bcf4611",
+      "license": "CC-BY-SA-4.0"
+    },
+    "targets": [
+      {
+        "db_id": "formula_1",
+        "target_id": "bird-mini-dev/formula_1",
+        "engine": "MySQL 8.4.0-1.el9",
+        "linux_amd64_digest": "sha256:64065f11b9a422d868a71b816da8e594ca475f4dae3ad8b0ffcb33f1a324a3a8",
+        "seed_sha256": "2eac45f5eda92f867e544053d04e0d476a633e5635b3501ea3fd95f85ec31022",
+        "schema_hash": "84c7cfed5c4d4bfbaa2352af994d9d0b257cf13fcf147c187f3cf825f6a31ded",
+        "counts": {
+          "tables": 13,
+          "columns": 94,
+          "foreign_keys": 19,
+          "described_fields": 93
+        }
+      },
+      {
+        "db_id": "student_club",
+        "target_id": "bird-mini-dev/student_club",
+        "engine": "MySQL 8.4.0-1.el9",
+        "linux_amd64_digest": "sha256:55bc70d3c287a2c4ef002b15e2cdb810e84a41883f83558e8ce1379005c7e9cd",
+        "seed_sha256": "e01d879b2bebe69e6111eb7f02c1dc50567b49c95024b48a076a5f4d76774c5b",
+        "schema_hash": "aa5ae70988fa63818ad53c70e3d4cb232de788f4c3bdffca6b8d69d7af9774d0",
+        "counts": {
+          "tables": 8,
+          "columns": 48,
+          "foreign_keys": 8,
+          "described_fields": 48
+        }
+      }
+    ],
+    "subset": {
+      "path": "eval/datasets/bird/subset-20.jsonl",
+      "size_bytes": 13979,
+      "sha256": "D696A8A5ACA1502C9C3B99254800AC6812EA7D9A92C2219A231772D50C810A12",
+      "rows": 20,
+      "counts_by_db": {
+        "formula_1": 10,
+        "student_club": 10
+      },
+      "contains_sql_field": false
+    },
+    "comparator": {
+      "protocol": "EX",
+      "repository": "https://github.com/bird-bench/mini_dev",
+      "commit": "1c49a375e76c471e218564da3f4617513d33e371",
+      "status": "CANDIDATE_PENDING_S3_HARDENING",
+      "files": [
+        {
+          "path": "evaluation_ex.py",
+          "sha256": "DA1BBCD4530BE83692D7C650C814EA9704BB710D0C953EB75D02CCB38233CF89"
+        },
+        {
+          "path": "evaluation_utils.py",
+          "sha256": "F6943D249CAAC5AEAEF9BCE21D43DBF29DCEF85A0C965A76DF032A9542F308BF"
+        },
+        {
+          "path": "run_evaluation.sh",
+          "sha256": "22E9F3E0254CF92895C40B08E08F52C846BE76A8B22479F413F9FF3714C1EE87"
+        }
+      ]
+    }
+  },
+  "criteria": [
+    {
+      "id": "S2-C1-MAPPING",
+      "status": "PASS",
+      "summary": "20/20 unique question_id/db_id/target_id mapping; subset has 20 rows with 10 formula_1 and 10 student_club; target map and subset hashes match the frozen values.",
+      "evidence": [
+        {
+          "path": "eval/datasets/bird/subset-20.jsonl",
+          "size_bytes": 13979,
+          "sha256": "D696A8A5ACA1502C9C3B99254800AC6812EA7D9A92C2219A231772D50C810A12"
+        },
+        {
+          "path": "eval/datasets/bird/exports/subset-20.target-map.json",
+          "size_bytes": 4150,
+          "sha256": "4FAF84E3D974D84B09DD0C8505DC8E4EB787DEE40F8C79B4A0561CD2881ACA49"
+        },
+        {
+          "path": "eval/reports/S2_STEP_8_5B2.md",
+          "size_bytes": 4263,
+          "sha256": "DA7132CE36371BF28234D7B84B3AB34E5199592B3A74DDC7C10CA67A5DE1F048"
+        }
+      ]
+    },
+    {
+      "id": "S2-C2-DUAL-SCHEMA",
+      "status": "PASS",
+      "summary": "Both db_id targets were checked against real metadata and the locked official Schema; counts are 13/94/19/93 and 8/48/8/48; schema hashes differ and 40 mixed tasks on 4 threads showed no cross-target mixing.",
+      "evidence": [
+        {
+          "path": "eval/datasets/bird/exports/formula_1.snapshot.json",
+          "size_bytes": 25585,
+          "sha256": "393FC8FD06D6A1AC36CD73682E62A4A26157511DEB06C79AB31E444DF1DDBE16"
+        },
+        {
+          "path": "eval/datasets/bird/exports/student_club.snapshot.json",
+          "size_bytes": 15614,
+          "sha256": "D53778F41221AB82EEA8B4325A1326A7EBC5F615F8C9948081E53D2866374E22"
+        },
+        {
+          "path": "eval/reports/S2_STEP_8_6B2B.md",
+          "size_bytes": 12257,
+          "sha256": "40DF362A8A8CDB2A45D27A933D25478D45E0C89E1822FEDCE18BD5C53A40D2D8"
+        },
+        {
+          "path": "eval/reports/S2_STEP_8_7A.md",
+          "size_bytes": 10953,
+          "sha256": "08E9E24AA89E53180C297B85C1C8C845D63D9FB0AB8AACA41BCDEB12C0793C31"
+        }
+      ]
+    },
+    {
+      "id": "S2-C3-ISOLATION",
+      "status": "PARTIAL",
+      "summary": "Public-target isolation passed: no management tables were visible, unknown or unauthorized targets were rejected, and writes, cross-database access and management-table access were denied. Authentication, session and trace writes to the management database were not revalidated in S2 because the S1 agentx_session known issue remains open.",
+      "subchecks": [
+        {
+          "id": "public-target-isolation",
+          "status": "PASS"
+        },
+        {
+          "id": "management-auth-session-trace-write",
+          "status": "NOT_REVALIDATED_IN_S2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "target/s2-step-8.7b2-focused.log",
+          "size_bytes": 4115,
+          "sha256": "53250687AABC400C772D55366ABEBC49BFDE6A451DE9A9B6F1917BE431DBF3A2"
+        },
+        {
+          "path": "target/s2-step-8.7b2-full.log",
+          "size_bytes": 61988,
+          "sha256": "1C5DD51C80E55A664F6AC7ECF1AC1F8E70DE5DD2747A9E5F04A5600C290A5E3D"
+        }
+      ]
+    },
+    {
+      "id": "S2-C4-NO-LEAKAGE",
+      "status": "PASS",
+      "summary": "The five machine artifacts and three human documents contain no question text, evidence text or gold SQL fields; the offline verifier scanned all 20 questions and 14 non-empty evidence records with zero hits. This closure step did not call a real model.",
+      "evidence": [
+        {
+          "path": "eval/datasets/bird/verification/s2-install-check.json",
+          "size_bytes": 8218,
+          "sha256": "562E180051D3722D384331FB6E8965F127815A4AF9A70E359111E10073D3BAEF"
+        },
+        {
+          "path": "eval/reports/S2_STEP_8_7A.md",
+          "size_bytes": 10953,
+          "sha256": "08E9E24AA89E53180C297B85C1C8C845D63D9FB0AB8AACA41BCDEB12C0793C31"
+        }
+      ]
+    },
+    {
+      "id": "S2-C5-WRITE-REJECTION-BUSINESS-PERMISSIONS",
+      "status": "PASS",
+      "summary": "Public-target writes were denied and no application.yml or main DataSource change was introduced by the benchmark configuration. Business regression and auth/session/trace writes were not rerun in S2, so this PASS is limited to the tested public target and static configuration scope.",
+      "evidence": [
+        {
+          "path": "target/s2-step-8.7b2-focused.log",
+          "size_bytes": 4115,
+          "sha256": "53250687AABC400C772D55366ABEBC49BFDE6A451DE9A9B6F1917BE431DBF3A2"
+        },
+        {
+          "path": "eval/reports/S2_STEP_8_7A.md",
+          "size_bytes": 10953,
+          "sha256": "08E9E24AA89E53180C297B85C1C8C845D63D9FB0AB8AACA41BCDEB12C0793C31"
+        }
+      ]
+    }
+  ],
+  "final_isolation": {
+    "status": "PASS",
+    "test_class": "src/test/java/com/pangruixin/llm/mentor/agentx/eval/targets/S2FinalIsolationJdbcSmokeTest.java",
+    "test_class_sha256": "1F0BA6E68DE9CEEA388B662F989973C847C1E29F6544664FC414187A77C746E3",
+    "tests": "6/6",
+    "tasks": 40,
+    "threads": 4,
+    "max_active": 4,
+    "business_data_source_connection_attempts": 0,
+    "client_write_denial": "S1009",
+    "server_side_denial": "1142",
+    "evidence": [
+      {
+        "path": "target/s2-step-8.7b2-focused.log",
+        "size_bytes": 4115,
+        "sha256": "53250687AABC400C772D55366ABEBC49BFDE6A451DE9A9B6F1917BE431DBF3A2"
+      },
+      {
+        "path": "target/s2-step-8.7b2-full.log",
+        "size_bytes": 61988,
+        "sha256": "1C5DD51C80E55A664F6AC7ECF1AC1F8E70DE5DD2747A9E5F04A5600C290A5E3D"
+      },
+      {
+        "path": "target/s2-step-8.7b2-preflight.log",
+        "size_bytes": 647,
+        "sha256": "8921A1F3D4CBB58E7E2B24BAC4E236DB34F835C26966E7901AC509BBA4756968"
+      },
+      {
+        "path": "target/s2-step-8.7b2-cleanup.log",
+        "size_bytes": 698,
+        "sha256": "7A0FF77C48E0BCFC846676446657DA4DA8B1F2EE1A8BD5FD9D394C42A567CD27"
+      }
+    ]
+  },
+  "install_check": {
+    "status": "PASS",
+    "checks_total": 14,
+    "checks_passed": 14,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "size_bytes": 8218,
+    "sha256": "562E180051D3722D384331FB6E8965F127815A4AF9A70E359111E10073D3BAEF",
+    "deterministic_runs": 2,
+    "deterministic_sha256": "562E180051D3722D384331FB6E8965F127815A4AF9A70E359111E10073D3BAEF",
+    "tamper_test": "PASS"
+  },
+  "known_risks": [
+    {
+      "id": "EXPLAIN_FAIL_OPEN_DB_BACKSTOP",
+      "status": "KNOWN_DESIGN_S3_HARDENING",
+      "detail": "ExplainPrecheckService only blocks a timeout (SQLState HY000, error code 3024); other SQLException or Exception paths log a WARN and return allow. In 8.7b2 the intentional cross-target probes were denied during EXPLAIN and then denied again at execution time with 1142. The effective cross-target boundary is the execution-stage read-only grant, not EXPLAIN.",
+      "s3_action": "Classify authorization and permission errors as fail-closed; allow fail-open only for explicitly classified metadata-unavailable cases; add reason codes, metrics and tests for 1142, syntax error, timeout and connection failure."
+    },
+    {
+      "id": "S1_AGENTX_SESSION_KNOWN_ISSUE",
+      "status": "NOT_FIXED_IN_S2",
+      "detail": "The S1 agentx_session persistence issue remains open. S2 did not revalidate authentication, session or trace writes to the management database and must not claim that management-chain acceptance."
+    },
+    {
+      "id": "OFFICIAL_COMPARATOR_CANDIDATE",
+      "status": "CANDIDATE_PENDING_S3_HARDENING",
+      "detail": "The comparator revision and file hashes are locked, but row-count, exception, timeout and connection contracts have not been hardened or executed."
+    },
+    {
+      "id": "BENCHMARK_POLICY_DRAFT",
+      "status": "DRAFT_PENDING_STEP8",
+      "detail": "JOIN, LIMIT and EXPLAIN policy in benchmark-bird.yaml remains DRAFT_PENDING_STEP8 and must be hardened in S3 before it can be treated as validated capability."
+    },
+    {
+      "id": "LOCAL_FULL_DATASET_NOT_PRESENT",
+      "status": "KNOWN_LIMITATION",
+      "detail": "The full MySQL data package is not present locally; the runtime is instantiated from locked images. Image seed/dump hashes are not a local full-package hash acceptance."
+    },
+    {
+      "id": "STUDENT_CLUB_MANUAL_INIT",
+      "status": "KNOWN_OPERATIONAL_RISK",
+      "detail": "The student_club image lacks /opt/dii/public.json and its default MYSQL_USER/MYSQL_PWD interfere with the entrypoint root socket initialization. Automatic initialization failed once and the verified manual recovery steps must be followed on rebuild."
+    }
+  ],
+  "not_run": [
+    "BIRD_20_QUESTIONS",
+    "LLM_INFERENCE",
+    "GOLD_SQL_EXECUTION",
+    "OFFICIAL_EX",
+    "FORMAL_SCORE",
+    "BUSINESS_REGRESSION",
+    "MANAGEMENT_AUTH_SESSION_TRACE_WRITE_REVALIDATION"
+  ],
+  "human_acceptance": {
+    "status": "ACCEPTED_2026-11-29",
+    "accepted_at": "2026-11-29",
+    "accepted_phrase": "验收通过 S2。S2 正式结案。",
+    "effect": "engineering_status is DONE, formal_acceptance is true, Step 8.7c and Step 8.7 are in confirmed_steps, and the S2 status table is updated."
+  }
+}

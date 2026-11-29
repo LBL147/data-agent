@@ -9,7 +9,7 @@ import java.util.List;
  * Draft benchmark configuration for the isolated BIRD evaluation target.
  *
  * <p>The record intentionally contains no connection string or credential.
- * The target is referenced by target_id and resolved by the evaluation target
+ * Targets are referenced by target_id and resolved by the evaluation target
  * registry.</p>
  */
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
@@ -17,12 +17,30 @@ public record BenchmarkBirdConfig(
         String configVersion,
         String profile,
         String status,
-        Target target,
+        List<Target> targets,
         Prompt prompt,
         Tools tools,
         SqlPolicy sqlPolicy,
         Evidence evidence,
         List<String> pendingVerification) {
+
+    public BenchmarkBirdConfig {
+        targets = targets == null ? null : List.copyOf(targets);
+    }
+
+    public Target requireTarget(String dbId) {
+        if (dbId == null || dbId.isBlank()) {
+            throw new IllegalArgumentException("dbId 不能为空");
+        }
+        if (targets == null) {
+            throw new IllegalArgumentException("targets 不能为空");
+        }
+        return targets.stream()
+                .filter(target -> dbId.trim().equals(target.dbId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "benchmark-bird 未配置 db_id：" + dbId));
+    }
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public record Target(

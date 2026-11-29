@@ -1,0 +1,81 @@
+{
+  "artifact_schema_version" : "bird-evaluation-artifact-bundle-precheck-v1",
+  "ok" : true,
+  "scope" : "artifact-structure-only; database metadata must be verified by the environment-gated export run",
+  "subset_path" : "eval/datasets/bird/subset-20.jsonl",
+  "subset_size_bytes" : 13979,
+  "subset_sha256" : "d696a8a5aca1502c9c3b99254800ac6812ea7d9a92c2219a231772d50c810a12",
+  "subset_row_count" : 20,
+  "subset_counts_by_db" : {
+    "formula_1" : 10,
+    "student_club" : 10
+  },
+  "targets" : [ {
+    "target_id" : "bird-mini-dev/formula_1",
+    "db_id" : "formula_1",
+    "artifact_policy" : "metadata-plus-official-descriptions-and-target-samples-v1",
+    "schema_hash" : "84c7cfed5c4d4bfbaa2352af994d9d0b257cf13fcf147c187f3cf825f6a31ded",
+    "snapshot_file" : "formula_1.snapshot.json",
+    "snapshot_size_bytes" : 25585,
+    "snapshot_sha256" : "393fc8fd06d6a1ac36cd73682e62a4a26157511deb06c79ab31e444df1ddbe16",
+    "expected_table_count" : 13,
+    "table_count" : 13,
+    "expected_column_count" : 94,
+    "column_count" : 94,
+    "expected_foreign_key_count" : 19,
+    "foreign_key_count" : 19,
+    "expected_described_field_count" : 93,
+    "described_field_count" : 93,
+    "fields_with_examples" : 28,
+    "example_value_count" : 80,
+    "table_names" : [ "circuits", "constructorResults", "constructorStandings", "constructors", "driverStandings", "drivers", "lapTimes", "pitStops", "qualifying", "races", "results", "seasons", "status" ]
+  }, {
+    "target_id" : "bird-mini-dev/student_club",
+    "db_id" : "student_club",
+    "artifact_policy" : "metadata-plus-official-descriptions-and-target-samples-v1",
+    "schema_hash" : "aa5ae70988fa63818ad53c70e3d4cb232de788f4c3bdffca6b8d69d7af9774d0",
+    "snapshot_file" : "student_club.snapshot.json",
+    "snapshot_size_bytes" : 15614,
+    "snapshot_sha256" : "d53778f41221ab82eea8b4325a1326a7ebc5f615f8c9948081e53d2866374e22",
+    "expected_table_count" : 8,
+    "table_count" : 8,
+    "expected_column_count" : 48,
+    "column_count" : 48,
+    "expected_foreign_key_count" : 8,
+    "foreign_key_count" : 8,
+    "expected_described_field_count" : 48,
+    "described_field_count" : 48,
+    "fields_with_examples" : 37,
+    "example_value_count" : 106,
+    "table_names" : [ "attendance", "budget", "event", "expense", "income", "major", "member", "zip_code" ]
+  } ],
+  "tool_schema" : {
+    "file_name" : "bird-four-tools.schema.json",
+    "size_bytes" : 2397,
+    "sha256" : "fc9673b97de82aa951165c176ab7dd9d119daa2352e81cc7174bfa1a199cd31a",
+    "tool_count" : 4
+  },
+  "target_map" : {
+    "file_name" : "subset-20.target-map.json",
+    "size_bytes" : 4150,
+    "sha256" : "4faf84e3d974d84b09dd0c8505dc8e4eb787dee40f8c79b4a0561cd2881aca49",
+    "row_count" : 20,
+    "counts_by_db" : {
+      "formula_1" : 10,
+      "student_club" : 10
+    }
+  },
+  "checks" : {
+    "exactly_two_distinct_targets" : "PASS",
+    "subset_matches_snapshots" : "PASS",
+    "expected_structure" : "PASS",
+    "distinct_schema_hashes" : "PASS",
+    "schema_artifact_repeatability" : "PASS",
+    "tool_schema_repeatability" : "PASS",
+    "target_map_repeatability" : "PASS",
+    "target_map_safe_fields" : "PASS",
+    "tool_schema_four_tools" : "PASS",
+    "no_connection_details" : "PASS",
+    "no_question_or_gold_fields" : "PASS"
+  }
+}

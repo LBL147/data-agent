@@ -1,0 +1,152 @@
+{
+  "artifact_schema_version" : "bird-subset-20-target-map-v1",
+  "subset_path" : "eval/datasets/bird/subset-20.jsonl",
+  "subset_size_bytes" : 13979,
+  "subset_sha256" : "d696a8a5aca1502c9c3b99254800ac6812ea7d9a92c2219a231772d50c810a12",
+  "row_count" : 20,
+  "counts_by_db" : {
+    "formula_1" : 10,
+    "student_club" : 10
+  },
+  "rows" : [ {
+    "ordinal" : 1,
+    "question_id" : 292,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 2,
+    "question_id" : 282,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 3,
+    "question_id" : 278,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 4,
+    "question_id" : 277,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 5,
+    "question_id" : 268,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 6,
+    "question_id" : 294,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 7,
+    "question_id" : 258,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 8,
+    "question_id" : 241,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : false
+  }, {
+    "ordinal" : 9,
+    "question_id" : 246,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "challenging",
+    "evidence_present" : false
+  }, {
+    "ordinal" : 10,
+    "question_id" : 242,
+    "db_id" : "formula_1",
+    "target_id" : "bird-mini-dev/formula_1",
+    "difficulty" : "moderate",
+    "evidence_present" : false
+  }, {
+    "ordinal" : 11,
+    "question_id" : 322,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 12,
+    "question_id" : 330,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 13,
+    "question_id" : 307,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 14,
+    "question_id" : 327,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 15,
+    "question_id" : 310,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 16,
+    "question_id" : 314,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 17,
+    "question_id" : 305,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "challenging",
+    "evidence_present" : true
+  }, {
+    "ordinal" : 18,
+    "question_id" : 296,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "moderate",
+    "evidence_present" : false
+  }, {
+    "ordinal" : 19,
+    "question_id" : 300,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "moderate",
+    "evidence_present" : false
+  }, {
+    "ordinal" : 20,
+    "question_id" : 297,
+    "db_id" : "student_club",
+    "target_id" : "bird-mini-dev/student_club",
+    "difficulty" : "simple",
+    "evidence_present" : false
+  } ]
+}

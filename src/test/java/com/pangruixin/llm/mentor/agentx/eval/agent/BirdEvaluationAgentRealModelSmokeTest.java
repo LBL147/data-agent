@@ -233,7 +233,7 @@ class BirdEvaluationAgentRealModelSmokeTest {
         return EvaluationSchemaSnapshot.of(
                 EvaluationExecutionContext.of(target),
                 schema,
-                config.target().schemaPolicy());
+                config.requireTarget(target.dbId()).schemaPolicy());
     }
 
     private static List<String> toolNames(ReactAgent agent) {

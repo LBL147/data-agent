@@ -2,11 +2,15 @@ config_version: benchmark-bird-v1
 profile: benchmark-bird
 status: DRAFT_PENDING_STEP8
 
-target:
-  target_id: bird-mini-dev/formula_1
-  db_id: formula_1
-  schema_policy: metadata-plus-official-descriptions-and-target-samples-v1
-  prompt_contract: bird-prompt-isolation-v2
+targets:
+  - target_id: bird-mini-dev/formula_1
+    db_id: formula_1
+    schema_policy: metadata-plus-official-descriptions-and-target-samples-v1
+    prompt_contract: bird-prompt-isolation-v2
+  - target_id: bird-mini-dev/student_club
+    db_id: student_club
+    schema_policy: metadata-plus-official-descriptions-and-target-samples-v1
+    prompt_contract: bird-prompt-isolation-v2
 
 prompt:
   identity: bird-mini-dev-text-to-sql

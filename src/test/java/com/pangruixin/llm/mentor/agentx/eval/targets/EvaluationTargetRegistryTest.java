@@ -2,6 +2,7 @@ package com.pangruixin.llm.mentor.agentx.eval.targets;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -191,6 +192,89 @@ class EvaluationTargetRegistryTest {
     }
 
     @Test
+    void studentClubMappingIsExplicitIdentity() {
+        EvaluationSchemaRef schema = EvaluationTargetRegistry.studentClubSchema();
+
+        assertEquals(8, schema.tableMappings().size());
+        assertTrue(schema.tableMappings().entrySet().stream()
+                .allMatch(entry -> entry.getKey().equals(entry.getValue())));
+        assertEquals(Set.of(
+                        "event",
+                        "major",
+                        "zip_code",
+                        "attendance",
+                        "budget",
+                        "expense",
+                        "income",
+                        "member"),
+                schema.physicalTableNames());
+        assertFalse(schema.physicalTableNames().contains("circuits"));
+        assertEquals(
+                "bird-mini-dev/student_club/minidev1024-20261026/mysql-8.4.0",
+                schema.cacheKey());
+    }
+
+    @Test
+    void dualRegistryKeepsTargetsAndSchemasSeparate() {
+        EvaluationTargetRegistry registry = EvaluationTargetRegistry.of(
+                List.of(formula1Target(), studentClubTarget()));
+
+        assertEquals(
+                List.of(
+                        EvaluationTargetRegistry.FORMULA_1_TARGET_ID,
+                        EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID),
+                registry.knownTargetIds());
+        assertEquals(
+                List.of(
+                        EvaluationTargetRegistry.FORMULA_1_DB_ID,
+                        EvaluationTargetRegistry.STUDENT_CLUB_DB_ID),
+                registry.knownDbIds());
+        assertSame(
+                registry.requireByDbId(EvaluationTargetRegistry.FORMULA_1_DB_ID),
+                registry.requireByTargetId(EvaluationTargetRegistry.FORMULA_1_TARGET_ID));
+        assertSame(
+                registry.requireByDbId(EvaluationTargetRegistry.STUDENT_CLUB_DB_ID),
+                registry.requireByTargetId(EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID));
+        assertEquals(13307, registry.requireByDbId("formula_1").expectedPort());
+        assertEquals(13308, registry.requireByDbId("student_club").expectedPort());
+        assertNotEquals(
+                registry.requireByDbId("formula_1").schema().cacheKey(),
+                registry.requireByDbId("student_club").schema().cacheKey());
+        assertTrue(Collections.disjoint(
+                registry.requireByDbId("formula_1").schema().physicalTableNames(),
+                registry.requireByDbId("student_club").schema().physicalTableNames()));
+    }
+
+    @Test
+    void targetFromSupportsStudentClubAndRejectsWrongPort() {
+        EvaluationTarget studentClub = EvaluationTargetRegistry.targetFrom(
+                EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID,
+                "jdbc:mysql://127.0.0.1:13308/student_club",
+                "bird_ro",
+                "unused-password");
+
+        assertEquals(EvaluationTargetRegistry.STUDENT_CLUB_DB_ID, studentClub.dbId());
+        assertEquals(13308, studentClub.expectedPort());
+        assertEquals(
+                EvaluationTargetRegistry.STUDENT_CLUB_CONNECTION_PROFILE_ID,
+                studentClub.connectionProfileId());
+        assertEquals(8, studentClub.schema().tableMappings().size());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                EvaluationTargetRegistry.targetFrom(
+                        EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID,
+                        "jdbc:mysql://127.0.0.1:13307/student_club",
+                        "bird_ro",
+                        "unused-password"));
+        assertThrows(IllegalArgumentException.class, () ->
+                EvaluationTargetRegistry.targetFrom(
+                        "bird-mini-dev/superhero",
+                        "jdbc:mysql://127.0.0.1:13309/superhero",
+                        "bird_ro",
+                        "unused-password"));
+    }
+
+    @Test
     void rejectsInvalidTableMappings() {
         assertThrows(IllegalArgumentException.class, () -> new EvaluationSchemaRef(
                 "bird-mini-dev", "formula_1", "rev", "mysql-8.4.0", Map.of()));
@@ -211,6 +295,15 @@ class EvaluationTargetRegistryTest {
                 EvaluationTargetRegistry.FORMULA_1_CONNECTION_PROFILE_ID,
                 EvaluationTargetRegistry.formula1Schema(),
                 13307);
+    }
+
+    private static EvaluationTarget studentClubTarget() {
+        return target(
+                EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID,
+                EvaluationTargetRegistry.STUDENT_CLUB_DB_ID,
+                EvaluationTargetRegistry.STUDENT_CLUB_CONNECTION_PROFILE_ID,
+                EvaluationTargetRegistry.studentClubSchema(),
+                13308);
     }
 
     private static EvaluationTarget target(

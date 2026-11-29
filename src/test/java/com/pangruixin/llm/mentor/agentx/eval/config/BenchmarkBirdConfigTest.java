@@ -31,16 +31,23 @@ class BenchmarkBirdConfigTest {
         assertEquals(BenchmarkBirdConfigLoader.PROFILE, config.profile());
         assertEquals(BenchmarkBirdConfigLoader.DRAFT_STATUS, config.status());
 
+        assertEquals(2, config.targets().size());
+        BenchmarkBirdConfig.Target formula1 =
+                config.requireTarget(EvaluationTargetRegistry.FORMULA_1_DB_ID);
+        BenchmarkBirdConfig.Target studentClub =
+                config.requireTarget(EvaluationTargetRegistry.STUDENT_CLUB_DB_ID);
         assertEquals(EvaluationTargetRegistry.FORMULA_1_TARGET_ID,
-                config.target().targetId());
-        assertEquals(EvaluationTargetRegistry.FORMULA_1_DB_ID,
-                config.target().dbId());
+                formula1.targetId());
+        assertEquals(EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID,
+                studentClub.targetId());
         assertEquals(
                 EvaluationSchemaSnapshot
                         .METADATA_PLUS_OFFICIAL_DESCRIPTIONS_AND_TARGET_SAMPLES_V1,
-                config.target().schemaPolicy());
+                formula1.schemaPolicy());
+        assertEquals(formula1.schemaPolicy(), studentClub.schemaPolicy());
         assertEquals(BirdPromptBuilder.CONTRACT_VERSION,
-                config.target().promptContract());
+                formula1.promptContract());
+        assertEquals(formula1.promptContract(), studentClub.promptContract());
 
         assertEquals("bird-mini-dev-text-to-sql", config.prompt().identity());
         assertEquals("allowed", config.prompt().officialEvidence());
@@ -95,8 +102,8 @@ class BenchmarkBirdConfigTest {
     void rejectsUnknownNestedKey() {
         String yaml = replace(
                 validYaml(),
-                "  prompt_contract: bird-prompt-isolation-v2\n",
-                "  prompt_contract: bird-prompt-isolation-v2\n  unexpected: true\n");
+                "    prompt_contract: bird-prompt-isolation-v2\n",
+                "    prompt_contract: bird-prompt-isolation-v2\n    unexpected: true\n");
 
         assertThrows(IllegalArgumentException.class, () -> loader.parse(yaml));
     }
@@ -104,7 +111,40 @@ class BenchmarkBirdConfigTest {
     @Test
     void rejectsMismatchedTarget() {
         String yaml = replace(
-                validYaml(), "  db_id: formula_1\n", "  db_id: student_club\n");
+                validYaml(), "    db_id: student_club\n", "    db_id: superhero\n");
+
+        assertThrows(IllegalArgumentException.class, () -> loader.parse(yaml));
+    }
+
+    @Test
+    void rejectsDuplicateTargetId() {
+        String yaml = replace(
+                validYaml(),
+                "  - target_id: bird-mini-dev/student_club\n",
+                "  - target_id: bird-mini-dev/formula_1\n");
+
+        assertThrows(IllegalArgumentException.class, () -> loader.parse(yaml));
+    }
+
+    @Test
+    void rejectsDuplicateDbId() {
+        String yaml = replace(
+                validYaml(),
+                "  - target_id: bird-mini-dev/student_club\n",
+                "  - target_id: bird-mini-dev/student_club_alias\n");
+
+        assertThrows(IllegalArgumentException.class, () -> loader.parse(yaml));
+    }
+
+    @Test
+    void rejectsMissingRequiredTarget() {
+        String studentClubBlock =
+                "  - target_id: bird-mini-dev/student_club\n"
+                        + "    db_id: student_club\n"
+                        + "    schema_policy: "
+                        + "metadata-plus-official-descriptions-and-target-samples-v1\n"
+                        + "    prompt_contract: bird-prompt-isolation-v2\n";
+        String yaml = replace(validYaml(), studentClubBlock, "");
 
         assertThrows(IllegalArgumentException.class, () -> loader.parse(yaml));
     }
@@ -123,8 +163,8 @@ class BenchmarkBirdConfigTest {
     void rejectsWrongPromptContract() {
         String yaml = replace(
                 validYaml(),
-                "  prompt_contract: bird-prompt-isolation-v2\n",
-                "  prompt_contract: bird-prompt-isolation-v1\n");
+                "    prompt_contract: bird-prompt-isolation-v2\n",
+                "    prompt_contract: bird-prompt-isolation-v1\n");
 
         assertThrows(IllegalArgumentException.class, () -> loader.parse(yaml));
     }

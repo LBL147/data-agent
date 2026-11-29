@@ -38,6 +38,10 @@ public final class BenchmarkBirdConfigLoader {
             "SkillsTool", "tool_search", "Tavily", "FileSystem", "Grep", "Bash",
             "AnalyzeFile", "chart", "TimeTool", "LookupGlossary", "calculate");
 
+    private static final Set<String> REQUIRED_DB_IDS = Set.of(
+            EvaluationTargetRegistry.FORMULA_1_DB_ID,
+            EvaluationTargetRegistry.STUDENT_CLUB_DB_ID);
+
     private static final List<String> SENSITIVE_MARKERS = List.of(
             "password", "jdbc:", "api-key", "apikey", "sk-", "bearer ",
             "authorization:", "secret");
@@ -92,7 +96,7 @@ public final class BenchmarkBirdConfigLoader {
         requireEquals(config.profile(), "profile", PROFILE);
         requireEquals(config.status(), "status", DRAFT_STATUS);
 
-        validateTarget(require(config.target(), "target"));
+        validateTargets(config.targets());
         validatePrompt(require(config.prompt(), "prompt"));
         validateTools(require(config.tools(), "tools"));
         validateSqlPolicy(require(config.sqlPolicy(), "sql_policy"));
@@ -105,13 +109,51 @@ public final class BenchmarkBirdConfigLoader {
         }
     }
 
+    private static void validateTargets(List<BenchmarkBirdConfig.Target> targets) {
+        if (targets == null || targets.isEmpty()) {
+            throw new IllegalArgumentException("targets 不能为空");
+        }
+        if (targets.size() != REQUIRED_DB_IDS.size()) {
+            throw new IllegalArgumentException(
+                    "targets 必须恰好声明 " + REQUIRED_DB_IDS.size() + " 个目标");
+        }
+
+        Set<String> targetIds = new LinkedHashSet<>();
+        Set<String> dbIds = new LinkedHashSet<>();
+        for (BenchmarkBirdConfig.Target target : targets) {
+            target = require(target, "targets 项");
+            if (target.targetId() == null || target.targetId().isBlank()) {
+                throw new IllegalArgumentException("targets.target_id 不能为空");
+            }
+            if (target.dbId() == null || target.dbId().isBlank()) {
+                throw new IllegalArgumentException("targets.db_id 不能为空");
+            }
+            if (!targetIds.add(target.targetId())) {
+                throw new IllegalArgumentException(
+                        "targets 包含重复 target_id：" + target.targetId());
+            }
+            if (!dbIds.add(target.dbId())) {
+                throw new IllegalArgumentException(
+                        "targets 包含重复 db_id：" + target.dbId());
+            }
+            validateTarget(target);
+        }
+        if (!dbIds.equals(REQUIRED_DB_IDS)) {
+            throw new IllegalArgumentException(
+                    "targets db_id 必须严格为 " + REQUIRED_DB_IDS + "，实际为 " + dbIds);
+        }
+    }
+
     private static void validateTarget(BenchmarkBirdConfig.Target target) {
-        requireEquals(target.targetId(), "target.target_id",
-                EvaluationTargetRegistry.FORMULA_1_TARGET_ID);
-        requireEquals(target.dbId(), "target.db_id",
-                EvaluationTargetRegistry.FORMULA_1_DB_ID);
-        requireEquals(target.targetId(), "target.target_id/db_id 组合",
-                "bird-mini-dev/" + target.dbId());
+        String expectedTargetId = switch (target.dbId()) {
+            case EvaluationTargetRegistry.FORMULA_1_DB_ID ->
+                    EvaluationTargetRegistry.FORMULA_1_TARGET_ID;
+            case EvaluationTargetRegistry.STUDENT_CLUB_DB_ID ->
+                    EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID;
+            default -> throw new IllegalArgumentException(
+                    "未知的 target.db_id：" + target.dbId());
+        };
+        requireEquals(target.targetId(), "target.target_id", expectedTargetId);
         requireEquals(target.schemaPolicy(), "target.schema_policy",
                 EvaluationSchemaSnapshot
                         .METADATA_PLUS_OFFICIAL_DESCRIPTIONS_AND_TARGET_SAMPLES_V1);

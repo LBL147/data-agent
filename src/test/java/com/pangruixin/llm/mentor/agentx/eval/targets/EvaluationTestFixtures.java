@@ -28,6 +28,20 @@ public final class EvaluationTestFixtures {
                 EvaluationTargetRegistry.formula1Schema());
     }
 
+    public static EvaluationTarget studentClubTarget() {
+        return new EvaluationTarget(
+                EvaluationTargetRegistry.STUDENT_CLUB_TARGET_ID,
+                EvaluationTargetRegistry.STUDENT_CLUB_DB_ID,
+                EvaluationTargetRegistry.STUDENT_CLUB_CONNECTION_PROFILE_ID,
+                "jdbc:mysql://127.0.0.1:13308/student_club",
+                "bird_ro",
+                "unused-password",
+                EvaluationTargetRegistry.STUDENT_CLUB_DB_ID,
+                "127.0.0.1",
+                13308,
+                EvaluationTargetRegistry.studentClubSchema());
+    }
+
     public static EvaluationTarget syntheticTarget(String dbId) {
         return new EvaluationTarget(
                 "bird-mini-dev/" + dbId,

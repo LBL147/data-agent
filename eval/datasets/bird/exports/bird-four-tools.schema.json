@@ -1,0 +1,64 @@
+{
+  "artifact_schema_version" : "bird-four-tools-schema-v1",
+  "toolset" : "bird-mini-dev",
+  "tool_count" : 4,
+  "tools" : [ {
+    "name" : "describeTables",
+    "description" : "查看当前 BIRD 目标指定表的字段、类型、键、注释和受控样例。写探针 SQL 前先核对真实字段；未知表会被拒绝。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "type" : "object",
+      "properties" : {
+        "tableNames" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          },
+          "description" : "当前 BIRD 目标的表名列表"
+        }
+      },
+      "required" : [ "tableNames" ],
+      "additionalProperties" : false
+    }
+  }, {
+    "name" : "executeSql",
+    "description" : "执行只读 BIRD 探针 SQL，用于探索字段、样例或中间结果。固定绑定当前 BIRD 目标，不接受用户身份参数或目标 ID。参数名严格为 sql；结果不是最终 SQL 提交。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "type" : "object",
+      "properties" : {
+        "sql" : {
+          "type" : "string",
+          "description" : "只读 SELECT/WITH 探针 SQL，参数名必须是 sql"
+        }
+      },
+      "required" : [ "sql" ],
+      "additionalProperties" : false
+    }
+  }, {
+    "name" : "listTables",
+    "description" : "列出当前 BIRD 评测目标中的全部表和视图。只展示当前目标快照，不会切换到业务库或其他 db_id。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "type" : "object",
+      "properties" : { },
+      "required" : [ ],
+      "additionalProperties" : false
+    }
+  }, {
+    "name" : "validateSql",
+    "description" : "校验 BIRD 探针 SQL 是否为只读单语句并满足当前评测策略。返回的安全 SQL 可能已按探针行数上限注入或收紧 LIMIT；它不是最终提交 SQL。参数名严格为 sql。",
+    "input_schema" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "type" : "object",
+      "properties" : {
+        "sql" : {
+          "type" : "string",
+          "description" : "只读 SELECT/WITH 探针 SQL，参数名必须是 sql"
+        }
+      },
+      "required" : [ "sql" ],
+      "additionalProperties" : false
+    }
+  } ]
+}

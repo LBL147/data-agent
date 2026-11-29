@@ -1,0 +1,437 @@
+{
+  "artifact_schema_version" : "bird-evaluation-schema-snapshot-v1",
+  "target_id" : "bird-mini-dev/student_club",
+  "db_id" : "student_club",
+  "catalog_id" : "bird-mini-dev",
+  "data_revision" : "minidev1024-20261026",
+  "engine_version" : "mysql-8.4.0",
+  "artifact_policy" : "metadata-plus-official-descriptions-and-target-samples-v1",
+  "schema_hash" : "aa5ae70988fa63818ad53c70e3d4cb232de788f4c3bdffca6b8d69d7af9774d0",
+  "table_count" : 8,
+  "column_count" : 48,
+  "foreign_key_count" : 8,
+  "fields_with_examples" : 37,
+  "example_value_count" : 106,
+  "schema" : {
+    "db_id" : "student_club",
+    "tables" : {
+      "attendance" : {
+        "comment" : "",
+        "fields" : {
+          "link_to_event" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "The unique identifier of the event which was attended",
+            "examples" : [ "rec2N69DMcrqN9PJC", "rec5XDvJLyxDsGZWc", "recEVTik3MlqbvLFi" ]
+          },
+          "link_to_member" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "The unique identifier of the member who attended the event",
+            "examples" : [ "rec280Sk7o31iG0Tx", "rec28ORZgcm1dtqBZ", "rec2a03QXbFQAUZ7X" ]
+          }
+        }
+      },
+      "budget" : {
+        "comment" : "",
+        "fields" : {
+          "amount" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The amount budgeted for the specified category and event",
+            "examples" : [ ]
+          },
+          "budget_id" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "A unique identifier for the budget entry",
+            "examples" : [ "rec0QmEc3cSQFQ6V2", "rec1bG6HSft7XIvTP", "rec1z6ISJU2HdIsVm" ]
+          },
+          "category" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The area for which the amount is budgeted, such as, advertisement, food, parking",
+            "examples" : [ "Advertisement", "Club T-Shirts", "Food" ]
+          },
+          "event_status" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "the status of the event",
+            "examples" : [ "Closed", "Open", "Planning" ]
+          },
+          "link_to_event" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The unique identifier of the event to which the budget line applies.",
+            "examples" : [ "rec0Si5cQ4rJRVzd6", "rec0akZnLLpGUloLH", "rec180D2MI4EpckHy" ]
+          },
+          "remaining" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "A value calculated as the amount budgeted minus the amount spent",
+            "examples" : [ ]
+          },
+          "spent" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The total amount spent in the budgeted category for an event.",
+            "examples" : [ ]
+          }
+        }
+      },
+      "event" : {
+        "comment" : "",
+        "fields" : {
+          "event_date" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The date the event took place or is scheduled to take place",
+            "examples" : [ "2019-09-01T07:00:00", "2019-09-03T12:00:00", "2019-09-07T03:00:00" ]
+          },
+          "event_id" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "A unique identifier for the event",
+            "examples" : [ "rec0Si5cQ4rJRVzd6", "rec0akZnLLpGUloLH", "rec0dZPcWXF0QjNnE" ]
+          },
+          "event_name" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "event name",
+            "examples" : [ "April Meeting", "April Speaker", "Baseball game" ]
+          },
+          "location" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "Address where the event was held or is to be held or the name of such a location",
+            "examples" : [ "100 W. Main Street", "1308 106th Ave.", "258 S. Maple St." ]
+          },
+          "notes" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "A free text field for any notes about the event",
+            "examples" : [ ]
+          },
+          "status" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "One of three values indicating if the event is in planning, is opened, or is closed",
+            "examples" : [ "Closed", "Open", "Planning" ]
+          },
+          "type" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The kind of event, such as game, social, election",
+            "examples" : [ "Budget", "Community Service", "Election" ]
+          }
+        }
+      },
+      "expense" : {
+        "comment" : "",
+        "fields" : {
+          "approved" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "A true or false value indicating if the expense was approved",
+            "examples" : [ "true" ]
+          },
+          "cost" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The dollar amount of the expense",
+            "examples" : [ ]
+          },
+          "expense_date" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The date the expense was incurred",
+            "examples" : [ "2019-08-20", "2019-09-01", "2019-09-03" ]
+          },
+          "expense_description" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "A textual description of what the money was spend for",
+            "examples" : [ "Alumni Glass", "Bakery - Donuts, muffins", "Club shirts" ]
+          },
+          "expense_id" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "unique id of income",
+            "examples" : [ "rec017x6R3hQqkLAo", "rec1nIjoZKTYayqZ6", "rec1oMgNFt7Y0G40x" ]
+          },
+          "link_to_budget" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The unique identifier of the record in the Budget table that indicates the expected total expenditure for a given catego",
+            "examples" : [ "rec0QmEc3cSQFQ6V2", "rec1bG6HSft7XIvTP", "rec1z6ISJU2HdIsVm" ]
+          },
+          "link_to_member" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The member who incurred the expense",
+            "examples" : [ "rec4BLdZHS2Blfp4v", "recD078PnS3x2doBe", "recro8T1MPMwRadVH" ]
+          }
+        }
+      },
+      "income" : {
+        "comment" : "",
+        "fields" : {
+          "amount" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "amount of funds",
+            "examples" : [ ]
+          },
+          "date_received" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "the date that the fund received",
+            "examples" : [ "2019-09-01", "2019-09-04", "2019-09-06" ]
+          },
+          "income_id" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "A unique identifier for each record of income",
+            "examples" : [ "rec0s9ZrO15zhzUeE", "rec7f5XMQZexgtQJo", "rec8BUJa8GXUjiglg" ]
+          },
+          "link_to_member" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "link to member",
+            "examples" : [ "rec1x5zBFIqoOuPW8", "rec280Sk7o31iG0Tx", "rec28ORZgcm1dtqBZ" ]
+          },
+          "notes" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "A free-text value giving any needed details about the receipt of funds",
+            "examples" : [ ]
+          },
+          "source" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "A value indicating where the funds come from such as dues, or the annual university allocation",
+            "examples" : [ "Dues", "Fundraising", "School Appropration" ]
+          }
+        }
+      },
+      "major" : {
+        "comment" : "",
+        "fields" : {
+          "college" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The name college that houses the department that offers the major",
+            "examples" : [ "College of Engineering" ]
+          },
+          "department" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The name of the department that offers the major",
+            "examples" : [ "Aerospace Studies Program", "Applied Economics Department" ]
+          },
+          "major_id" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "A unique identifier for each major",
+            "examples" : [ "rec06DF6vZ1CyPKpc", "rec09LedkREyskCNv", "rec0Eanv576RhQllI" ]
+          },
+          "major_name" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "major name",
+            "examples" : [ "Accounting", "Aerospace Studies", "Agribusiness" ]
+          }
+        }
+      },
+      "member" : {
+        "comment" : "",
+        "fields" : {
+          "email" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "member's email",
+            "examples" : [ ]
+          },
+          "first_name" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "member's first name",
+            "examples" : [ "Adela", "Adele", "Amy" ]
+          },
+          "last_name" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "member's last name",
+            "examples" : [ "Allen", "Balentine", "Cullen" ]
+          },
+          "link_to_major" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The unique identifier of the major of the member. References the Major table",
+            "examples" : [ "rec09LedkREyskCNv", "rec1N0upiVLy5esTO", "rec7BxKpjJ7bNph3O" ]
+          },
+          "member_id" : {
+            "type" : "varchar(256)",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "unique id of member",
+            "examples" : [ "rec1x5zBFIqoOuPW8", "rec280Sk7o31iG0Tx", "rec28ORZgcm1dtqBZ" ]
+          },
+          "phone" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The best telephone at which to contact the member",
+            "examples" : [ ]
+          },
+          "position" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The position the member holds in the club",
+            "examples" : [ "Inactive", "Member", "President" ]
+          },
+          "t_shirt_size" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The size of tee shirt that member wants when shirts are ordered",
+            "examples" : [ "Large", "Medium", "Small" ]
+          },
+          "zip" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "the zip code of the member's hometown",
+            "examples" : [ ]
+          }
+        }
+      },
+      "zip_code" : {
+        "comment" : "",
+        "fields" : {
+          "city" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The city to which the ZIP pertains",
+            "examples" : [ "Aaronsburg", "Abbeville", "Abbot" ]
+          },
+          "county" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The county to which the ZIP pertains",
+            "examples" : [ "Abbeville County", "Acadia Parish", "Accomack County" ]
+          },
+          "short_state" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The abbreviation of the state to which the ZIP pertains",
+            "examples" : [ "AK", "AL", "AR" ]
+          },
+          "state" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The name of the state to which the ZIP pertains",
+            "examples" : [ "Alabama", "Alaska", "Arizona" ]
+          },
+          "type" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The kind of ZIP code",
+            "examples" : [ "PO Box", "Standard", "Unique" ]
+          },
+          "zip_code" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "The ZIP code itself. A five-digit number identifying a US post office.",
+            "examples" : [ ]
+          }
+        }
+      }
+    },
+    "foreign_keys" : [ {
+      "table" : "attendance",
+      "column" : "link_to_event",
+      "ref_table" : "event",
+      "ref_column" : "event_id"
+    }, {
+      "table" : "attendance",
+      "column" : "link_to_member",
+      "ref_table" : "member",
+      "ref_column" : "member_id"
+    }, {
+      "table" : "budget",
+      "column" : "link_to_event",
+      "ref_table" : "event",
+      "ref_column" : "event_id"
+    }, {
+      "table" : "expense",
+      "column" : "link_to_budget",
+      "ref_table" : "budget",
+      "ref_column" : "budget_id"
+    }, {
+      "table" : "expense",
+      "column" : "link_to_member",
+      "ref_table" : "member",
+      "ref_column" : "member_id"
+    }, {
+      "table" : "income",
+      "column" : "link_to_member",
+      "ref_table" : "member",
+      "ref_column" : "member_id"
+    }, {
+      "table" : "member",
+      "column" : "link_to_major",
+      "ref_table" : "major",
+      "ref_column" : "major_id"
+    }, {
+      "table" : "member",
+      "column" : "zip",
+      "ref_table" : "zip_code",
+      "ref_column" : "zip_code"
+    } ]
+  }
+}

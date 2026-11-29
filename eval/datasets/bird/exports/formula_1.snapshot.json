@@ -1,0 +1,839 @@
+{
+  "artifact_schema_version" : "bird-evaluation-schema-snapshot-v1",
+  "target_id" : "bird-mini-dev/formula_1",
+  "db_id" : "formula_1",
+  "catalog_id" : "bird-mini-dev",
+  "data_revision" : "minidev1024-20261026",
+  "engine_version" : "mysql-8.4.0",
+  "artifact_policy" : "metadata-plus-official-descriptions-and-target-samples-v1",
+  "schema_hash" : "84c7cfed5c4d4bfbaa2352af994d9d0b257cf13fcf147c187f3cf825f6a31ded",
+  "table_count" : 13,
+  "column_count" : 94,
+  "foreign_key_count" : 19,
+  "fields_with_examples" : 28,
+  "example_value_count" : 80,
+  "schema" : {
+    "db_id" : "formula_1",
+    "tables" : {
+      "circuits" : {
+        "comment" : "",
+        "fields" : {
+          "alt" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "",
+            "examples" : [ ]
+          },
+          "circuitId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "unique identification number of the circuit",
+            "examples" : [ ]
+          },
+          "circuitRef" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "circuit reference name",
+            "examples" : [ "adelaide", "ain-diab", "aintree" ]
+          },
+          "country" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "country of circuit",
+            "examples" : [ "Argentina", "Australia", "Austria" ]
+          },
+          "lat" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "latitude of location of circuit",
+            "examples" : [ ]
+          },
+          "lng" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "longitude of location of circuit",
+            "examples" : [ ]
+          },
+          "location" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "location of circuit",
+            "examples" : [ "Abu Dhabi", "Adelaide", "Anderstorp" ]
+          },
+          "name" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "full name of circuit",
+            "examples" : [ "A1-Ring", "Adelaide Street Circuit", "Ain Diab" ]
+          },
+          "url" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "url",
+            "examples" : [ ]
+          }
+        }
+      },
+      "constructorResults" : {
+        "comment" : "",
+        "fields" : {
+          "constructorId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "constructor id",
+            "examples" : [ ]
+          },
+          "constructorResultsId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "constructor Results Id",
+            "examples" : [ ]
+          },
+          "points" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "points",
+            "examples" : [ ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "race id",
+            "examples" : [ ]
+          },
+          "status" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "status",
+            "examples" : [ "D" ]
+          }
+        }
+      },
+      "constructorStandings" : {
+        "comment" : "",
+        "fields" : {
+          "constructorId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "id number identifying which id",
+            "examples" : [ ]
+          },
+          "constructorStandingsId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "unique identification of the constructor standing records",
+            "examples" : [ ]
+          },
+          "points" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "how many points acquired in each race",
+            "examples" : [ ]
+          },
+          "position" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "position or track of circuits",
+            "examples" : [ ]
+          },
+          "positionText" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "position text",
+            "examples" : [ "1", "10", "11" ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "id number identifying which races",
+            "examples" : [ ]
+          },
+          "wins" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "wins",
+            "examples" : [ ]
+          }
+        }
+      },
+      "constructors" : {
+        "comment" : "",
+        "fields" : {
+          "constructorId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying constructors",
+            "examples" : [ ]
+          },
+          "constructorRef" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "Constructor Reference name",
+            "examples" : [ "adams", "afm", "ags" ]
+          },
+          "name" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "full name of the constructor",
+            "examples" : [ "AFM", "AGS", "Adams" ]
+          },
+          "nationality" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "nationality of the constructor",
+            "examples" : [ "American", "Australian", "Austrian" ]
+          },
+          "url" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the introduction website of the constructor",
+            "examples" : [ ]
+          }
+        }
+      },
+      "driverStandings" : {
+        "comment" : "",
+        "fields" : {
+          "driverId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "id number identifying which drivers",
+            "examples" : [ ]
+          },
+          "driverStandingsId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying driver standing records",
+            "examples" : [ ]
+          },
+          "points" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "how many points acquired in each race",
+            "examples" : [ ]
+          },
+          "position" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "position or track of circuits",
+            "examples" : [ ]
+          },
+          "positionText" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "position text",
+            "examples" : [ "1", "10", "100" ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "id number identifying which races",
+            "examples" : [ ]
+          },
+          "wins" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "wins",
+            "examples" : [ ]
+          }
+        }
+      },
+      "drivers" : {
+        "comment" : "",
+        "fields" : {
+          "code" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "abbreviated code for drivers",
+            "examples" : [ "ALB", "ALG", "ALO" ]
+          },
+          "dob" : {
+            "type" : "date",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "date of birth",
+            "examples" : [ ]
+          },
+          "driverId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying each driver",
+            "examples" : [ ]
+          },
+          "driverRef" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "driver reference name",
+            "examples" : [ "abate", "abecassis", "acheson" ]
+          },
+          "forename" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "forename",
+            "examples" : [ "Adolf", "Adolfo", "Adrian" ]
+          },
+          "nationality" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "nationality of drivers",
+            "examples" : [ "American", "American-Italian", "Argentine" ]
+          },
+          "number" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "number",
+            "examples" : [ ]
+          },
+          "surname" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "surname",
+            "examples" : [ "Abate", "Abecassis", "Acheson" ]
+          },
+          "url" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the introduction website of the drivers",
+            "examples" : [ ]
+          }
+        }
+      },
+      "lapTimes" : {
+        "comment" : "",
+        "fields" : {
+          "driverId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the identification number identifying each driver",
+            "examples" : [ ]
+          },
+          "lap" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "lap number",
+            "examples" : [ ]
+          },
+          "milliseconds" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "milliseconds",
+            "examples" : [ ]
+          },
+          "position" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "position or track of circuits",
+            "examples" : [ ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the identification number identifying race",
+            "examples" : [ ]
+          },
+          "time" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "lap time",
+            "examples" : [ "1:01:07.384", "1:01:10.560", "1:01:14.941" ]
+          }
+        }
+      },
+      "pitStops" : {
+        "comment" : "",
+        "fields" : {
+          "driverId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the identification number identifying each driver",
+            "examples" : [ ]
+          },
+          "duration" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "duration time",
+            "examples" : [ "1:03.680", "1:05.317", "1:06.065" ]
+          },
+          "lap" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "lap number",
+            "examples" : [ ]
+          },
+          "milliseconds" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "milliseconds",
+            "examples" : [ ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the identification number identifying race",
+            "examples" : [ ]
+          },
+          "stop" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "stop number",
+            "examples" : [ ]
+          },
+          "time" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "time",
+            "examples" : [ "13:04:51", "13:04:58", "13:05:06" ]
+          }
+        }
+      },
+      "qualifying" : {
+        "comment" : "",
+        "fields" : {
+          "constructorId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "constructor Id",
+            "examples" : [ ]
+          },
+          "driverId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the identification number identifying each driver",
+            "examples" : [ ]
+          },
+          "number" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "number",
+            "examples" : [ ]
+          },
+          "position" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "position or track of circuit",
+            "examples" : [ ]
+          },
+          "q1" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "time in qualifying 1",
+            "examples" : [ "1:05.064", "1:05.148", "1:05.585" ]
+          },
+          "q2" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "time in qualifying 2",
+            "examples" : [ "1:04.316", "1:04.772" ]
+          },
+          "q3" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "time in qualifying 3",
+            "examples" : [ "1:04.251", "1:04.293" ]
+          },
+          "qualifyId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying qualifying",
+            "examples" : [ ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the identification number identifying each race",
+            "examples" : [ ]
+          }
+        }
+      },
+      "races" : {
+        "comment" : "",
+        "fields" : {
+          "circuitId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "circuit Id",
+            "examples" : [ ]
+          },
+          "date" : {
+            "type" : "date",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "duration time",
+            "examples" : [ ]
+          },
+          "name" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "name of the race",
+            "examples" : [ "Abu Dhabi Grand Prix", "Argentine Grand Prix", "Australian Grand Prix" ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying the race",
+            "examples" : [ ]
+          },
+          "round" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "round",
+            "examples" : [ ]
+          },
+          "time" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "time of the location",
+            "examples" : [ "04:30:00", "05:00:00", "06:00:00" ]
+          },
+          "url" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "introduction of races",
+            "examples" : [ ]
+          },
+          "year" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "year",
+            "examples" : [ ]
+          }
+        }
+      },
+      "results" : {
+        "comment" : "",
+        "fields" : {
+          "constructorId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the identification number identifying which constructors",
+            "examples" : [ ]
+          },
+          "driverId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the identification number identifying the driver",
+            "examples" : [ ]
+          },
+          "fastestLap" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "fastest lap number",
+            "examples" : [ ]
+          },
+          "fastestLapSpeed" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "fastest Lap Speed",
+            "examples" : [ "100.615", "101.399", "101.884" ]
+          },
+          "fastestLapTime" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "fastest Lap Time",
+            "examples" : [ "1:07.411", "1:07.442", "1:07.486" ]
+          },
+          "grid" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the number identifying the area where cars are set into a grid formation in order to start the race.",
+            "examples" : [ ]
+          },
+          "laps" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "lap number",
+            "examples" : [ ]
+          },
+          "milliseconds" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "the actual finishing time of drivers in milliseconds",
+            "examples" : [ ]
+          },
+          "number" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "number",
+            "examples" : [ ]
+          },
+          "points" : {
+            "type" : "double",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "points",
+            "examples" : [ ]
+          },
+          "position" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "The finishing position or track of circuits",
+            "examples" : [ ]
+          },
+          "positionOrder" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the finishing order of positions",
+            "examples" : [ ]
+          },
+          "positionText" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "position text",
+            "examples" : [ "1", "10", "11" ]
+          },
+          "raceId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "the identification number identifying the race",
+            "examples" : [ ]
+          },
+          "rank" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "starting rank positioned by fastest lap speed",
+            "examples" : [ ]
+          },
+          "resultId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying race result",
+            "examples" : [ ]
+          },
+          "statusId" : {
+            "type" : "int",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "status ID",
+            "examples" : [ ]
+          },
+          "time" : {
+            "type" : "text",
+            "primary_key" : false,
+            "nullable" : true,
+            "comment" : "finish time",
+            "examples" : [ "+ 1:06.7", "+ 25.6", "+ 53.3" ]
+          }
+        }
+      },
+      "seasons" : {
+        "comment" : "",
+        "fields" : {
+          "url" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "website link of season race introduction",
+            "examples" : [ ]
+          },
+          "year" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying the race",
+            "examples" : [ ]
+          }
+        }
+      },
+      "status" : {
+        "comment" : "",
+        "fields" : {
+          "status" : {
+            "type" : "varchar(256)",
+            "primary_key" : false,
+            "nullable" : false,
+            "comment" : "full name of status",
+            "examples" : [ "+1 Lap", "+10 Laps", "+11 Laps" ]
+          },
+          "statusId" : {
+            "type" : "int",
+            "primary_key" : true,
+            "nullable" : false,
+            "comment" : "the unique identification number identifying status",
+            "examples" : [ ]
+          }
+        }
+      }
+    },
+    "foreign_keys" : [ {
+      "table" : "constructorResults",
+      "column" : "constructorId",
+      "ref_table" : "constructors",
+      "ref_column" : "constructorId"
+    }, {
+      "table" : "constructorResults",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "constructorStandings",
+      "column" : "constructorId",
+      "ref_table" : "constructors",
+      "ref_column" : "constructorId"
+    }, {
+      "table" : "constructorStandings",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "driverStandings",
+      "column" : "driverId",
+      "ref_table" : "drivers",
+      "ref_column" : "driverId"
+    }, {
+      "table" : "driverStandings",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "lapTimes",
+      "column" : "driverId",
+      "ref_table" : "drivers",
+      "ref_column" : "driverId"
+    }, {
+      "table" : "lapTimes",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "pitStops",
+      "column" : "driverId",
+      "ref_table" : "drivers",
+      "ref_column" : "driverId"
+    }, {
+      "table" : "pitStops",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "qualifying",
+      "column" : "constructorId",
+      "ref_table" : "constructors",
+      "ref_column" : "constructorId"
+    }, {
+      "table" : "qualifying",
+      "column" : "driverId",
+      "ref_table" : "drivers",
+      "ref_column" : "driverId"
+    }, {
+      "table" : "qualifying",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "races",
+      "column" : "circuitId",
+      "ref_table" : "circuits",
+      "ref_column" : "circuitId"
+    }, {
+      "table" : "races",
+      "column" : "year",
+      "ref_table" : "seasons",
+      "ref_column" : "year"
+    }, {
+      "table" : "results",
+      "column" : "constructorId",
+      "ref_table" : "constructors",
+      "ref_column" : "constructorId"
+    }, {
+      "table" : "results",
+      "column" : "driverId",
+      "ref_table" : "drivers",
+      "ref_column" : "driverId"
+    }, {
+      "table" : "results",
+      "column" : "raceId",
+      "ref_table" : "races",
+      "ref_column" : "raceId"
+    }, {
+      "table" : "results",
+      "column" : "statusId",
+      "ref_table" : "status",
+      "ref_column" : "statusId"
+    } ]
+  }
+}

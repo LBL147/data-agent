@@ -49,7 +49,7 @@ public final class BirdEvaluationAgentFactory {
         Objects.requireNonNull(explainPrecheck, "explainPrecheck 不能为空");
         Objects.requireNonNull(queryRunner, "queryRunner 不能为空");
 
-        validatePromptContract(config);
+        validatePromptContract(config, snapshot);
         validateEvidencePolicy(config, evidence);
         validateRounds(maxRounds);
 
@@ -71,9 +71,16 @@ public final class BirdEvaluationAgentFactory {
                 .build();
     }
 
-    private static void validatePromptContract(BenchmarkBirdConfig config) {
+    private static void validatePromptContract(
+            BenchmarkBirdConfig config,
+            EvaluationSchemaSnapshot snapshot) {
         BenchmarkBirdConfig.Target target = Objects.requireNonNull(
-                config.target(), "config.target 不能为空");
+                config.requireTarget(snapshot.context().dbId()), "配置目标不能为空");
+        if (!target.targetId().equals(snapshot.context().targetId())) {
+            throw new IllegalArgumentException(
+                    "配置 target_id 与 Schema 快照不一致：" + target.targetId()
+                            + " != " + snapshot.context().targetId());
+        }
         if (!BirdPromptBuilder.CONTRACT_VERSION.equals(target.promptContract())) {
             throw new IllegalArgumentException(
                     "配置 prompt_contract 与 BIRD 提示词契约不一致");

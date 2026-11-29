@@ -23,12 +23,22 @@ public final class EvaluationSchemaService {
 
     private final EvaluationDataSourceManager dataSources;
     private final MschemaIntrospector introspector;
+    private final EvaluationColumnTypeEnricher columnTypeEnricher;
 
     public EvaluationSchemaService(
             EvaluationDataSourceManager dataSources,
             MschemaIntrospector introspector) {
+        this(dataSources, introspector, new EvaluationColumnTypeEnricher());
+    }
+
+    EvaluationSchemaService(
+            EvaluationDataSourceManager dataSources,
+            MschemaIntrospector introspector,
+            EvaluationColumnTypeEnricher columnTypeEnricher) {
         this.dataSources = Objects.requireNonNull(dataSources, "dataSources 不能为空");
         this.introspector = Objects.requireNonNull(introspector, "introspector 不能为空");
+        this.columnTypeEnricher = Objects.requireNonNull(
+                columnTypeEnricher, "columnTypeEnricher 不能为空");
     }
 
     public Mschema introspectMetadata(EvaluationExecutionContext context) {
@@ -111,6 +121,43 @@ public final class EvaluationSchemaService {
         Mschema sampledPhysical = sampleCollector.collect(
                 dataSources.acquire(context), physical, samplePolicy);
         Mschema canonical = EvaluationSchemaMapper.toCanonical(context, sampledPhysical);
+        BirdSchemaDescription official = descriptions.select(context.dbId());
+        Mschema described = EvaluationSchemaDescriptionOverlay.apply(
+                context, canonical, official);
+        return EvaluationSchemaSnapshot.of(
+                context,
+                described,
+                EvaluationSchemaSnapshot
+                        .METADATA_PLUS_OFFICIAL_DESCRIPTIONS_AND_TARGET_SAMPLES_V1);
+    }
+
+    /**
+     * Builds the exact-type snapshot used by the BIRD artifact export.
+     *
+     * <p>The normal JDBC introspection stores base types such as
+     * {@code VARCHAR}. Artifact export additionally reads MySQL
+     * {@code COLUMN_TYPE} so the snapshot records values such as
+     * {@code varchar(256)} that can be compared with the locked BIRD Schema.
+     * Sampling still runs before type replacement so text-column selection
+     * keeps its existing behavior.</p>
+     */
+    public EvaluationSchemaSnapshot snapshotForArtifactExport(
+            EvaluationExecutionContext context,
+            BirdSchemaDescriptionCatalog descriptions,
+            EvaluationSamplePolicy samplePolicy,
+            EvaluationSchemaSampleCollector sampleCollector) {
+        Objects.requireNonNull(context, "context 不能为空");
+        Objects.requireNonNull(descriptions, "descriptions 不能为空");
+        Objects.requireNonNull(samplePolicy, "samplePolicy 不能为空");
+        Objects.requireNonNull(sampleCollector, "sampleCollector 不能为空");
+
+        Mschema physical = introspectMetadata(context);
+        Mschema sampled = sampleCollector.collect(
+                dataSources.acquire(context), physical, samplePolicy);
+        Mschema exactTyped = columnTypeEnricher.enrich(
+                dataSources.acquire(context), sampled);
+        Mschema canonical = EvaluationSchemaMapper.toCanonical(
+                context, exactTyped);
         BirdSchemaDescription official = descriptions.select(context.dbId());
         Mschema described = EvaluationSchemaDescriptionOverlay.apply(
                 context, canonical, official);

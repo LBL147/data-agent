@@ -1,0 +1,251 @@
+{
+  "artifact_schema_version": "s2-bird-install-check-v1",
+  "verification_scope": "offline-package-integrity-and-mapping; no database, ssh, docker, llm, or gold sql",
+  "status": "PASS",
+  "ok": true,
+  "summary": {
+    "checks_total": 14,
+    "checks_passed": 14,
+    "checks_failed": 0,
+    "checks_skipped": 0
+  },
+  "inputs": [
+    {
+      "path": "eval/datasets/bird/schema/mysql.json",
+      "size_bytes": 76862,
+      "sha256": "5B02CC1DCEF5D505687ED5E02964FE6C7708AA755E9ABC70A17A1243F858E0CE"
+    },
+    {
+      "path": "eval/datasets/bird/subset-20.jsonl",
+      "size_bytes": 13979,
+      "sha256": "D696A8A5ACA1502C9C3B99254800AC6812EA7D9A92C2219A231772D50C810A12"
+    },
+    {
+      "path": "eval/datasets/bird/annotations/mini_dev_mysql.jsonl",
+      "size_bytes": 474422,
+      "sha256": "4012F6AFBCBE12733E64AC563192FF80D87A2664D55F41FE55A3BC71E15CFDC6"
+    }
+  ],
+  "machine_artifacts": [
+    {
+      "path": "eval/datasets/bird/exports/formula_1.snapshot.json",
+      "size_bytes": 25585,
+      "sha256": "393FC8FD06D6A1AC36CD73682E62A4A26157511DEB06C79AB31E444DF1DDBE16"
+    },
+    {
+      "path": "eval/datasets/bird/exports/student_club.snapshot.json",
+      "size_bytes": 15614,
+      "sha256": "D53778F41221AB82EEA8B4325A1326A7EBC5F615F8C9948081E53D2866374E22"
+    },
+    {
+      "path": "eval/datasets/bird/exports/bird-four-tools.schema.json",
+      "size_bytes": 2397,
+      "sha256": "FC9673B97DE82AA951165C176AB7DD9D119DAA2352E81CC7174BFA1A199CD31A"
+    },
+    {
+      "path": "eval/datasets/bird/exports/subset-20.target-map.json",
+      "size_bytes": 4150,
+      "sha256": "4FAF84E3D974D84B09DD0C8505DC8E4EB787DEE40F8C79B4A0561CD2881ACA49"
+    },
+    {
+      "path": "eval/datasets/bird/exports/precheck.json",
+      "size_bytes": 3285,
+      "sha256": "CA666696FFC3C85E43802D9DBD0445A4DBF3AC45D9CF398954B2CC01EB756477"
+    }
+  ],
+  "human_documents": [
+    {
+      "path": "eval/datasets/bird/exports/README.md",
+      "size_bytes": 7503,
+      "sha256": "98CB98AC58EEFCEEEB4BDA4F03C118ADD6447E32DA4E2DDF9145AEE64F2F3935"
+    },
+    {
+      "path": "eval/datasets/bird/exports/precheck-report.md",
+      "size_bytes": 4274,
+      "sha256": "3C7F6B5991F26E7AA60784FD044C4DB77614EFC5FB1E5CC58B89E5A8AF2EEEE8"
+    },
+    {
+      "path": "eval/reports/S2_STEP_8_6B2B.md",
+      "size_bytes": 12257,
+      "sha256": "40DF362A8A8CDB2A45D27A933D25478D45E0C89E1822FEDCE18BD5C53A40D2D8"
+    }
+  ],
+  "structures": {
+    "formula_1": {
+      "target_id": "bird-mini-dev/formula_1",
+      "db_id": "formula_1",
+      "catalog_id": "bird-mini-dev",
+      "data_revision": "minidev1024-20261026",
+      "engine_version": "mysql-8.4.0",
+      "artifact_policy": "metadata-plus-official-descriptions-and-target-samples-v1",
+      "schema_hash": "84c7cfed5c4d4bfbaa2352af994d9d0b257cf13fcf147c187f3cf825f6a31ded",
+      "schema_db_id": "formula_1",
+      "table_count": 13,
+      "column_count": 94,
+      "foreign_key_count": 19,
+      "described_field_count": 93,
+      "fields_with_examples": 28,
+      "example_value_count": 80,
+      "table_names": [
+        "circuits",
+        "constructorResults",
+        "constructors",
+        "constructorStandings",
+        "drivers",
+        "driverStandings",
+        "lapTimes",
+        "pitStops",
+        "qualifying",
+        "races",
+        "results",
+        "seasons",
+        "status"
+      ]
+    },
+    "student_club": {
+      "target_id": "bird-mini-dev/student_club",
+      "db_id": "student_club",
+      "catalog_id": "bird-mini-dev",
+      "data_revision": "minidev1024-20261026",
+      "engine_version": "mysql-8.4.0",
+      "artifact_policy": "metadata-plus-official-descriptions-and-target-samples-v1",
+      "schema_hash": "aa5ae70988fa63818ad53c70e3d4cb232de788f4c3bdffca6b8d69d7af9774d0",
+      "schema_db_id": "student_club",
+      "table_count": 8,
+      "column_count": 48,
+      "foreign_key_count": 8,
+      "described_field_count": 48,
+      "fields_with_examples": 37,
+      "example_value_count": 106,
+      "table_names": [
+        "attendance",
+        "budget",
+        "event",
+        "expense",
+        "income",
+        "major",
+        "member",
+        "zip_code"
+      ]
+    }
+  },
+  "subset": {
+    "row_count": 20,
+    "counts_by_db": {
+      "formula_1": 10,
+      "student_club": 10
+    },
+    "unique_question_ids": 20,
+    "evidence_present": 14,
+    "evidence_empty": 6,
+    "difficulty": {
+      "challenging": 16,
+      "moderate": 3,
+      "simple": 1
+    }
+  },
+  "tools": {
+    "tool_count": 4,
+    "names": [
+      "describeTables",
+      "executeSql",
+      "listTables",
+      "validateSql"
+    ]
+  },
+  "precheck": {
+    "ok": true,
+    "checks_total": 11,
+    "checks_passed": 11,
+    "mismatch_records": 0,
+    "subset_row_count": 20
+  },
+  "tamper_test": {
+    "status": "PASS",
+    "detail": "临时副本单字节篡改被拒绝；child_exit=1；失败检查=machine_artifacts.integrity",
+    "tampered_file": "eval/datasets/bird/exports/precheck.json",
+    "method": "append-one-space-byte",
+    "child_exit_code": 1,
+    "child_status": "FAIL",
+    "failing_check": "machine_artifacts.integrity",
+    "cleanup_ok": true
+  },
+  "checks": [
+    {
+      "id": "inputs.locked",
+      "status": "PASS",
+      "detail": "3 个锁定输入的大小和 SHA-256 全部匹配"
+    },
+    {
+      "id": "machine_artifacts.integrity",
+      "status": "PASS",
+      "detail": "5 份机器产物的大小和 SHA-256 全部匹配"
+    },
+    {
+      "id": "human_documents.integrity",
+      "status": "PASS",
+      "detail": "3 份人类文档的大小和 SHA-256 全部匹配"
+    },
+    {
+      "id": "precheck.result",
+      "status": "PASS",
+      "detail": "precheck.json 为 ok=true、11/11 PASS、20 题映射 10+10、无 mismatch"
+    },
+    {
+      "id": "subset.rows",
+      "status": "PASS",
+      "detail": "20 行、两库各 10 题、题号唯一、14 条非空 evidence、无 SQL/gold 字段"
+    },
+    {
+      "id": "schemas.parse",
+      "status": "PASS",
+      "detail": "两个 Schema 快照均可解析"
+    },
+    {
+      "id": "schemas.formula_1",
+      "status": "PASS",
+      "detail": "formula_1 结构、计数、schema hash 和表集合全部匹配"
+    },
+    {
+      "id": "schemas.student_club",
+      "status": "PASS",
+      "detail": "student_club 结构、计数、schema hash 和表集合全部匹配"
+    },
+    {
+      "id": "schemas.cross_target",
+      "status": "PASS",
+      "detail": "两个目标 schema hash 不同、表集合不相交"
+    },
+    {
+      "id": "tool_schema.contract",
+      "status": "PASS",
+      "detail": "四工具名称、参数集合和 additionalProperties 契约全部匹配"
+    },
+    {
+      "id": "target_map.mapping",
+      "status": "PASS",
+      "detail": "20 题安全路由映射完整，字段最小化，两库各 10 题，无题目/evidence/gold"
+    },
+    {
+      "id": "no_question_or_evidence_leak",
+      "status": "PASS",
+      "detail": "扫描 5 个机器产物；20 道题面命中 0，14 条 evidence 命中 0"
+    },
+    {
+      "id": "sensitive_scan",
+      "status": "PASS",
+      "detail": "扫描 8 个文件，连接、账号、密码和评测环境变量模式命中 0"
+    },
+    {
+      "id": "tamper_detection",
+      "status": "PASS",
+      "detail": "临时副本单字节篡改被拒绝；child_exit=1；失败检查=machine_artifacts.integrity"
+    }
+  ],
+  "notes": [
+    "本校验只验证离线交付包的字节完整性、结构、映射和安全字段；不证明数据库运行状态、BIRD 执行准确率或官方 EX。",
+    "manifest.json 与三份人读文档已在 Step 8.7c 收口；本校验仍只验证离线交付包的字节完整性、结构、映射和安全字段。",
+    "S2 已于 2026-11-29 由用户正式验收结案；本校验通过只覆盖离线交付包，不证明 BIRD 执行准确率或官方 EX。",
+    "未连接 SSH/MySQL、未操作 Docker、未调用 LLM、未运行 BIRD 题目、未执行 gold SQL。"
+  ]
+}

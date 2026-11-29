@@ -141,7 +141,7 @@ public final class BirdEvaluationToolset {
             BenchmarkBirdConfig config,
             EvaluationSchemaSnapshot snapshot) {
         BenchmarkBirdConfig.Target target = Objects.requireNonNull(
-                config.target(), "config.target 不能为空");
+                config.requireTarget(snapshot.context().dbId()), "配置目标不能为空");
         if (!target.targetId().equals(snapshot.context().targetId())) {
             throw new IllegalArgumentException(
                     "配置 target_id 与 Schema 快照不一致：" + target.targetId()

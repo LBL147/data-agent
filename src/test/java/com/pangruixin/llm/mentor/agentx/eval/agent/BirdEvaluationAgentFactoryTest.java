@@ -97,6 +97,24 @@ class BirdEvaluationAgentFactoryTest {
     }
 
     @Test
+    void buildsStudentClubAgentFromItsOwnTarget() {
+        Fixture fixture = fixture(EvaluationTestFixtures.studentClubTarget());
+
+        ReactAgent agent = fixture.create("List all members.", null, MAX_ROUNDS);
+        String instructions = agent.getInstructions();
+
+        assertTrue(instructions.contains("target_id: bird-mini-dev/student_club"));
+        assertTrue(instructions.contains("db_id: student_club"));
+        assertTrue(instructions.contains("member"));
+        assertFalse(instructions.contains("circuits"));
+        assertEquals(4, agent.getTools().size());
+        assertEquals(0, fixture.opens.get());
+        verify(fixture.chatModel, never()).call(any(Prompt.class));
+        verify(fixture.chatModel, never()).stream(any(Prompt.class));
+        verifyNoInteractions(fixture.explainPrecheck, fixture.queryRunner);
+    }
+
+    @Test
     void doesNotAttachSessionTraceDataSourceOrDeferredTools() {
         ReactAgent agent = fixture().create();
 
@@ -116,7 +134,7 @@ class BirdEvaluationAgentFactoryTest {
     void rejectsMismatchedTargetBeforeAnyInteraction() {
         Fixture fixture = fixture();
         EvaluationTarget otherTarget =
-                EvaluationTestFixtures.syntheticTarget("student_club");
+                EvaluationTestFixtures.syntheticTarget("superhero");
         EvaluationSchemaSnapshot otherSnapshot =
                 snapshot(fixture.config, otherTarget);
 
@@ -240,11 +258,13 @@ class BirdEvaluationAgentFactoryTest {
                 config.configVersion(),
                 config.profile(),
                 config.status(),
-                new BenchmarkBirdConfig.Target(
-                        config.target().targetId(),
-                        config.target().dbId(),
-                        config.target().schemaPolicy(),
-                        promptContract),
+                config.targets().stream()
+                        .map(target -> new BenchmarkBirdConfig.Target(
+                                target.targetId(),
+                                target.dbId(),
+                                target.schemaPolicy(),
+                                promptContract))
+                        .toList(),
                 new BenchmarkBirdConfig.Prompt(
                         config.prompt().identity(),
                         officialEvidence,
@@ -260,9 +280,12 @@ class BirdEvaluationAgentFactoryTest {
     }
 
     private static Fixture fixture() {
+        return fixture(EvaluationTestFixtures.formula1Target());
+    }
+
+    private static Fixture fixture(EvaluationTarget target) {
         BenchmarkBirdConfig config =
                 new BenchmarkBirdConfigLoader().load(CONFIG_PATH);
-        EvaluationTarget target = EvaluationTestFixtures.formula1Target();
         EvaluationSchemaSnapshot snapshot = snapshot(config, target);
         HikariDataSource dataSource = mock(HikariDataSource.class);
         AtomicInteger opens = new AtomicInteger();
@@ -301,7 +324,8 @@ class BirdEvaluationAgentFactoryTest {
         return EvaluationSchemaSnapshot.of(
                 EvaluationExecutionContext.of(target),
                 schema,
-                config.target().schemaPolicy());
+                EvaluationSchemaSnapshot
+                        .METADATA_PLUS_OFFICIAL_DESCRIPTIONS_AND_TARGET_SAMPLES_V1);
     }
 
     private record Fixture(

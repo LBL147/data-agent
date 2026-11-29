@@ -26,7 +26,27 @@
         0,
         499
       ],
-      "rows_with_evidence": 365
+      "rows_with_evidence": 365,
+      "local_path": "eval/datasets/bird/annotations/mini_dev_mysql.jsonl",
+      "local_verified_at": "2026-11-28",
+      "local_size_bytes": 474422,
+      "local_sha256": "4012f6afbcbe12733e64ac563192ff80d87a2664d55f41fe55a3bc71e15cfdc6",
+      "local_rows": 500,
+      "local_question_id_unique": 500,
+      "local_question_id_contiguous_0_499": true,
+      "local_db_count": 11,
+      "local_evidence_nonempty": 365,
+      "local_target_counts": {
+        "formula_1": 55,
+        "student_club": 37
+      },
+      "local_content_hashes": {
+        "question_id_sequence_sha256": "ffe542ecdadbbd6f7d990ff8c6712ca83b1babf9ca572bcfca927a84abbf9060",
+        "question_text_sha256": "d4cb7d84e5735a26ab7b21c0b0fe50575979bd407f14c43a7dc5dd5f0e8c56c2",
+        "gold_sql_sha256": "939b29d542d9ca9dc6a4e21a2ba2d3182cdf608e3480710887b193f4977a142a"
+      },
+      "audit_path": "target/s2-step-8.5a/annotation-audit.json",
+      "audit_sha256": "202E79D481902B394152E436E1F3EF086AE44543DFC6C8E9B8D23B44E0B260AE"
     },
     {
       "role": "mysql_schema_snapshot",
@@ -130,7 +150,101 @@
       "multi_arch_digest": "sha256:4cbd9142d1df0e43a770090fc416f973b62ee04f28699b66f234e7694974e08e",
       "linux_amd64_digest": "sha256:55bc70d3c287a2c4ef002b15e2cdb810e84a41883f83558e8ce1379005c7e9cd",
       "compressed_size_bytes": 746035213,
-      "status": "DIGEST_VERIFIED_LAYER_NOT_PULLED"
+      "status": "RUNTIME_VERIFIED",
+      "local_image_reference": "dockerproxy.net/3036197201/bird-mini-dev-mysql@sha256:55bc70d3c287a2c4ef002b15e2cdb810e84a41883f83558e8ce1379005c7e9cd",
+      "pull_transport": "dockerproxy.net",
+      "image_id": "sha256:5762a4028bc0253d28cd59bdf23b34fb00f0dcb7b7e6b1d4d94ac7052ddc4ab0",
+      "local_size_bytes": 1733571066,
+      "architecture": "amd64",
+      "os": "linux",
+      "rootfs_layers": 20,
+      "image_os": "Oracle Linux Server 9.4",
+      "image_entrypoint": [
+        "/opt/dii-venv/bin/python",
+        "/opt/dii/bootstrap.py"
+      ],
+      "image_default_cmd": [
+        "sleep",
+        "infinity"
+      ],
+      "mysql_package_version": "8.4.0-1.el9",
+      "mysqld_version": "8.4.0",
+      "seed_sql_gz_path": "/opt/dii/seed.sql.gz",
+      "seed_sql_gz_size_bytes": 430120,
+      "seed_sql_gz_sha256": "e01d879b2bebe69e6111eb7f02c1dc50567b49c95024b48a076a5f4d76774c5b",
+      "seed_gzip_ok": true,
+      "seed_header_database": "student_club",
+      "dump_path": "/opt/bird/dumps/student_club.sql.gz",
+      "dump_size_bytes": 430120,
+      "dump_sha256": "e01d879b2bebe69e6111eb7f02c1dc50567b49c95024b48a076a5f4d76774c5b",
+      "seed_matches_dump_sha256": true,
+      "table_count": 8,
+      "table_names": [
+        "attendance",
+        "budget",
+        "event",
+        "expense",
+        "income",
+        "major",
+        "member",
+        "zip_code"
+      ],
+      "official_static_table_set_match": true,
+      "bootstrap_config_status": "OPT_DII_PUBLIC_JSON_MISSING",
+      "runtime_status": "RUNTIME_VERIFIED",
+      "runtime_verified_at": "2026-11-28",
+      "runtime_container": "bird_studentclub_eval_v2",
+      "runtime_container_id": "40e4c2140bbdae869cf6a151b5e4ae4d9f00fabaa60ea0552029031353ecc161",
+      "runtime_retained_failed_container": "bird_studentclub_eval_v2_init_failed_20261128T0755Z",
+      "runtime_volume": "bird_minidev_studentclub_data_v2",
+      "runtime_network": "bird_eval_studentclub_net",
+      "runtime_network_id": "0f2f3d07fd8c9643ef29db65d6d4e2c09468f50e19e08bfefabc281058beefa5",
+      "runtime_port": "127.0.0.1:13308->3306",
+      "runtime_restart_policy": "unless-stopped",
+      "runtime_server_version": "8.4.0",
+      "runtime_database": "student_club",
+      "runtime_current_user": "bird_ro@%",
+      "runtime_grants": [
+        "GRANT USAGE ON *.* TO `bird_ro`@`%`",
+        "GRANT SELECT ON `student_club`.* TO `bird_ro`@`%`"
+      ],
+      "runtime_counts": {
+        "tables": 8,
+        "columns": 48,
+        "foreign_key_constraints": 8,
+        "foreign_key_columns": 8,
+        "primary_key_constraints": 8,
+        "primary_key_columns": 9
+      },
+      "runtime_smoke_status": "PASS",
+      "runtime_smoke_failures": [],
+      "write_probe_denied": true,
+      "cross_database_probe_denied": true,
+      "automatic_initialization_status": "FAILED_ENTRYPOINT_ROOT_AUTH_MANUAL_RECOVERY_REQUIRED",
+      "manual_initialization_exit_code": 0,
+      "restart_persistence_status": "VERIFIED",
+      "restart_persistence_verified_at": "2026-11-28",
+      "restart_persistence_container_id": "40e4c2140bbdae869cf6a151b5e4ae4d9f00fabaa60ea0552029031353ecc161",
+      "restart_persistence_evidence_dir": "/opt/dii-eval/evidence/step-8.3b2/after/",
+      "restart_persistence_evidence_manifest_sha256": "dd3ca6a57014c283a022195e48049c68e50a94645840f43ca97150a2d75084da",
+      "restart_persistence_smoke_sha256": "1776cee300c9c7a39739be06d65607db2ae9dc808db9fa1d0ea6da1dedcdd72f",
+      "restart_persistence_metadata_sha256": "71d66487cb77c74497b0a33fb79a6d8c7b30a0769441b87dc4f0c047a9b66ce7",
+      "restart_persistence_comparison_sha256": "971e53e7169925eb0bb3d164984fed2935ffe381b939c37d12e3b3a83ba87c84",
+      "restart_persistence_row_counts_equal": true,
+      "restart_persistence_checksums_equal": true,
+      "restart_persistence_scope": "single same-container stop/start; not backup/restore or disaster recovery",
+      "published_ports": [
+        "127.0.0.1:13308->3306"
+      ],
+      "persistent_container_count": 1,
+      "volume_count": 1,
+      "static_verified_at": "2026-11-28",
+      "evidence_dir": "/opt/dii-eval/evidence/step-8.2/",
+      "runtime_evidence_dir": "/opt/dii-eval/evidence/step-8.3b1/",
+      "runtime_evidence_manifest_sha256": "dd795a417f0566408d357abf1297e5307c937945b6e627f51379fbcefdde03bf",
+      "runtime_smoke_sha256": "1776cee300c9c7a39739be06d65607db2ae9dc808db9fa1d0ea6da1dedcdd72f",
+      "runtime_metadata_sha256": "71d66487cb77c74497b0a33fb79a6d8c7b30a0769441b87dc4f0c047a9b66ce7",
+      "runtime_manual_init_log_sha256": "e8fe26037eb2f99070898491529e5c7c2b935141662e78900e3b4b3ee8aaceb5"
     }
   ],
   "comparator": {
@@ -169,27 +283,339 @@
       "formula_1",
       "student_club"
     ],
-    "selection_status": "NOT_SELECTED",
-    "selection_timing": "Step 8",
-    "difficulty_policy": "按实际数据分布处理，不套用 README 的 30/50/20"
+    "selection_status": "SELECTED",
+    "freeze_status": "FROZEN",
+    "selection_timing": "Step 8.5b2",
+    "difficulty_policy": "按实际数据分布处理，不套用 README 的 30/50/20",
+    "frozen_at": "2026-11-28",
+    "frozen_by": "user-approved Step 8.5b2",
+    "candidate_source": {
+      "step": "Step 8.5b1",
+      "acceptance_status": "ACCEPTED_2026-11-28",
+      "path": "target/s2-step-8.5b1/subset-20.candidate.jsonl",
+      "size_bytes": 13979,
+      "sha256": "D696A8A5ACA1502C9C3B99254800AC6812EA7D9A92C2219A231772D50C810A12",
+      "review_report_path": "eval/reports/S2_STEP_8_5B1.md",
+      "review_report_size_bytes": 13461,
+      "review_report_sha256": "4C22707FF2F5184E77442332DB663B27464B3E9152AE2F2C1405DB9F0B40A8AD"
+    },
+    "subset": {
+      "path": "eval/datasets/bird/subset-20.jsonl",
+      "size_bytes": 13979,
+      "sha256": "D696A8A5ACA1502C9C3B99254800AC6812EA7D9A92C2219A231772D50C810A12",
+      "rows": 20,
+      "contains_sql_field": false
+    },
+    "question_ids_by_db": {
+      "formula_1": [
+        292,
+        282,
+        278,
+        277,
+        268,
+        294,
+        258,
+        241,
+        246,
+        242
+      ],
+      "student_club": [
+        322,
+        330,
+        307,
+        327,
+        310,
+        314,
+        305,
+        296,
+        300,
+        297
+      ]
+    },
+    "target_ids_by_db": {
+      "formula_1": "bird-mini-dev/formula_1",
+      "student_club": "bird-mini-dev/student_club"
+    },
+    "selected_counts": {
+      "total": 20,
+      "by_db": {
+        "formula_1": 10,
+        "student_club": 10
+      },
+      "difficulty": {
+        "challenging": 16,
+        "moderate": 3,
+        "simple": 1
+      },
+      "evidence": {
+        "present": 14,
+        "empty": 6
+      }
+    }
+  },
+  "exports": {
+    "step": "Step 8.6b2b",
+    "status": "ACCEPTED_2026-11-29",
+    "accepted_at": "2026-11-29",
+    "generated_at": "2026-11-29T15:31:25+08:00",
+    "directory": "eval/datasets/bird/exports",
+    "formal_acceptance": true,
+    "included_in_confirmed_steps": true,
+    "artifacts": [
+      {
+        "role": "formula_1_schema_snapshot",
+        "file_name": "formula_1.snapshot.json",
+        "size_bytes": 25585,
+        "sha256": "393FC8FD06D6A1AC36CD73682E62A4A26157511DEB06C79AB31E444DF1DDBE16"
+      },
+      {
+        "role": "student_club_schema_snapshot",
+        "file_name": "student_club.snapshot.json",
+        "size_bytes": 15614,
+        "sha256": "D53778F41221AB82EEA8B4325A1326A7EBC5F615F8C9948081E53D2866374E22"
+      },
+      {
+        "role": "four_tools_schema",
+        "file_name": "bird-four-tools.schema.json",
+        "size_bytes": 2397,
+        "sha256": "FC9673B97DE82AA951165C176AB7DD9D119DAA2352E81CC7174BFA1A199CD31A"
+      },
+      {
+        "role": "subset_target_map",
+        "file_name": "subset-20.target-map.json",
+        "size_bytes": 4150,
+        "sha256": "4FAF84E3D974D84B09DD0C8505DC8E4EB787DEE40F8C79B4A0561CD2881ACA49"
+      },
+      {
+        "role": "artifact_precheck",
+        "file_name": "precheck.json",
+        "size_bytes": 3285,
+        "sha256": "CA666696FFC3C85E43802D9DBD0445A4DBF3AC45D9CF398954B2CC01EB756477"
+      }
+    ],
+    "targets": [
+      {
+        "target_id": "bird-mini-dev/formula_1",
+        "db_id": "formula_1",
+        "engine_version": "mysql-8.4.0",
+        "artifact_policy": "metadata-plus-official-descriptions-and-target-samples-v1",
+        "schema_hash": "84c7cfed5c4d4bfbaa2352af994d9d0b257cf13fcf147c187f3cf825f6a31ded",
+        "table_count": 13,
+        "column_count": 94,
+        "foreign_key_count": 19,
+        "described_field_count": 93,
+        "fields_with_examples": 28,
+        "example_value_count": 80,
+        "column_types": {
+          "date": 2,
+          "double": 6,
+          "int": 53,
+          "text": 17,
+          "varchar(256)": 16
+        }
+      },
+      {
+        "target_id": "bird-mini-dev/student_club",
+        "db_id": "student_club",
+        "engine_version": "mysql-8.4.0",
+        "artifact_policy": "metadata-plus-official-descriptions-and-target-samples-v1",
+        "schema_hash": "aa5ae70988fa63818ad53c70e3d4cb232de788f4c3bdffca6b8d69d7af9774d0",
+        "table_count": 8,
+        "column_count": 48,
+        "foreign_key_count": 8,
+        "described_field_count": 48,
+        "fields_with_examples": 37,
+        "example_value_count": 106,
+        "column_types": {
+          "double": 3,
+          "int": 4,
+          "text": 28,
+          "varchar(256)": 13
+        }
+      }
+    ],
+    "subset": {
+      "path": "eval/datasets/bird/subset-20.jsonl",
+      "size_bytes": 13979,
+      "sha256": "D696A8A5ACA1502C9C3B99254800AC6812EA7D9A92C2219A231772D50C810A12",
+      "row_count": 20,
+      "counts_by_db": {
+        "formula_1": 10,
+        "student_club": 10
+      },
+      "unique_question_ids": 20,
+      "contains_question_text": false,
+      "contains_evidence_text": false,
+      "contains_gold_sql": false
+    },
+    "precheck": {
+      "path": "eval/datasets/bird/exports/precheck.json",
+      "ok": true,
+      "scope": "artifact-structure-only; database metadata must be verified by the environment-gated export run",
+      "checks_total": 11,
+      "checks_passed": 11,
+      "mismatch_records": 0,
+      "mismatches_field_present": false,
+      "official_schema_alignment": "PASS",
+      "official_schema_alignment_checked_before_artifact_write": true
+    },
+    "first_attempt": {
+      "status": "FAILED_BEFORE_ARTIFACT_WRITE",
+      "mismatch_count": 29,
+      "formula_1_mismatches": 16,
+      "student_club_mismatches": 13,
+      "root_cause": "JDBC DatabaseMetaData exposed base types such as VARCHAR instead of official varchar(256)",
+      "resolution": "Added evaluation-only information_schema.COLUMNS.COLUMN_TYPE enrichment; did not relax precheck or hand-edit results"
+    },
+    "human_documents": [
+      {
+        "path": "eval/datasets/bird/exports/README.md",
+        "size_bytes": 7503,
+        "sha256": "98CB98AC58EEFCEEEB4BDA4F03C118ADD6447E32DA4E2DDF9145AEE64F2F3935"
+      },
+      {
+        "path": "eval/datasets/bird/exports/precheck-report.md",
+        "size_bytes": 4274,
+        "sha256": "3C7F6B5991F26E7AA60784FD044C4DB77614EFC5FB1E5CC58B89E5A8AF2EEEE8"
+      },
+      {
+        "path": "eval/reports/S2_STEP_8_6B2B.md",
+        "size_bytes": 12257,
+        "sha256": "40DF362A8A8CDB2A45D27A933D25478D45E0C89E1822FEDCE18BD5C53A40D2D8"
+      }
+    ],
+    "cleanup": {
+      "ssh_tunnel_closed": true,
+      "local_listener_count": 0,
+      "local_temp_password_files_deleted": 2,
+      "temp_directory_removed": true,
+      "eval_environment_variable_count": 0,
+      "docker_resources_modified": false,
+      "management_database_accessed": false
+    },
+    "evidence_logs": [
+      {
+        "path": "target/s2-step-8.6b2b-export.log",
+        "size_bytes": 13372,
+        "sha256": "59766AE28C05D31B0F6B76EDF50B0A7040567F601C0BAC841F5BAA56BC5B3D0F"
+      },
+      {
+        "path": "target/s2-step-8.6b2b-parity-diagnostic.log",
+        "size_bytes": 4204,
+        "sha256": "6405221CF0505F18D30F6961ED620334FE3CF51B80622EB5CCFFDDBC11008DBB"
+      },
+      {
+        "path": "target/s2-step-8.6b2b-unit-fix.log",
+        "size_bytes": 5310,
+        "sha256": "458343CD246E9F50DCDFB5BFB9D63DF020F8F7AD511ACFB74EB6E527257C2AF0"
+      },
+      {
+        "path": "target/s2-step-8.6b2b-export-r2.log",
+        "size_bytes": 4966,
+        "sha256": "691489CD943D56588B293F7298A6B939C1758FD37950E295C4489B97866BEB73"
+      },
+      {
+        "path": "target/s2-step-8.6b2b-artifact-recheck.log",
+        "size_bytes": 10065,
+        "sha256": "847DE01DF34F1012B39E41D815EAC09B9799EA1E00E0DA3D86E2CC5D08CDDC77"
+      },
+      {
+        "path": "target/s2-step-8.6b2b-full-test.log",
+        "size_bytes": 62634,
+        "sha256": "C6A9E9E2CE303495205CF981C3CA97AD76F011987419EC0395D6386F3F78A501"
+      }
+    ],
+    "limitations": [
+      "Step 8.6b2b exports were accepted on 2026-11-29 and are included in confirmed_steps.",
+      "Step 8.7b2 real dual-target final isolation passed; S2 was formally accepted by the user on 2026-11-29.",
+      "EXPLAIN precheck remains fail-open for non-timeout SQLException/Exception. Cross-target and privilege denial is backstopped by execution-stage database read-only grants, not by EXPLAIN. This is a known design and an S3 hardening item.",
+      "No LLM calls, BIRD question execution, gold SQL execution, EX calculation, or formal score.",
+      "precheck.json is artifact-structure-only, not a column-by-column official Schema report or an official EX comparator result.",
+      "JOIN/LIMIT/EXPLAIN policy in benchmark-bird.yaml remains DRAFT_PENDING_STEP8 and must be hardened in S3."
+    ]
   },
   "verification": {
     "verified_at": "2026-11-27",
-    "method": "remote HTTP read-only plus 2026-11-28 local schema snapshot download and hash recomputation",
+    "method": "remote HTTP read-only plus 2026-11-28 local schema and annotations download, hash recomputation and JSONL audit",
     "schema_snapshot_local_verified_at": "2026-11-28",
     "schema_snapshot_local_hash_recomputed": true,
     "schema_snapshot_local_path": "eval/datasets/bird/schema/mysql.json",
+    "annotations_local_verified_at": "2026-11-28",
+    "annotations_local_present": true,
+    "annotations_local_hash_recomputed": true,
+    "annotations_local_path": "eval/datasets/bird/annotations/mini_dev_mysql.jsonl",
+    "annotations_local_size_bytes": 474422,
+    "annotations_local_sha256": "4012f6afbcbe12733e64ac563192ff80d87a2664d55f41fe55a3bc71e15cfdc6",
+    "annotations_audit_status": "PASS",
+    "annotations_audit_path": "target/s2-step-8.5a/annotation-audit.json",
+    "annotations_audit_sha256": "202E79D481902B394152E436E1F3EF086AE44543DFC6C8E9B8D23B44E0B260AE",
+    "runtime_persistence_verified_at": "2026-11-28",
+    "runtime_persistence_verified": true,
+    "runtime_persistence_scope": "single same-container stop/start; not backup/restore or disaster recovery",
+    "subset_frozen_at": "2026-11-28",
+    "subset_source_matches_candidate": true,
+    "subset_hash_recomputed": true,
+    "subset_rows": 20,
+    "subset_contains_sql_field": false,
+    "subset_freeze_scope": "question/evidence selection freeze only; not Schema export or formal BIRD acceptance",
+    "dual_target_export_created": true,
+    "dual_target_export_precheck": "PASS",
+    "dual_target_export_official_schema_alignment": "PASS",
+    "dual_target_export_artifact_count": 5,
+    "dual_target_export_status": "ACCEPTED_2026-11-29",
+    "dual_target_export_accepted_at": "2026-11-29",
+    "dual_target_export_contains_connection_details": false,
+    "dual_target_export_contains_question_or_gold": false,
+    "final_isolation_verified_at": "2026-11-29",
+    "final_isolation_status": "PASS",
+    "final_isolation_tests": "6/6",
+    "final_isolation_tasks": 40,
+    "final_isolation_threads": 4,
+    "final_isolation_max_active": 4,
+    "business_data_source_connection_attempts": 0,
+    "explain_precheck_policy": "FAIL_OPEN_ON_NON_TIMEOUT_SQL_EXCEPTION; CROSS_TARGET_DENIAL_BACKSTOPPED_BY_EXECUTION_STAGE_READ_ONLY_GRANTS",
+    "s2_acceptance_status": "ACCEPTED_2026-11-29",
+    "s2_acceptance_formal": true,
     "local_dataset_present": false,
     "local_hash_recomputed": false,
-    "formal_acceptance": false
+    "local_hash_recomputed_scope": "full MySQL data package; annotations are tracked by the separate fields above",
+    "formal_acceptance": true
+  },
+  "s2_acceptance": {
+    "status": "ACCEPTED_2026-11-29",
+    "formal_acceptance": true,
+    "accepted_by_user": true,
+    "accepted_at": "2026-11-29",
+    "accepted_phrase": "验收通过 S2。S2 正式结案。",
+    "report": "eval/reports/S2_STEP_8_7.md",
+    "machine_record": "eval/datasets/bird/verification/s2-final-acceptance.json",
+    "known_risks": [
+      "EXPLAIN_FAIL_OPEN_NON_TIMEOUT_SQL_EXCEPTION",
+      "CROSS_TARGET_DENIAL_BACKSTOPPED_BY_EXECUTION_STAGE_READ_ONLY_GRANTS",
+      "S1_AGENTX_SESSION_KNOWN_ISSUE_NOT_REVALIDATED_IN_S2",
+      "OFFICIAL_COMPARATOR_CANDIDATE_PENDING_S3_HARDENING",
+      "BENCHMARK_JOIN_LIMIT_EXPLAIN_POLICY_DRAFT_PENDING_STEP8"
+    ],
+    "not_run": [
+      "BIRD_20_QUESTIONS",
+      "LLM_INFERENCE",
+      "GOLD_SQL_EXECUTION",
+      "OFFICIAL_EX",
+      "FORMAL_SCORE"
+    ]
   },
   "unresolved": [
-    "formula_1 的 seed hash、13 表/94 列/19 外键和只读账号已在临时隔离容器验证；尚未建立持久隔离目标或供 Java 使用的连接契约。",
-    "20 题子集尚未选择，至少在 Step 8 完成锁定和人工审核。",
+    "S2 工程交付已完成并通过 14 项离线校验和 8.7b2 真实双库最终隔离；用户已于 2026-11-29 明确验收并正式结案，formal_acceptance=true。",
+    "20 题子集已冻结为 eval/datasets/bird/subset-20.jsonl（20 行、两个 db_id 各 10 题、无 SQL 字段），但尚未运行 BIRD 20 题。",
     "官方 EX 候选脚本尚未完成 S3 的条数、异常、超时和连接契约测试。",
     "镜像与 2026 Mini-Dev 数据的发布对应关系及许可证再分发条款仍待人工签认。",
     "官方 Schema 快照提供 93/94 个字段文字描述和 94/94 个字段示例列表；alt 只有示例、没有文字描述，且文件没有独立表级描述，不得凭空补写。",
-    "官方字段示例尚未按受控样例策略审查和导入，不能等同于已接入 Prompt 的样例值。",
-    "formula_1 的 13 表、94 列、19 外键计数及表名已与已验收物理 Schema 对齐；列名逐项与真实库对照留给 Step 5.3。"
+    "当前导出快照中的样例来自目标库的受控采样，不是官方 rawExamples；官方示例列表不得在未单独审查时直接注入 Prompt。",
+    "完整 MySQL 数据包未落地本地，运行时由锁定镜像实例化；本地完整数据包 hash 未复算，不能把镜像内 seed/dump hash 等同于本地数据包验收。",
+    "S1 的 agentx_session 已知问题未在 S2 修复；认证/会话/trace 写入未在 S2 复验，不能把公开目标隔离测试当作管理链路验收。",
+    "EXPLAIN 预检查在非超时 SQLException/Exception 上 fail-open；跨库/越权最终由执行阶段数据库只读授权拒绝。该行为是已知设计，S3 需将权限类错误改为 fail-closed 并补测试。",
+    "benchmark-bird.yaml 的 JOIN/LIMIT/EXPLAIN 仍为 DRAFT_PENDING_STEP8，S3 必须继续硬化，不能当成已验证能力。",
+    "student_club 镜像未内置 /opt/dii/public.json，且默认 MYSQL_USER/MYSQL_PWD 会干扰 entrypoint 的 root socket 初始化；首次自动初始化已失败并保留证据，重建时必须按已验证的手动恢复步骤执行。",
+    "第三方镜像源只作为传输通道；锁定 digest 命中证明本次内容一致，不证明第三方源长期可用或再分发许可。"
   ]
 }

@@ -83,10 +83,30 @@ class BirdEvaluationToolsetTest {
     }
 
     @Test
+    void bindsStudentClubSnapshotToItsOwnTarget() {
+        Fixture fixture = fixture(EvaluationTestFixtures.studentClubTarget());
+
+        String tables = fixture.toolset.listTables();
+        String member = fixture.toolset.describeTables(List.of("member"));
+        String unknown = fixture.toolset.describeTables(List.of("circuits"));
+
+        assertEquals(
+                "bird-mini-dev/student_club",
+                fixture.snapshot.context().targetId());
+        assertEquals("student_club", fixture.snapshot.context().dbId());
+        assertTrue(tables.contains("member"));
+        assertTrue(tables.contains("event"));
+        assertFalse(tables.contains("circuits"));
+        assertTrue(member.contains("synthetic member"));
+        assertTrue(unknown.contains("未找到匹配的表"));
+        assertEquals(0, fixture.opens.get());
+    }
+
+    @Test
     void createRejectsSnapshotFromAnotherTargetBeforeOpeningDatabase() {
         Fixture fixture = fixture();
         EvaluationTarget otherTarget =
-                EvaluationTestFixtures.syntheticTarget("student_club");
+                EvaluationTestFixtures.syntheticTarget("superhero");
         EvaluationSchemaSnapshot otherSnapshot = snapshot(
                 fixture.config, otherTarget);
 
@@ -181,9 +201,12 @@ class BirdEvaluationToolsetTest {
     }
 
     private static Fixture fixture() {
+        return fixture(EvaluationTestFixtures.formula1Target());
+    }
+
+    private static Fixture fixture(EvaluationTarget target) {
         BenchmarkBirdConfig config =
                 new BenchmarkBirdConfigLoader().load(CONFIG_PATH);
-        EvaluationTarget target = EvaluationTestFixtures.formula1Target();
         EvaluationSchemaSnapshot snapshot = snapshot(config, target);
         HikariDataSource dataSource = mock(HikariDataSource.class);
         AtomicInteger opens = new AtomicInteger();
@@ -223,7 +246,8 @@ class BirdEvaluationToolsetTest {
         return EvaluationSchemaSnapshot.of(
                 EvaluationExecutionContext.of(target),
                 schema,
-                config.target().schemaPolicy());
+                EvaluationSchemaSnapshot
+                        .METADATA_PLUS_OFFICIAL_DESCRIPTIONS_AND_TARGET_SAMPLES_V1);
     }
 
     private record Fixture(

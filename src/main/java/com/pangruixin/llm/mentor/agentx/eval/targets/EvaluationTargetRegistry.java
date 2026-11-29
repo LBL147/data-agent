@@ -24,9 +24,17 @@ public final class EvaluationTargetRegistry {
     public static final String FORMULA_1_CATALOG_ID = "bird-mini-dev";
     public static final String FORMULA_1_DATA_REVISION = "minidev1024-20261026";
     public static final String FORMULA_1_ENGINE_VERSION = "mysql-8.4.0";
+    public static final String STUDENT_CLUB_TARGET_ID = "bird-mini-dev/student_club";
+    public static final String STUDENT_CLUB_DB_ID = "student_club";
+    public static final String STUDENT_CLUB_CONNECTION_PROFILE_ID =
+            "bird-mini-dev/local-mysql-13308";
+    public static final String STUDENT_CLUB_CATALOG_ID = "bird-mini-dev";
+    public static final String STUDENT_CLUB_DATA_REVISION = "minidev1024-20261026";
+    public static final String STUDENT_CLUB_ENGINE_VERSION = "mysql-8.4.0";
 
     private static final String LOCAL_HOST = "127.0.0.1";
-    private static final int LOCAL_PORT = 13307;
+    private static final int FORMULA_1_PORT = 13307;
+    private static final int STUDENT_CLUB_PORT = 13308;
     private static final int MANAGEMENT_PORT = 13306;
     private static final String READ_ONLY_USER = "bird_ro";
     private static final String MANAGEMENT_DB = "dodo_agentx";
@@ -45,6 +53,16 @@ public final class EvaluationTargetRegistry {
             "results",
             "seasons",
             "status");
+
+    private static final List<String> STUDENT_CLUB_TABLES = List.of(
+            "event",
+            "major",
+            "zip_code",
+            "attendance",
+            "budget",
+            "expense",
+            "income",
+            "member");
 
     private final Map<String, EvaluationTarget> byTargetId;
     private final Map<String, EvaluationTarget> byDbId;
@@ -82,30 +100,52 @@ public final class EvaluationTargetRegistry {
 
     public static EvaluationTargetRegistry fromEnvironment() {
         String targetId = requireEnv("BIRD_EVAL_TARGET_ID");
-        if (!FORMULA_1_TARGET_ID.equals(targetId)) {
-            throw new IllegalArgumentException("未知的评测目标：" + targetId);
-        }
-
-        EvaluationTarget target = new EvaluationTarget(
-                FORMULA_1_TARGET_ID,
-                FORMULA_1_DB_ID,
-                FORMULA_1_CONNECTION_PROFILE_ID,
+        return of(List.of(targetFrom(
+                targetId,
                 requireEnv("BIRD_EVAL_JDBC_URL"),
                 requireEnv("BIRD_EVAL_DB_USER"),
-                requireEnv("BIRD_EVAL_DB_PASSWORD_FILE"),
-                FORMULA_1_DB_ID,
-                LOCAL_HOST,
-                LOCAL_PORT,
-                formula1Schema());
+                requireEnv("BIRD_EVAL_DB_PASSWORD_FILE"))));
+    }
 
-        if (!READ_ONLY_USER.equals(target.username())) {
-            throw new IllegalArgumentException("评测目标必须使用只读账号 " + READ_ONLY_USER);
-        }
-        return of(List.of(target));
+    public static EvaluationTargetRegistry fromDualEnvironment() {
+        String username = requireEnv("BIRD_EVAL_DB_USER");
+        return of(List.of(
+                targetFrom(
+                        FORMULA_1_TARGET_ID,
+                        requireEnv("BIRD_EVAL_FORMULA1_JDBC_URL"),
+                        username,
+                        requireEnv("BIRD_EVAL_FORMULA1_DB_PASSWORD_FILE")),
+                targetFrom(
+                        STUDENT_CLUB_TARGET_ID,
+                        requireEnv("BIRD_EVAL_STUDENT_CLUB_JDBC_URL"),
+                        username,
+                        requireEnv("BIRD_EVAL_STUDENT_CLUB_DB_PASSWORD_FILE"))));
     }
 
     static EvaluationTargetRegistry of(List<EvaluationTarget> targets) {
         return new EvaluationTargetRegistry(targets);
+    }
+
+    static EvaluationTarget targetFrom(
+            String targetId,
+            String jdbcUrl,
+            String username,
+            String passwordFile) {
+        TargetDefinition definition = targetDefinition(targetId);
+        if (!READ_ONLY_USER.equals(username)) {
+            throw new IllegalArgumentException("评测目标必须使用只读账号 " + READ_ONLY_USER);
+        }
+        return new EvaluationTarget(
+                definition.targetId(),
+                definition.dbId(),
+                definition.connectionProfileId(),
+                jdbcUrl,
+                username,
+                passwordFile,
+                definition.dbId(),
+                LOCAL_HOST,
+                definition.port(),
+                definition.schema());
     }
 
     static EvaluationSchemaRef formula1Schema() {
@@ -116,6 +156,17 @@ public final class EvaluationTargetRegistry {
                 FORMULA_1_DB_ID,
                 FORMULA_1_DATA_REVISION,
                 FORMULA_1_ENGINE_VERSION,
+                tableMappings);
+    }
+
+    static EvaluationSchemaRef studentClubSchema() {
+        Map<String, String> tableMappings = new LinkedHashMap<>();
+        STUDENT_CLUB_TABLES.forEach(table -> tableMappings.put(table, table));
+        return new EvaluationSchemaRef(
+                STUDENT_CLUB_CATALOG_ID,
+                STUDENT_CLUB_DB_ID,
+                STUDENT_CLUB_DATA_REVISION,
+                STUDENT_CLUB_ENGINE_VERSION,
                 tableMappings);
     }
 
@@ -176,5 +227,33 @@ public final class EvaluationTargetRegistry {
             throw new IllegalStateException("缺少环境变量：" + name);
         }
         return value.trim();
+    }
+
+    private static TargetDefinition targetDefinition(String targetId) {
+        if (FORMULA_1_TARGET_ID.equals(targetId)) {
+            return new TargetDefinition(
+                    FORMULA_1_TARGET_ID,
+                    FORMULA_1_DB_ID,
+                    FORMULA_1_CONNECTION_PROFILE_ID,
+                    FORMULA_1_PORT,
+                    formula1Schema());
+        }
+        if (STUDENT_CLUB_TARGET_ID.equals(targetId)) {
+            return new TargetDefinition(
+                    STUDENT_CLUB_TARGET_ID,
+                    STUDENT_CLUB_DB_ID,
+                    STUDENT_CLUB_CONNECTION_PROFILE_ID,
+                    STUDENT_CLUB_PORT,
+                    studentClubSchema());
+        }
+        throw new IllegalArgumentException("未知的评测目标：" + targetId);
+    }
+
+    private record TargetDefinition(
+            String targetId,
+            String dbId,
+            String connectionProfileId,
+            int port,
+            EvaluationSchemaRef schema) {
     }
 }
