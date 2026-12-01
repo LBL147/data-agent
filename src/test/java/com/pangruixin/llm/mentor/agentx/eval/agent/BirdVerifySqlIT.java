@@ -15,6 +15,7 @@ import java.sql.SQLException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static com.pangruixin.llm.mentor.agentx.eval.agent.BirdSingleQuestionIT.DATA;
 import static com.pangruixin.llm.mentor.agentx.eval.agent.BirdSingleQuestionIT.JSON;
@@ -32,6 +33,13 @@ class BirdVerifySqlIT {
     @Test
     void verifySavedSubmission() throws Exception {
         Path runPath = Path.of(System.getProperty("bird.run")).toAbsolutePath().normalize();
+        Path reportPath = runPath.resolveSibling("verification-" + UUID.randomUUID() + ".json");
+        verifySavedSubmission(runPath, reportPath, EvaluationTargetRegistry::fromEnvironment,
+                Boolean.getBoolean("bird.checkCompleteRead"), Boolean.getBoolean("bird.checkComparator"));
+    }
+
+    static ObjectNode verifySavedSubmission(Path runPath, Path reportPath, Supplier<EvaluationTargetRegistry> targets,
+                                            boolean checkCompleteRead, boolean checkComparator) throws Exception {
         JsonNode run = JSON.readTree(runPath.toFile());
         int questionId = run.required("question_id").intValue();
         String dbId = run.required("db_id").textValue();
@@ -41,8 +49,10 @@ class BirdVerifySqlIT {
             throw new IllegalArgumentException("Saved submission database does not match the dataset");
         }
 
-        String verificationId = UUID.randomUUID().toString();
-        Path reportPath = runPath.resolveSibling("verification-" + verificationId + ".json");
+        String filename = reportPath.getFileName().toString();
+        String verificationId = filename.startsWith("verification-")
+                ? filename.substring("verification-".length(), filename.length() - ".json".length())
+                : UUID.randomUUID().toString();
         var report = JSON.createObjectNode().put("run_id", runId).put("verification_id", verificationId)
                 .put("question_id", questionId).put("db_id", dbId)
                 .put("data_revision", run.path("data_revision").asText(null))
@@ -63,7 +73,7 @@ class BirdVerifySqlIT {
             if (!"submitted".equals(run.path("status").asText()) || prediction == null || prediction.isBlank()) {
                 report.put("error", "No explicit final SQL submission");
             } else {
-                var registry = EvaluationTargetRegistry.fromEnvironment();
+                var registry = targets.get();
                 var context = EvaluationExecutionContext.of(registry.requireByDbId(dbId));
                 if (!context.target().schema().dataRevision().equals(run.path("data_revision").asText())) {
                     throw new IllegalArgumentException("Saved submission data revision does not match the configured target");
@@ -77,10 +87,10 @@ class BirdVerifySqlIT {
                     String gold = loadGold(questionId, dbId);
                     report.put("gold_sql", gold);
                     verifyPair(connection, report, prediction, gold);
-                    if (Boolean.getBoolean("bird.checkCompleteRead")) {
+                    if (checkCompleteRead) {
                         fixturePassed = checkCompleteRead(connection, report);
                     }
-                    if (Boolean.getBoolean("bird.checkComparator")) {
+                    if (checkComparator) {
                         fixturePassed = BirdVerifierFixtures.check(connection, report) && fixturePassed;
                     }
                 }
@@ -91,11 +101,11 @@ class BirdVerifySqlIT {
                     ? e.getMessage() : e.getClass().getSimpleName());
         } finally {
             report.put("duration_ms", Duration.ofNanos(System.nanoTime() - start).toMillis());
-            Files.writeString(reportPath, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(report),
-                    java.nio.file.StandardOpenOption.CREATE_NEW);
+            BirdSingleQuestionIT.save(reportPath, report);
             System.out.println("BIRD_VERIFICATION=" + reportPath + " " + report.path("status").asText());
         }
         assertTrue(fixturePassed, "Verifier fixture failed. See the verification record.");
+        return report;
     }
 
     static void verifyPair(Connection connection, ObjectNode report, String prediction, String gold) {

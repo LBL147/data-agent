@@ -1,6 +1,7 @@
 [CmdletBinding(DefaultParameterSetName = 'Answer')]
 param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Answer')][int]$QuestionId,
+    [Parameter(ParameterSetName = 'Answer')][ValidateSet('agent','baseline')][string]$Mode,
     [Parameter(Mandatory = $true, ParameterSetName = 'Verify')][string]$RunPath,
     [Parameter(ParameterSetName = 'Verify')][switch]$CheckCompleteRead,
     [Parameter(ParameterSetName = 'Verify')][switch]$CheckComparator,
@@ -55,7 +56,9 @@ try {
         )
         & mvn.cmd @verifyArgs
     } else {
-        & mvn.cmd '-Dtest=BirdSingleQuestionIT' "-Dbird.question=$QuestionId" test
+        $answerArgs = @('-Dtest=BirdSingleQuestionIT', "-Dbird.question=$QuestionId")
+        if ($Mode) { $answerArgs += "-Dbird.mode=$($Mode.ToLowerInvariant())" }
+        & mvn.cmd @answerArgs test
     }
     if ($LASTEXITCODE -ne 0) { throw "BIRD run failed. Check the run record and Maven output." }
 } finally {

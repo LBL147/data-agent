@@ -15,12 +15,14 @@ import java.util.Objects;
 public final class BirdPromptBuilder {
 
     public static final String CONTRACT_VERSION = "bird-prompt-isolation-v2";
-    /** S3 user message, sent alongside the S2 system prompt. */
-    public static final String SUBMIT_SQL_REQUEST = """
-            Answer the current question using the bound MySQL database. You may use the tools to explore.
+    private static final String ANSWER_REQUEST = "Answer the current question using the bound MySQL database.";
+    private static final String FINAL_SQL_FORMAT = """
+
             In your final response return exactly one JSON object with one string field "final_sql"
             containing your single read-only answer query. Do not wrap it in Markdown.
-            """.strip();
+            """.stripTrailing();
+    public static final String SUBMIT_SQL_REQUEST = ANSWER_REQUEST + " You may use the tools to explore." + FINAL_SQL_FORMAT;
+    public static final String BASELINE_SUBMIT_SQL_REQUEST = ANSWER_REQUEST + FINAL_SQL_FORMAT;
     public static final int MAX_QUESTION_CODE_POINTS = 4_000;
     public static final int MAX_EVIDENCE_CODE_POINTS = 8_000;
     public static final int MAX_PROMPT_CODE_POINTS = 200_000;

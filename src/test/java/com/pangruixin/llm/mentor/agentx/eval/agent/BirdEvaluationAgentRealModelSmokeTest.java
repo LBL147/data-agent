@@ -57,7 +57,9 @@ class BirdEvaluationAgentRealModelSmokeTest {
     private static final String RUN_INPUT =
             "Complete the current question in the system instructions and return the final SQL.";
     private static final int MAX_ROUNDS = 4;
-    private static final Duration HTTP_TIMEOUT = Duration.ofSeconds(90);
+    static final double TEMPERATURE = 0.0;
+    static final int COMPLETION_MAX_TOKENS = 1024;
+    static final Duration HTTP_TIMEOUT = Duration.ofSeconds(90);
     private static final Duration STREAM_TIMEOUT = Duration.ofSeconds(120);
 
     @Test
@@ -201,8 +203,8 @@ class BirdEvaluationAgentRealModelSmokeTest {
                 .build();
         DeepSeekChatOptions options = DeepSeekChatOptions.builder()
                 .model(model)
-                .temperature(0.0)
-                .maxTokens(1024)
+                .temperature(TEMPERATURE)
+                .maxTokens(COMPLETION_MAX_TOKENS)
                 .build();
         RetryTemplate retryTemplate = new RetryTemplate();
         retryTemplate.setRetryPolicy(new SimpleRetryPolicy(1));

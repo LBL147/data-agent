@@ -49,13 +49,11 @@ public final class BirdEvaluationAgentFactory {
         Objects.requireNonNull(explainPrecheck, "explainPrecheck 不能为空");
         Objects.requireNonNull(queryRunner, "queryRunner 不能为空");
 
-        validatePromptContract(config, snapshot);
-        validateEvidencePolicy(config, evidence);
         validateRounds(maxRounds);
 
+        BirdPrompt prompt = buildPrompt(config, snapshot, question, evidence);
         BirdEvaluationToolset toolset = BirdEvaluationToolset.create(
                 config, snapshot, dataSources, explainPrecheck, queryRunner);
-        BirdPrompt prompt = new BirdPromptBuilder(snapshot).build(question, evidence);
         ToolCallback[] tools = toolset.toolCallbacks();
 
         return ReactAgent.builder()
@@ -69,6 +67,13 @@ public final class BirdEvaluationAgentFactory {
                 .enableTrace(false)
                 .askUser(false)
                 .build();
+    }
+
+    public static BirdPrompt buildPrompt(BenchmarkBirdConfig config, EvaluationSchemaSnapshot snapshot,
+                                         String question, String evidence) {
+        validatePromptContract(config, snapshot);
+        validateEvidencePolicy(config, evidence);
+        return new BirdPromptBuilder(snapshot).build(question, evidence);
     }
 
     private static void validatePromptContract(

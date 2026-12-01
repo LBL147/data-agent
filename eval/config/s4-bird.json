@@ -1,0 +1,15 @@
+{
+  "experiment_question": "给同一个模型相同的题目、evidence 和 Schema，允许查表和试跑 SQL 后，哪些题的判定会变，作答耗时会差多少？",
+  "dataset": "eval/datasets/bird/subset-20.jsonl",
+  "data_revision": "minidev1024-20261026",
+  "prompt_config": "eval/config/benchmark-bird.yaml",
+  "comparator": "bird-jdbc-row-set-v1",
+  "pilot_question_id": 310,
+  "model": "deepseek-chat",
+  "temperature": 0,
+  "completion_max_tokens_per_request": 1024,
+  "answer_timeout_seconds": 180,
+  "verification_timeout_seconds_per_query": 30,
+  "agent": { "max_rounds": 8, "tools": ["listTables", "describeTables", "validateSql", "executeSql"] },
+  "baseline": { "max_rounds": 1, "tools": [] }
+}
