@@ -70,6 +70,15 @@ public class SqlSafetyGuard {
      * @return valid=true 时 safeSql 为可执行的安全 SQL（已注入 LIMIT）；valid=false 时 reason 为修改建议
      */
     public ValidationResult validate(String sql) {
+        return validate(sql, true);
+    }
+
+    /** Validates the query without replacing the submitted SQL or adding a row limit. */
+    public ValidationResult validateUnbounded(String sql) {
+        return validate(sql, false);
+    }
+
+    private ValidationResult validate(String sql, boolean applyLimit) {
         if (sql == null || sql.isBlank()) {
             return new ValidationResult(false, "SQL 为空", null);
         }
@@ -79,7 +88,7 @@ public class SqlSafetyGuard {
             trimmed = trimmed.substring(0, trimmed.length() - 1).trim();
         }
         try {
-            return doValidate(trimmed);
+            return doValidate(trimmed, applyLimit);
         } catch (JSQLParserException pe) {
             // 解析失败一律拒绝，不冒险放行
             String msg = pe.getMessage() == null ? "" : pe.getMessage().replace("\n", " ");
@@ -90,7 +99,7 @@ public class SqlSafetyGuard {
         }
     }
 
-    private ValidationResult doValidate(String sql) throws JSQLParserException {
+    private ValidationResult doValidate(String sql, boolean applyLimit) throws JSQLParserException {
         // 1. 原始文本预扫（防 JSqlParser 解析盲区）
         Matcher m = DANGEROUS_PATTERN.matcher(sql);
         if (m.find()) {
@@ -121,6 +130,10 @@ public class SqlSafetyGuard {
         ValidationResult shapeResult = validateSelectShape(select);
         if (!shapeResult.valid()) {
             return shapeResult;
+        }
+
+        if (!applyLimit) {
+            return new ValidationResult(true, "OK", sql);
         }
 
         // 6. 用户 LIMIT 超阈值则下调

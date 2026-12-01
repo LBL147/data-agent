@@ -183,7 +183,7 @@ class BirdEvaluationAgentRealModelSmokeTest {
         System.out.println("BIRD_SMOKE_ANSWER_END");
     }
 
-    private static ChatModel deepSeekChatModel(
+    static ChatModel deepSeekChatModel(
             String apiKey,
             String baseUrl,
             String model) {
