@@ -25,7 +25,8 @@ param(
     [int]$WallTimeSeconds = 180,
     [string]$OutputRoot = '',
     [string]$ConversationId = '',
-    [string]$JavaHome = $env:JAVA_HOME
+    [string]$JavaHome = $env:JAVA_HOME,
+    [switch]$BusinessEvidence
 )
 
 $ErrorActionPreference = 'Stop'
@@ -1319,6 +1320,7 @@ $reexecutionTooManyRows = $false
 $resultSha256 = $null
 $effectiveSqlSha256 = $null
 $calculateResultObject = $null
+$businessEvidenceData = [ordered]@{ execute_sql_call_id = $null; result_ids = $null; calculate_calls = @() }
 $rawSseContent = $null
 $sensitiveEvaluation = $null
 $sensitiveChecks = [ordered]@{}
@@ -1823,6 +1825,33 @@ rs.close(); st.close(); c.close();
             $null
         }
         $calculateObservations = @(Get-CalculateObservations $events)
+        if ($BusinessEvidence) {
+            if ($null -ne $selectedObservation) {
+                $businessEvidenceData.execute_sql_call_id = $selectedObservation.ToolCallId
+            }
+            $businessEvidenceData.calculate_calls = @($calculateObservations | ForEach-Object {
+                [ordered]@{ tool_call_id = $_.ToolCallId; success = $_.Success; value = $_.Value }
+            })
+            if ($null -ne $case.permission -and $null -ne $reexecution -and -not $reexecution.TooManyRows) {
+                $column = [string]$case.permission.result_column
+                $observedIds = [System.Collections.Generic.List[long]]::new()
+                $validIds = $true
+                foreach ($row in $reexecution.Rows) {
+                    $cell = [string](Get-RowValue $row $column)
+                    $parts = if ($case.permission.result_encoding -eq 'csv') { $cell.Split(',') } else { $cell }
+                    foreach ($part in $parts) {
+                        $number = [long]0
+                        if ($part.Trim() -notmatch '^\d+$' -or -not [long]::TryParse($part.Trim(), [ref]$number)) {
+                            $validIds = $false
+                            break
+                        }
+                        $observedIds.Add($number)
+                    }
+                    if (-not $validIds) { break }
+                }
+                if ($validIds) { $businessEvidenceData.result_ids = $observedIds.ToArray() }
+            }
+        }
         $calculateSuccess = $true
         $calculateValueMatches = $true
         $calculateAnswerMatches = $true
@@ -2530,6 +2559,7 @@ if ($preflightArtifact) {
 if ($runRecord) {
     $resultObject.artifact_paths.run_record = 'run-record.json'
 }
+if ($BusinessEvidence) { $resultObject.business_evidence = $businessEvidenceData }
 Write-JsonFile (Join-Path $runDir 'result.json') $resultObject
 
 $answerExcerpt = if ($answer.Length -gt 600) { $answer.Substring(0, 600) + '...' } else { $answer }

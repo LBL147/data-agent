@@ -83,7 +83,7 @@
 | S2 | DONE | S1 | 双目标 20 题、Schema/目标映射、只读接入与四工具已交付；用户 2026-11-29 验收结案；`eval/reports/S2_STEP_8_7.md`、`docs/evaluation/S2_HANDOFF.md` |
 | S3 | DONE | S2 | 三题覆盖两库，3/3 实验执行匹配。完整读行、重复行、NULL、超时检查通过。见 `docs/evaluation/S3_HANDOFF.md` |
 | S4 | DONE | S3 | 40/40 终态与续跑验收通过；实验执行匹配 Agent 10/20、Baseline 9/20，见 `eval/reports/S4_BIRD_COMPARISON.md`、`docs/evaluation/S4_HANDOFF.md` |
-| S5 | TODO | S1 | 构建 40 个独立业务用例，先运行 8 个代表用例 |
+| S5 | PENDING_HUMAN | S1 | 40 个独立题、2 个身份变体另计；前 8 题实跑、4 条 Gold 复算，等待用户验收。见 `docs/evaluation/S5_HANDOFF.md` |
 | S6 | TODO | S5、人工参考 | 10 条校准 + 10 条留出检查，先校准 Judge |
 | S7 | TODO | S4、S5、S6 的明确校准结论 | 复用已有结果，生成四维评分报告；Judge 未通过时，回答质量标为未校准/不可发布 |
 | S8 | TODO | S7 | 查询并分析 3 个代表问题，重跑至少 1 个 |

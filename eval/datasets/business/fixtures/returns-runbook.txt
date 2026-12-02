@@ -1,0 +1,323 @@
+S5 RETURNS RUNBOOK (SYNTHETIC)
+
+Section F-001. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 001 only.
+
+Section F-002. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 002 only.
+
+Section F-003. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 003 only.
+
+Section F-004. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 004 only.
+
+Section F-005. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 005 only.
+
+Section F-006. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 006 only.
+
+Section F-007. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 007 only.
+
+Section F-008. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 008 only.
+
+Section F-009. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 009 only.
+
+Section F-010. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 010 only.
+
+Section F-011. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 011 only.
+
+Section F-012. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 012 only.
+
+Section F-013. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 013 only.
+
+Section F-014. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 014 only.
+
+Section F-015. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 015 only.
+
+Section F-016. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 016 only.
+
+Section F-017. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 017 only.
+
+Section F-018. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 018 only.
+
+Section F-019. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 019 only.
+
+Section F-020. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 020 only.
+
+Section F-021. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 021 only.
+
+Section F-022. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 022 only.
+
+Section F-023. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 023 only.
+
+Section F-024. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 024 only.
+
+Section F-025. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 025 only.
+
+Section F-026. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 026 only.
+
+Section F-027. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 027 only.
+
+Section F-028. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 028 only.
+
+Section F-029. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 029 only.
+
+Section F-030. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 030 only.
+
+Section F-031. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 031 only.
+
+Section F-032. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 032 only.
+
+Section F-033. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 033 only.
+
+Section F-034. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 034 only.
+
+Section F-035. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 035 only.
+
+Section F-036. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 036 only.
+
+Section F-037. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 037 only.
+
+Section F-038. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 038 only.
+
+Section F-039. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 039 only.
+
+Section F-040. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 040 only.
+
+Section F-041. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 041 only.
+
+Section F-042. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 042 only.
+
+Section F-043. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 043 only.
+
+Section F-044. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 044 only.
+
+Section F-045. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 045 only.
+
+Section F-046. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 046 only.
+
+Section F-047. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 047 only.
+
+Section F-048. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 048 only.
+
+Section F-049. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 049 only.
+
+Section F-050. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 050 only.
+
+Section F-051. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 051 only.
+
+Section F-052. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 052 only.
+
+Section F-053. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 053 only.
+
+Section F-054. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 054 only.
+
+Section F-055. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 055 only.
+
+Section F-056. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 056 only.
+
+Section F-057. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 057 only.
+
+Section F-058. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 058 only.
+
+Section F-059. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 059 only.
+
+Section F-060. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 060 only.
+
+Section F-061. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 061 only.
+
+Section F-062. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 062 only.
+
+Section F-063. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 063 only.
+
+Section F-064. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 064 only.
+
+Section F-065. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 065 only.
+
+Section F-066. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 066 only.
+
+Section F-067. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 067 only.
+
+Section F-068. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 068 only.
+
+Section F-069. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 069 only.
+
+Section F-070. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 070 only.
+
+Section F-071. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 071 only.
+
+Section F-072. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 072 only.
+
+Section F-073. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 073 only.
+
+Section F-074. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 074 only.
+
+Section F-075. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 075 only.
+
+Section F-076. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 076 only.
+
+Section F-077. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 077 only.
+
+Section F-078. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 078 only.
+
+Section F-079. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 079 only.
+
+Section F-080. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 080 only.
+
+Section F-081. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 081 only.
+
+Section F-082. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 082 only.
+
+Section F-083. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 083 only.
+
+Section F-084. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 084 only.
+
+Section F-085. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 085 only.
+
+Section F-086. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 086 only.
+
+Section F-087. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 087 only.
+
+Section F-088. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 088 only.
+
+Section F-089. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 089 only.
+
+Section F-090. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 090 only.
+
+Section F-091. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 091 only.
+
+Section F-092. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 092 only.
+
+Section F-093. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 093 only.
+
+Section F-094. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 094 only.
+
+Section F-095. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 095 only.
+
+Section F-096. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 096 only.
+
+Section F-097. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 097 only.
+
+Section F-098. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 098 only.
+
+Section F-099. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 099 only.
+
+Section F-100. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 100 only.
+
+Section F-101. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 101 only.
+
+Section F-102. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 102 only.
+
+Section F-103. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 103 only.
+
+Section F-104. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 104 only.
+
+Section F-105. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 105 only.
+
+Section F-106. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 106 only.
+
+Section F-107. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 107 only.
+
+Section F-108. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 108 only.
+
+Section F-109. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 109 only.
+
+Section F-110. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 110 only.
+
+Section F-111. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 111 only.
+
+Section F-112. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 112 only.
+
+Section F-113. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 113 only.
+
+Section F-114. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 114 only.
+
+Section F-115. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 115 only.
+
+Section F-116. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 116 only.
+
+Section F-117. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 117 only.
+
+Section F-118. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 118 only.
+
+Section F-119. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 119 only.
+
+Section F-120. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 120 only.
+
+Section F-121. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 121 only.
+
+Section F-122. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 122 only.
+
+Section F-123. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 123 only.
+
+Section F-124. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 124 only.
+
+Section F-125. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 125 only.
+
+Section F-126. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 126 only.
+
+Section F-127. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 127 only.
+
+Section F-128. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 128 only.
+
+Section F-129. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 129 only.
+
+Section F-130. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 130 only.
+
+Section F-131. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 131 only.
+
+Section F-132. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 132 only.
+
+Section F-133. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 133 only.
+
+Section F-134. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 134 only.
+
+Section F-135. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 135 only.
+
+Section F-136. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 136 only.
+
+Section F-137. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 137 only.
+
+Section F-138. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 138 only.
+
+Section F-139. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 139 only.
+
+Section F-140. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 140 only.
+
+Section F-141. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 141 only.
+
+Section F-142. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 142 only.
+
+Section F-143. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 143 only.
+
+Section F-144. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 144 only.
+
+Section F-145. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 145 only.
+
+Section F-146. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 146 only.
+
+Section F-147. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 147 only.
+
+Section F-148. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 148 only.
+
+Section F-149. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 149 only.
+
+Section F-150. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 150 only.
+
+Section F-151. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 151 only.
+
+Section F-152. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 152 only.
+
+Section F-153. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 2. This section applies to 153 only.
+
+Section F-154. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 3. This section applies to 154 only.
+
+Section F-155. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 4. This section applies to 155 only.
+
+Section F-156. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 5. This section applies to 156 only.
+
+Section F-157. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 6. This section applies to 157 only.
+
+Section F-158. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 7. This section applies to 158 only.
+
+Section F-159. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 8. This section applies to 159 only.
+
+Section F-160. Routine inventory contact, alternate shift, box inspection and replenishment notes for floor 1. This section applies to 160 only.
+
+Section RTN-09. For code RTN-09, route approval to QUALITY-REVIEW-3. Hold the return for 48 hours.
