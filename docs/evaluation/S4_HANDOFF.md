@@ -1,6 +1,7 @@
 # S4 完整批跑与 Baseline 对比
 
 - 状态 `DONE`。`confirmed_theory_points: [1, 2]`。学习者已确认 Step 1、Step 2 的运行结果，Step 3 汇总、错题复核与工程验收已完成（2026-12-02，Asia/Shanghai）。
+- 官方 EX 补做 `DONE`。Agent 10/20、Baseline 9/20，40 条判定与原本地结果逐条一致。[S7 离线汇总](../../eval/runs/s4-mini-dev-20/official-ex/summary.json)。
 - 实验问题「给同一个模型相同的题目、evidence 和 Schema，允许查表和试跑 SQL 后，哪些题的判定会变，作答耗时会差多少？」已写入 [S4 运行配置](../../eval/config/s4-bird.json)。
 - 复用 S2 的固定 20 题与 Schema，以及 [S3 的单题入口和验证器](S3_HANDOFF.md)。两组均使用 `deepseek-chat`、temperature 0、每次请求 1,024 tokens、作答上限 180 秒。Agent 最多 8 轮、四工具，Baseline 一次请求、工具列表为空。两组保存的 system 提示逐字一致，user 提示仅差 Agent 的工具探索说明。验证器为 `bird-jdbc-row-set-v1`，每条查询限时 30 秒。
 
@@ -28,4 +29,34 @@
 - 已核对 20 对同题的初始输入、40 条真实终态与原始验证、受控停跑和续跑。离线重算生成相同的逐题表。报告讨论第 307、282、292 题，区分第 307 题的真实工具结果和待验证归因。全批有 5 个工具返回缺对应开始事件，可从返回复核执行的 SQL 和结果。
 - `./eval/scripts/compare-bird-batch.ps1 -RunId s4-mini-dev-20` 可离线重算。[配对表](../../eval/runs/s4-mini-dev-20/pairs.csv) · [比较报告](../../eval/reports/S4_BIRD_COMPARISON.md)。
 
-`next_action` 由学习者决定何时进入 S5「业务数据集与规则评分」。
+## 补做练习 · 官方 EX 重评分
+
+**BIRD Mini-Dev MySQL 20 题子集 EX**（2026-12-02）
+
+| 范围 | Agent | Baseline | 与原 S4 逐条一致 |
+| --- | ---: | ---: | ---: |
+| 固定 20 题 | 10/20（50%） | 9/20（45%） | 40/40 |
+| `formula_1` | 3/10 | 4/10 | 20/20 |
+| `student_club` | 7/10 | 5/10 | 20/20 |
+
+- 40 条预测和 40 次 Gold 查询均执行成功。21 条失分都由结果集合不匹配造成。第 292 题可用来读两套判分证据，Agent 只查到 1 行，Gold 有 5 行，两边都判错。原 SQL 仅查 `q2 IS NULL`，漏掉 4 条 `q2 = ''` 的记录。总体相差一题，两库优势方向相反，结论限于固定 20 题。
+- 按 `(mode, db_id, question_id)` 对齐保存的 `final_sql`、原始 Gold 及本地验证。MySQL 标注锁定 `5b256b5a9c17478f06ed6912612e9a14d17065c8`，与发布提交 `20d681f71f4293d720746d788783ba6e5c66a553` 的标注字节一致。上游 `bird-bench/mini_dev` 的 `evaluation/evaluation_ex.py` 锁定 `1c49a375e76c471e218564da3f4617513d33e371`，三个评测文件哈希均与 [manifest](../../eval/datasets/bird/manifest.json) 一致。
+- 适配器传入原样 SQL，按 `db_id` 将官方 MySQL 连接路由到 SSH 本机转发的 `127.0.0.1:13307`／`13308`，核验 MySQL 8.4.0 及对应库的 `bird_ro` SELECT 授权。直接调用上游 `execute_model`、`execute_sql` 和 `calculate_ex`，完整行集合相等记 1，行序与重复行忽略，按列位置比较。每对预测和 Gold 共用 30 秒，执行异常或超时记 0。
+- [试跑证据](../../eval/runs/s4-mini-dev-20/official-ex/pilot.json)记录 Agent 第 292 题与第 310 题共 1/2 正确。预测与 Gold 的受控异常均得到 MySQL 1054，4 秒对照在执行 Gold 时触发官方超时，随后重复行样例仍正常判对。最初的 250 毫秒预算在连接阶段就耗尽，调长前置对照预算后重做了完整试跑。
+- S7 离线读取 [summary.json](../../eval/runs/s4-mini-dev-20/official-ex/summary.json) 的 `groups` 和 `comparison`，可用同目录的 [results.jsonl](../../eval/runs/s4-mini-dev-20/official-ex/results.jsonl) 按题号复算。已离线核对 40 条键、判定、分母和按库汇总。
+
+在独立终端开启 S2 的双端口 SSH 转发，将 `SSH_USER@SSH_HOST` 替换为现有连接信息。
+
+```powershell
+ssh -N -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes -L 127.0.0.1:13307:127.0.0.1:13307 -L 127.0.0.1:13308:127.0.0.1:13308 'SSH_USER@SSH_HOST'
+```
+
+在项目根目录的评分终端，将 `BIRD_EVAL_FORMULA1_DB_PASSWORD_FILE` 和 `BIRD_EVAL_STUDENT_CLUB_DB_PASSWORD_FILE` 分别指向现有只读密码文件。首次下载评测源码后按 manifest 核验。
+
+```powershell
+python -m pip install PyMySQL==1.1.1 func-timeout==4.3.5 psycopg2-binary==2.9.9
+python eval/scripts/run-bird-official-ex.py --check-inputs
+python eval/scripts/run-bird-official-ex.py
+```
+
+`next_action` 由学习者决定何时进入 S7「统一评分与报告」。

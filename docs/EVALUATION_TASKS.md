@@ -68,6 +68,7 @@
 
 - **最少产物**：一份运行配置、逐题 JSONL/CSV、一份 Markdown 汇总；需要排错时附工具事件。继续使用 `eval/config/`、`eval/datasets/`、`eval/scripts/`、`eval/runs/<run_id>/`，不新增平台目录体系。
 - **记录什么**：数据版本/题号、模型及关键参数、提示词版本或实际文本、evidence 开关、数据库引擎、比较器版本、超时/轮数。已有 hash 可以沿用，不强制新增指纹或签名。
+- **公开基准的口径**：记录数据版本、子集题号、SQL 方言、上游评分器版本和实际运行状态。项目内指标和上游评分器产出的指标各自保留，分数随对应样本范围报告。
 - **逐题最少字段**：`run_id/question_id/db_id/final_sql/status/correct/error/duration_ms`；按需关联现有会话/工具 ID。业务题可使用 `case_id`；不要先设计大 Schema 再跑第一题。
 - **执行与评分分开**：`status` 记实际完成、失败、超时、阻断或未运行；`correct` 为 `true/false/null`。`null` 必须有不可评分原因；错误、缺失和超时仍显示在总样本数及终态统计中。
 - **预测与结果分开**：探针用于探索；`final_sql` 来自明确最终提交。Guard 改写、探针 LIMIT、JDBC 截断与界面预览须能区分，不能悄悄改变最终预测后再报分。
@@ -82,7 +83,7 @@
 | S1 | DONE | 无 | 6 类问题 × 2 个身份 = 12 样本，12/12 PASS；用户 2026-11-25 验收；`eval/reports/S1_SMOKE_REPORT.md`、`docs/evaluation/S1_HANDOFF.md` |
 | S2 | DONE | S1 | 双目标 20 题、Schema/目标映射、只读接入与四工具已交付；用户 2026-11-29 验收结案；`eval/reports/S2_STEP_8_7.md`、`docs/evaluation/S2_HANDOFF.md` |
 | S3 | DONE | S2 | 三题覆盖两库，3/3 实验执行匹配。完整读行、重复行、NULL、超时检查通过。见 `docs/evaluation/S3_HANDOFF.md` |
-| S4 | DONE | S3 | 40/40 终态与续跑验收通过；实验执行匹配 Agent 10/20、Baseline 9/20，见 `eval/reports/S4_BIRD_COMPARISON.md`、`docs/evaluation/S4_HANDOFF.md` |
+| S4 | DONE | S3 | 40/40 终态与续跑验收通过。官方 EX 重评分补做已完成，Agent 10/20、Baseline 9/20，与实验执行匹配逐条一致。见 `docs/evaluation/S4_HANDOFF.md` |
 | S5 | PENDING_HUMAN | S1 | 40 个独立题、2 个身份变体另计；前 8 题实跑、4 条 Gold 复算，等待用户验收。见 `docs/evaluation/S5_HANDOFF.md` |
 | S6 | TODO | S5、人工参考 | 10 条校准 + 10 条留出检查，先校准 Judge |
 | S7 | TODO | S4、S5、S6 的明确校准结论 | 复用已有结果，生成四维评分报告；Judge 未通过时，回答质量标为未校准/不可发布 |
@@ -158,7 +159,7 @@
 
 #### S3–S4 判分口径
 
-- **当前用实验执行匹配**。第 310 题使用 `bird-jdbc-row-set-v1` 比较完整行集合，忽略行顺序、重复行和列别名，按列位置比较，`NULL` 只与 `NULL` 匹配，JDBC 数值按十进制比较。验证查询沿用 SQL 原有的限制，保留只读检查和单条查询超时。官方 EX 另列，须先核实 manifest 所锁定版本的实际运行行为。
+- **当前用实验执行匹配**。第 310 题使用 `bird-jdbc-row-set-v1` 比较完整行集合，忽略行顺序、重复行和列别名，按列位置比较，`NULL` 只与 `NULL` 匹配，JDBC 数值按十进制比较。验证查询沿用 SQL 原有的限制，保留只读检查和单条查询超时。官方 EX 的实际运行与独立汇总见 S4 补做练习。
 - **逐题保留判定与原因**。预测和 Gold 都成功执行时，结果相同记 `correct=true`，结果不同记 `correct=false`。无预测、预测执行失败或超时、Gold 执行失败等情况记 `correct=null`，保留发生阶段和具体原因。Gold 异常交人工复核，原始标注继续保留。
 - **两组用同一口径汇总**。S4 主表每组用正确数 ÷ 固定 20 题，`false` 和 `null` 都留在分母，原因按类列出。经人工审核认定 Gold 无效时，可以另列审核后口径及受影响的题号。Agent 和 Baseline 固定使用同版本比较器；升级比较器时，两组统一重评并另列结果。
 
@@ -183,6 +184,14 @@
   - 续跑不丢已完成结果、不重复计分；两组逐题对齐，可离线重算差异表。
   - 不强制扩到 100 题/全量，不要求置信区间或全面成本监控；这些均留作选学。
 - **交接给下游的产物**：Baseline、顺序批跑/续跑与对比入口，两组运行配置、40 条选定结果、逐题差异和简短报告，`docs/evaluation/S4_HANDOFF.md`。
+
+#### 补做练习 · 官方 EX 重评分
+
+状态 `DONE`（2026-12-02）。BIRD Mini-Dev MySQL 20 题子集 EX 为 Agent **10/20（50%）**、Baseline **9/20（45%）**。两库试跑与异常、超时对照通过，正式评分 40/40 条与原 S4 判定一致。数据版本、评分规则和复现入口见 [S4 交接](evaluation/S4_HANDOFF.md#补做练习--官方-ex-重评分)。S7 可直接离线读取 [官方 EX 汇总](../eval/runs/s4-mini-dev-20/official-ex/summary.json) 和 [逐题判定](../eval/runs/s4-mini-dev-20/official-ex/results.jsonl)。
+
+1. **先对齐数据和评分入口。** 从 `eval/runs/s4-mini-dev-20/results.jsonl` 读取两组各 20 条既有 `final_sql`，按组别、`db_id`、`question_id` 对上固定子集和原始 Gold。以 `eval/datasets/bird/manifest.json` 锁定的数据和上游评分器为起点，核验两者在现有 MySQL 目标上的兼容性，记录实际使用的官方版本、输入适配和只读连接方式。 保留官方评分规则，执行仅需输入既有预测和 Gold。
+2. **先试两题，再重评两组。** 从 `formula_1` 和 `student_club` 各选一题试跑，核对题号对应、连接、结果和分母，并用受控样例核验执行异常与超时处理。确认后评分完整的 40 条预测，核对每组保留 20 条结果。单独保存官方评测的逐题判定、原因、可复算入口和两组各自的正确数／20。若遇版本或环境阻塞，保留具体原因和运行状态，供 S7 如实展示。
+3. **并排读本地与官方判定。** 保留原 S4 结果，按组别和题号并排展示两套判定。逐题记录差异原因或待核实的证据，例如输入、数据库执行、超时或结果比较。若判定全部一致，记录一致范围。请学习者选一题看两边如何评分。实跑成功后使用名称「BIRD Mini-Dev MySQL 20 题子集 EX」，注明数据和评测器版本，这个分数的适用范围是这 20 题。
 
 ### S5：业务数据集与规则评分
 
