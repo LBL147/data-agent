@@ -9,11 +9,13 @@ import java.util.List;
  * @param conversationId 会话 id
  * @param online         是否开启联网搜索
  * @param fileIds        关联文档 id 列表
+ * @param answerFormat   json_object 启用独立的最终 JSON 事件
  */
 public record ChatRequest(
         String query,
         String conversationId,
         Boolean online,
-        List<String> fileIds
+        List<String> fileIds,
+        String answerFormat
 ) {
 }

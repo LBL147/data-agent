@@ -5,7 +5,6 @@ import com.pangruixin.llm.mentor.agentx.auth.service.AuthService;
 import com.pangruixin.llm.mentor.agentx.common.R;
 import com.pangruixin.llm.mentor.agentx.domain.entities.StopResponse;
 import com.pangruixin.llm.mentor.agentx.domain.dto.ChatRequest;
-import com.agentx.ai.core.model.AgentStreamEvent;
 import com.agentx.ai.core.model.RunnableParams;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +36,7 @@ public class AgentController {
      * 流式问答（包含中断恢复功能）。
      */
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<AgentStreamEvent> stream(@RequestBody ChatRequest request) {
+    public Flux<Object> stream(@RequestBody ChatRequest request) {
         String convId = StringUtils.hasText(request.conversationId())
                 ? request.conversationId()
                 : "dodo_conv_" + UUID.randomUUID();
@@ -51,6 +50,7 @@ public class AgentController {
         String userIdStr = userId.toString();
 
         boolean online = Boolean.TRUE.equals(request.online());
+        boolean jsonAnswer = "json_object".equals(request.answerFormat());
 
         // 存在中断快照 → 恢复执行（本次 query 作为 resumeQuery 传入）
         if (dodoAgent.hasInterruptedState(convId)) {
@@ -58,7 +58,7 @@ public class AgentController {
                     convId, userId, online,
                     request.fileIds() == null ? 0 : request.fileIds().size(),
                     request.query());
-            return dodoAgent.resumeStream(userId, convId, online, request.fileIds(), request.query());
+            return dodoAgent.resumeStream(userId, convId, online, request.fileIds(), request.query(), jsonAnswer);
         }
 
         // userId 进入 RunnableParams：用于记忆维度，也通过 toolParams 在工具执行前注入。
@@ -72,7 +72,7 @@ public class AgentController {
                 convId, userId, online,
                 request.fileIds() == null ? 0 : request.fileIds().size(),
                 request.query());
-        return dodoAgent.streamForResult(request.query(), params, online, request.fileIds());
+        return dodoAgent.streamForResult(request.query(), params, online, request.fileIds(), jsonAnswer);
     }
 
     /**

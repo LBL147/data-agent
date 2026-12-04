@@ -7,7 +7,8 @@ param(
     [string]$BaseUrl = 'http://127.0.0.1:8889',
     [string]$JavaHome = $env:JAVA_HOME,
     [string]$OutputRoot,
-    [ValidateRange(5, 1800)][int]$WallTimeSeconds = 180
+    [ValidateRange(5, 1800)][int]$WallTimeSeconds = 180,
+    [switch]$JsonAnswer
 )
 
 $ErrorActionPreference = 'Stop'
@@ -61,6 +62,7 @@ foreach ($case in $selected) {
         '-WallTimeSeconds', $WallTimeSeconds, '-BusinessEvidence'
     )
     if ($JavaHome) { $runnerArgs += @('-JavaHome', $JavaHome) }
+    if ($JsonAnswer) { $runnerArgs += '-JsonAnswer' }
     Write-Host "RUNNING $($case.sample_id)"
     & pwsh @runnerArgs *> (Join-Path $caseRoot 'runner.log')
     $runnerExitCode = $LASTEXITCODE

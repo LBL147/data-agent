@@ -3,6 +3,7 @@ package com.pangruixin.llm.mentor.agentx;
 import com.pangruixin.llm.mentor.agentx.domain.entities.AgentxFile;
 import com.pangruixin.llm.mentor.agentx.prompt.SystemPrompt;
 import com.pangruixin.llm.mentor.agentx.service.FileManageService;
+import com.pangruixin.llm.mentor.agentx.service.JsonAnswerStream;
 import com.pangruixin.llm.mentor.agentx.service.ChartMcpToolProvider;
 import com.pangruixin.llm.mentor.agentx.service.SchemaCatalogService;
 import com.pangruixin.llm.mentor.agentx.service.UserContextBuilder;
@@ -21,6 +22,7 @@ import com.agentx.ai.core.agent.internal.AgentTaskManager;
 import com.agentx.ai.core.chatmodels.DeepSeekV4ChatModel;
 import com.agentx.ai.core.context.ContextPolicy;
 import com.agentx.ai.core.interrupt.JdbcPauseStateStore;
+import com.agentx.ai.core.hook.AgentHook;
 
 import com.agentx.ai.core.model.AgentStreamEvent;
 import com.agentx.ai.core.model.PauseState;
@@ -179,8 +181,8 @@ public class DodoAgent {
      * 会话有任意文件（本次或历史）时注入 analyzeFile。
      * 文件清单不再拼到 query 末尾，改由 buildInstructions 写进 system prompt。
      */
-    public Flux<AgentStreamEvent> streamForResult(String query, RunnableParams params,
-                                                  boolean online, List<String> fileIds) {
+    public Flux<Object> streamForResult(String query, RunnableParams params,
+                                        boolean online, List<String> fileIds, boolean jsonAnswer) {
         String convId = params.getConversationId();
         Long currentUserId = parseUserId(params.getUserId());
 
@@ -193,15 +195,9 @@ public class DodoAgent {
         boolean hasAnyFile = !fileManageService.listByConversationId(convId, currentUserId).isEmpty();
 
         String instructions = buildInstructions(params.getUserId(), convId, fileIds);
-        ReactAgent agent = buildReactAgent(instructions, online, hasAnyFile);
-
-        Flux<AgentStreamEvent> baseFlux = agent.streamForResult(query, params);
-
-        // session_id 仍在 Complete 事件后补写（历史回放按轮次取附件用）
-        if (fileIds == null || fileIds.isEmpty()) {
-            return baseFlux;
-        }
-        return baseFlux.doOnNext(evt -> linkFilesFromEvent(fileIds, currentUserId, evt));
+        return JsonAnswerStream.open(jsonAnswer, hook -> buildReactAgent(instructions, online, hasAnyFile, hook)
+                .streamForResult(query, params)
+                .doOnNext(evt -> linkFilesFromEvent(fileIds, currentUserId, evt)));
     }
 
     /**
@@ -223,8 +219,8 @@ public class DodoAgent {
      *
      * @param resumeQuery 用户中断后输入的澄清/继续语句（可为空，直接恢复不追加消息）
      */
-    public Flux<AgentStreamEvent> resumeStream(Long userId, String conversationId, boolean online,
-                                               List<String> fileIds, @Nullable String resumeQuery) {
+    public Flux<Object> resumeStream(Long userId, String conversationId, boolean online,
+                                     List<String> fileIds, @Nullable String resumeQuery, boolean jsonAnswer) {
         PauseState pausedState = sharedStateStore.findByConversationId(conversationId);
         if (pausedState == null) {
             return Flux.error(new IllegalStateException(
@@ -238,9 +234,9 @@ public class DodoAgent {
         boolean hasAnyFile = !fileManageService.listByConversationId(conversationId, userId).isEmpty();
         String instructions = buildInstructions(
                 userId == null ? null : userId.toString(), conversationId, fileIds);
-        ReactAgent agent = buildReactAgent(instructions, online, hasAnyFile);
-        return agent.resumeStream(conversationId, resumeQuery)
-                .doOnNext(evt -> linkFilesFromEvent(fileIds, userId, evt));
+        return JsonAnswerStream.open(jsonAnswer, hook -> buildReactAgent(instructions, online, hasAnyFile, hook)
+                .resumeStream(conversationId, resumeQuery)
+                .doOnNext(evt -> linkFilesFromEvent(fileIds, userId, evt)));
     }
 
     /**
@@ -375,7 +371,8 @@ public class DodoAgent {
         }
     }
 
-    private ReactAgent buildReactAgent(String instructions, boolean online, boolean injectFileTool) {
+    private ReactAgent buildReactAgent(String instructions, boolean online, boolean injectFileTool,
+                                       @Nullable AgentHook hook) {
         ToolCallback[] chartTools = chartMcpTools.getToolCallbacks();
         instructions += chartTools.length == 0
                 ? "\n图表服务当前未启用或不可用。继续完成数据分析，说明无法生成图表，不要编造工具或图片链接。\n"
@@ -394,7 +391,7 @@ public class DodoAgent {
         if (online && tavilyTools.length > 0) {
             alwaysOn = mergeTools(alwaysOn, tavilyTools);
         }
-        return ReactAgent.builder()
+        var builder = ReactAgent.builder()
                 .chatModel(chatModel)
                 .instructions(instructions)
                 .dataSource(dataSource)
@@ -406,8 +403,11 @@ public class DodoAgent {
                 .thinkingMode(ThinkingMode.REASONING_CONTENT)
                 .tools(alwaysOn)
                 .deferredTools(toolSearchConfig, mergeTools(deferredTools, chartTools))
-                .maxRounds(100)
-                .build();
+                .maxRounds(100);
+        if (hook != null) {
+            builder.hooks(hook);
+        }
+        return builder.build();
     }
 
     /**

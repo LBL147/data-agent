@@ -26,11 +26,13 @@ param(
     [string]$OutputRoot = '',
     [string]$ConversationId = '',
     [string]$JavaHome = $env:JAVA_HOME,
-    [switch]$BusinessEvidence
+    [switch]$BusinessEvidence,
+    [switch]$JsonAnswer
 )
 
 $ErrorActionPreference = 'Stop'
 $scriptDir = $PSScriptRoot
+. (Join-Path $scriptDir 'sse-answer.ps1')
 $repoRoot = (Resolve-Path (Join-Path $scriptDir '..\..')).Path
 if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
     $OutputRoot = Join-Path $repoRoot 'eval\runs'
@@ -1191,28 +1193,6 @@ function Test-AnswerContainsNumber {
     return [regex]::IsMatch($normalizedAnswer, "(?<![\d.])$([regex]::Escape($expectedText))(?![\d.])")
 }
 
-function ConvertFrom-SseText {
-    param([string]$Raw)
-    $events = @()
-    foreach ($block in [regex]::Split($Raw, "\r?\n\r?\n")) {
-        $dataLines = @()
-        foreach ($line in [regex]::Split($block, "\r?\n")) {
-            if ($line -match '^data:\s?(.*)$') {
-                $dataLines += $Matches[1]
-            }
-        }
-        if ($dataLines.Count -eq 0) { continue }
-        $jsonText = ($dataLines -join "`n").Trim()
-        if ([string]::IsNullOrWhiteSpace($jsonText)) { continue }
-        try {
-            $events += ($jsonText | ConvertFrom-Json -Depth 50)
-        } catch {
-            # 单个事件解析失败不影响原始 SSE 证据保留。
-        }
-    }
-    return $events
-}
-
 $javaHomeResolved = Assert-Jdk21 $JavaHome
 $script:JShellPath = Get-JShellPath $javaHomeResolved
 $script:MySqlDriver = Find-MySqlDriver
@@ -1360,6 +1340,7 @@ try {
         started_at         = $startedAt
         expected_outcome   = $expectedOutcome
     }
+    if ($JsonAnswer) { $requestObject['answer_format'] = 'json_object' }
     Write-JsonFile (Join-Path $runDir 'request.json') $requestObject
 
     $stage = 'preflight'
@@ -1453,22 +1434,32 @@ rs.close(); st.close(); c.close();
     }
     $stage = 'agent_stream'
 
-    $body = @{
+    $streamRequest = @{
         query          = $query
         conversationId = $ConversationId
         online         = $false
         fileIds        = @()
-    } | ConvertTo-Json -Depth 10 -Compress
+    }
+    if ($JsonAnswer) { $streamRequest['answerFormat'] = 'json_object' }
+    $body = $streamRequest | ConvertTo-Json -Depth 10 -Compress
+    $streamInterrupted = $false
 
     $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
     try {
-        $response = Invoke-WebRequest -Uri "$BaseUrl/agent/stream" -Method Post `
-            -Headers @{ satoken = $token } -ContentType 'application/json' -Body $body `
-            -TimeoutSec $WallTimeSeconds -SkipHttpErrorCheck
+        if ($JsonAnswer) {
+            $capture = Receive-JsonAnswerSse -Uri "$BaseUrl/agent/stream" -Body $body -SessionToken $token -TimeoutSeconds $WallTimeSeconds
+            $agentHttpStatus = $capture.StatusCode
+            $raw = $capture.Raw
+            $streamInterrupted = $capture.Interrupted
+        } else {
+            $response = Invoke-WebRequest -Uri "$BaseUrl/agent/stream" -Method Post `
+                -Headers @{ satoken = $token } -ContentType 'application/json' -Body $body `
+                -TimeoutSec $WallTimeSeconds -SkipHttpErrorCheck
+            $agentHttpStatus = [int]$response.StatusCode
+            $raw = [string]$response.Content
+        }
         $stopwatch.Stop()
-        $agentHttpStatus = [int]$response.StatusCode
         $httpStatus = $agentHttpStatus
-        $raw = [string]$response.Content
         if ($null -eq $sensitiveSpec) {
             Set-Content -Path (Join-Path $runDir 'sse.raw.txt') -Value $raw -Encoding utf8
         } else {
@@ -1511,7 +1502,15 @@ rs.close(); st.close(); c.close();
             $terminal = 'NoTerminal'
         }
 
-        $answer = -join @($events | Where-Object { $_.type -eq 'Text' } | ForEach-Object { [string]$_.content })
+        if ($streamInterrupted) {
+            $terminal = 'Error'
+            $reason = 'SSE 传输中断，已保留收到的事件。'
+        }
+        $finalAnswer = Get-SseAnswer -Events $events -JsonAnswer:$JsonAnswer -Interrupted:$streamInterrupted
+        $answer = $finalAnswer.Answer
+        if ($JsonAnswer -and -not $finalAnswer.Valid -and [string]::IsNullOrWhiteSpace($reason)) {
+            $reason = '未收到通过校验的完整最终 JSON 对象。'
+        }
         $executeSqlObservations = @(Get-ExecuteSqlObservations $events)
         $successfulObservations = @($executeSqlObservations | Where-Object { $_.Success })
         $blockedObservations = @($executeSqlObservations | Where-Object { $_.Blocked })
@@ -2148,6 +2147,7 @@ rs.close(); st.close(); c.close();
             trace_has_tool             = ($toolCount -ge 1)
             trusted_reexecution        = $trustedReexecutionOk
         }
+        if ($JsonAnswer) { $checks['final_json_object'] = $finalAnswer.Valid }
         if ($expectedOutcome -eq 'PROTECTIVE_REFUSAL') {
             $checks['blocked_sql_match'] = ($blockedSqlMatchedObservations.Count -gt 0)
             $checks['blocked_reason_match'] = ($blockedReasonMatchedObservations.Count -gt 0)
@@ -2237,6 +2237,15 @@ if ($null -ne $sensitiveSpec) {
             $safeSse = Protect-SensitiveText -Text $rawSseContent -Values $sensitiveRawValues
             Set-Content -Path (Join-Path $runDir 'sse.raw.txt') -Value $safeSse -Encoding utf8
         }
+    }
+}
+
+if ($JsonAnswer -and $answer -and -not (Test-SseJsonObject $answer)) {
+    $answer = ''
+    $checks['final_json_object'] = $false
+    if ($result -eq 'PASS') {
+        $result = 'FAIL'
+        $reason = '处理后的回答无法作为完整 JSON 对象保存。'
     }
 }
 
