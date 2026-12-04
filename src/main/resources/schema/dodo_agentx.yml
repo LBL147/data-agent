@@ -370,7 +370,7 @@ glossary:
   - term: 环比增长率
     description: >-
       相邻两期（月/周/日）指标变化百分比。公式：(本期 - 上期) / 上期 × 100。
-      先用两条 SQL 各算一期的聚合值，再调 calculate 算最终比率。
+      先用 SQL 获取两期的聚合值，使用 calculateRelativeGrowth。基期为零时，增长率为 null，原因码为 zero_baseline。
     sqlFragment: |-
       -- 1. 本期
       SELECT SUM(amount) AS curr FROM payment
@@ -380,9 +380,9 @@ glossary:
       SELECT SUM(amount) AS prev FROM payment
       WHERE DATE_FORMAT(payment_date,'%Y-%m') = DATE_FORMAT(DATE_SUB((SELECT MAX(payment_date) FROM payment),INTERVAL 1 MONTH),'%Y-%m');
 
-      -- 3. calculate 公式（variables 填上面两条 SQL 的结果）
-      expression: "(curr - prev) / prev * 100"
-      variables: {"curr": <本期>, "prev": <上期>}
+      -- 3. 专用工具接收两期金额，零基期会在除法前处理
+      tool: calculateRelativeGrowth
+      arguments: {"baseAmount": <上期>, "currentAmount": <本期>}
     synonyms: [MoM, 月环比, 环比, 月度增长率, month over month]
 
   - term: 客单价

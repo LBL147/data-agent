@@ -8,6 +8,7 @@ import com.pangruixin.llm.mentor.agentx.service.SchemaCatalogService;
 import com.pangruixin.llm.mentor.agentx.service.UserContextBuilder;
 import com.pangruixin.llm.mentor.agentx.skill.SkillManager;
 import com.pangruixin.llm.mentor.agentx.tools.CalculateTool;
+import com.pangruixin.llm.mentor.agentx.tools.RelativeGrowthTool;
 import com.pangruixin.llm.mentor.agentx.tools.DescribeTablesTool;
 import com.pangruixin.llm.mentor.agentx.tools.ExecuteSqlTool;
 import com.pangruixin.llm.mentor.agentx.tools.AnalyzeFileTool;
@@ -95,6 +96,7 @@ public class DodoAgent {
     private final ValidateSqlTool validateSqlTool;
     private final ExecuteSqlTool executeSqlTool;
     private final CalculateTool calculateTool;
+    private final RelativeGrowthTool relativeGrowthTool;
     private final ChartMcpToolProvider chartMcpTools;
     private final McpSyncClient tavilyMcpSyncClient;
     private final SkillManager skillManager;
@@ -132,6 +134,7 @@ public class DodoAgent {
                      ValidateSqlTool validateSqlTool,
                      ExecuteSqlTool executeSqlTool,
                      CalculateTool calculateTool,
+                     RelativeGrowthTool relativeGrowthTool,
                      ChartMcpToolProvider chartMcpTools,
                      @Nullable McpSyncClient tavilyMcpSyncClient,
                      SkillManager skillManager,
@@ -146,6 +149,7 @@ public class DodoAgent {
         this.validateSqlTool = validateSqlTool;
         this.executeSqlTool = executeSqlTool;
         this.calculateTool = calculateTool;
+        this.relativeGrowthTool = relativeGrowthTool;
         this.chartMcpTools = chartMcpTools;
         this.tavilyMcpSyncClient = tavilyMcpSyncClient;
         this.skillManager = skillManager;
@@ -466,6 +470,7 @@ public class DodoAgent {
                 ToolCallbacks.from(validateSqlTool),
                 ToolCallbacks.from(executeSqlTool),
                 ToolCallbacks.from(calculateTool),
+                ToolCallbacks.from(relativeGrowthTool),
                 new ToolCallback[]{glossaryTool}
         );
     }

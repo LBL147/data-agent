@@ -20,13 +20,14 @@ userInvocable: true
 | `lookupGlossary` | 查业务术语标准口径（"活跃客户""大额"怎么算） |
 | `validateSql`   | SQL 安全校验（白名单/防注入/强制 LIMIT） |
 | `executeSql`    | 执行只读 SELECT/WITH，返回结果数据 |
-| `calculate`     | 数学表达式计算（同环比/占比/贡献度等最终标量公式） |
+| `calculate`     | 通用数学表达式计算（占比、贡献度、加权平均等） |
+| `calculateRelativeGrowth` | 两期相对增长率（含环比 / 同比）。零基期返回 `null` 和 `zero_baseline`。 |
 | `tool_search`   | 按类型发现延迟工具和参数，例如搜索 `generate_line_chart` |
 | `generate_*_chart` 等 | 使用 tool_search 实际返回的 AntV 工具生成图表 |
 
 **这张表就是你在本任务里能用的全部工具**。虽然框架常驻层还挂着 `bash`、`fileSystem`、`grep` 这些通用工具，但本任务**一律禁用**：
 
-- 数学运算 → 用 `calculate`，**禁止**用 bash 写 Python 脚本
+- 相对增长率 → 用 `calculateRelativeGrowth`。其他数学运算 → 用 `calculate`。**禁止**用 bash 写 Python 脚本。
 - 数据库访问 → 用 `executeSql` / `listTables` / `describeTables` / `lookupGlossary`，**禁止**用 bash 直连数据库
 - 文件操作 → 本任务范围内不需要，**禁止**用 `fileSystem` 或 bash 读写文件
 - 文本搜索 → 本任务，不涉及文本搜索，**禁止**用 `grep`
@@ -114,19 +115,8 @@ executeSql 成功后，过这五问再继续：
 
 ### 5. 复杂计算（按需执行）
 
-针对复杂的运算，SQL做不到的或难以做到，比如：同环比、占比、贡献度、加权平均等用 `calculate` 工具完成。
+先用 SQL 获取聚合后的标量。相对增长率（含同比、环比）用 `tool_search` 查找 `calculateRelativeGrowth`，把基期和本期的值分别传给 `baseAmount` 和 `currentAmount`。基期为零时，按题目约定直接给出 `null` 和 `zero_baseline`，或使用这个专用入口。占比、贡献度、加权平均等其他公式用 `calculate`。
 
-**正确姿势：先把聚合推给 SQL，再用 calculate 算最终标量公式**
-
-```
-1. executeSql: SELECT SUM(amount) AS curr FROM payment WHERE month = '2024-05'
-2. executeSql: SELECT SUM(amount) AS prev FROM payment WHERE month = '2024-04'
-3. calculate(
-     expression: "(curr - prev) / prev * 100",
-     variablesJson: "{\"curr\": 3298, \"prev\": 3105}"
-   )
-   → ✅ 6.2158
-```
 
 **支持**：运算符 `+ - * / % ^`；函数 `sin/cos/log/log2/log10/ln/exp/sqrt/abs/ceil/floor/max/min`，外加 `round(x, n)` 保留 n 位小数。
 
