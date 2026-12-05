@@ -1,16 +1,17 @@
 session: S5
-status: PENDING_HUMAN
-learning_phase: acceptance
+status: DONE
+learning_phase: complete
 confirmed_theory_points: [1, 2]
-current_step: Step 3 工程验收检查通过，待用户验收
-confirmed_steps: [1, 2]
+current_step: Step 3 已验收
+confirmed_steps: [1, 2, 3]
 learner_case: s5_03_self_payment_aggregation
 cases: eval/datasets/business/cases.jsonl
 coverage: eval/datasets/business/coverage.jsonl
 identity_variants: eval/datasets/business/identity-variants.jsonl
 batch: eval/runs/S5-step2-20261202-143625-0617
 result: 40 个独立题，2 个身份变体另计；已实跑 8 题，独立复算 4 条 Gold，3 个规则反例均检出
-next_action: 用户确认 S5 验收后标记 DONE；用户自行决定是否进入 S6
+accepted_by_user: 2026-12-02
+next_action: 已进入 S6，复用本批次的回答、规则分和执行证据
 
 ## 验收与覆盖
 

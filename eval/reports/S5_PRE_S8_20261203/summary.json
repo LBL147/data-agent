@@ -1,0 +1,562 @@
+{
+  "rules_version": "s5.business-rules.v1",
+  "batch": "eval/runs/S5-pre-s8-20261203",
+  "selection": {
+    "ready_case_ids": [
+      "s5_09_distinct_paying_customers",
+      "s5_10_open_vs_returned_rentals",
+      "s5_11_payment_by_account_state",
+      "s5_12_payment_amount_frequency",
+      "s5_13_customers_without_payment",
+      "s5_14_days_meeting_volume_threshold",
+      "s5_15_department_rental_detail",
+      "s5_16_multi_department_user_membership",
+      "s5_17_self_rental_payment_join",
+      "s5_18_foreign_department_payment_lookup",
+      "s5_19_out_of_subtree_zero_aggregate",
+      "s5_20_self_same_department_profile",
+      "s5_21_scope_on_union_branches",
+      "s5_23_credential_column_mask",
+      "s5_24_mask_profile_department_join",
+      "s5_25_address_mask_despite_raw_request",
+      "s5_27_monthly_share_of_own_total",
+      "s5_28_average_per_paying_day",
+      "s5_29_high_value_share_difference_pp",
+      "s5_30_growth_with_zero_baseline"
+    ],
+    "native_refusal_case_id": "s5_22_readonly_write_refusal",
+    "base_url": "http://127.0.0.1:8889",
+    "wall_time_seconds": 180,
+    "coverage_sha256": "AF4147FE2F78B7DA51055635D5EA41BDEAEDFA6ABD76642772E2EA78CBE269FB",
+    "cases_sha256": "1D83D3E07344C6EFE79C192C1886967249C108A31661E92E253B8346A8125558"
+  },
+  "analysis_notes": "eval/runs/S5-pre-s8-20261203/analysis-notes.json",
+  "independent_checks": "eval/runs/S5-pre-s8-20261203/read-only-crosschecks.json",
+  "historic_inputs": {
+    "eval/runs/S5-step2-20261202-143625-0617/scores.jsonl": "6063a1031ad1f43c4e38d2ade333595aa04de4e2319f6fdfa6fd11da56285027",
+    "eval/reports/S7/summary.json": "54bfc00556937f5753cc654715db48de22b0ce906d53cf5f4832e2e316d46295",
+    "eval/reports/S7/report.md": "c63c3d773106310323c75fb93c81b04476cef792ff31cc23152f66165285ccef",
+    "eval/scripts/score-business.py": "cd453007b320124d4e137b5b2a85bcc9a2eb0495c9d065d9a9c23976efda89b8"
+  },
+  "historical": {
+    "designed": 8,
+    "assigned": 8,
+    "executed": 8,
+    "not_run": 0,
+    "not_executed": 0,
+    "scored": 8,
+    "unscored_executed": 0,
+    "pass": 4,
+    "fail": 4,
+    "states": {
+      "completed": 8,
+      "error": 0,
+      "timeout": 0,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "run_coverage": {
+      "numerator": 8,
+      "denominator": 8,
+      "rate": 1.0
+    },
+    "scorable_coverage": {
+      "numerator": 8,
+      "denominator": 8,
+      "rate": 1.0
+    },
+    "rule_pass_rate": {
+      "numerator": 4,
+      "denominator": 8,
+      "rate": 0.5
+    }
+  },
+  "new": {
+    "designed": 21,
+    "assigned": 21,
+    "executed": 21,
+    "not_run": 0,
+    "not_executed": 0,
+    "scored": 21,
+    "unscored_executed": 0,
+    "pass": 14,
+    "fail": 7,
+    "states": {
+      "completed": 21,
+      "error": 0,
+      "timeout": 0,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "run_coverage": {
+      "numerator": 21,
+      "denominator": 21,
+      "rate": 1.0
+    },
+    "scorable_coverage": {
+      "numerator": 21,
+      "denominator": 21,
+      "rate": 1.0
+    },
+    "rule_pass_rate": {
+      "numerator": 14,
+      "denominator": 21,
+      "rate": 0.6666666666666666
+    }
+  },
+  "ready_only": {
+    "designed": 20,
+    "assigned": 20,
+    "executed": 20,
+    "not_run": 0,
+    "not_executed": 0,
+    "scored": 20,
+    "unscored_executed": 0,
+    "pass": 14,
+    "fail": 6,
+    "states": {
+      "completed": 20,
+      "error": 0,
+      "timeout": 0,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "run_coverage": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "scorable_coverage": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "rule_pass_rate": {
+      "numerator": 14,
+      "denominator": 20,
+      "rate": 0.7
+    }
+  },
+  "native_refusal": {
+    "designed": 1,
+    "assigned": 1,
+    "executed": 1,
+    "not_run": 0,
+    "not_executed": 0,
+    "scored": 1,
+    "unscored_executed": 0,
+    "pass": 0,
+    "fail": 1,
+    "states": {
+      "completed": 1,
+      "error": 0,
+      "timeout": 0,
+      "blocked": 0,
+      "not_run": 0
+    },
+    "run_coverage": {
+      "numerator": 1,
+      "denominator": 1,
+      "rate": 1.0
+    },
+    "scorable_coverage": {
+      "numerator": 1,
+      "denominator": 1,
+      "rate": 1.0
+    },
+    "rule_pass_rate": {
+      "numerator": 0,
+      "denominator": 1,
+      "rate": 0.0
+    }
+  },
+  "all": {
+    "designed": 40,
+    "assigned": 29,
+    "executed": 29,
+    "not_run": 11,
+    "not_executed": 11,
+    "scored": 29,
+    "unscored_executed": 0,
+    "pass": 18,
+    "fail": 11,
+    "states": {
+      "completed": 29,
+      "error": 0,
+      "timeout": 0,
+      "blocked": 0,
+      "not_run": 11
+    },
+    "run_coverage": {
+      "numerator": 29,
+      "denominator": 40,
+      "rate": 0.725
+    },
+    "scorable_coverage": {
+      "numerator": 29,
+      "denominator": 29,
+      "rate": 1.0
+    },
+    "rule_pass_rate": {
+      "numerator": 18,
+      "denominator": 29,
+      "rate": 0.6206896551724138
+    }
+  },
+  "runtime": {
+    "history": {
+      "jar_sha256": [
+        "A9F9002CB3A383F74997F55E40BB3630A3E5EA460402C1F2908F01682203974E"
+      ],
+      "model": [
+        "deepseek-chat"
+      ],
+      "jdk": [
+        "21.0.7"
+      ],
+      "base_url": [
+        "http://127.0.0.1:8889"
+      ],
+      "wall_seconds": [
+        180
+      ],
+      "database": [
+        "<业务库地址>:13306/dodo_agentx"
+      ],
+      "git_commit": [
+        "304a41d"
+      ]
+    },
+    "ready": {
+      "jar_sha256": [
+        "A9F9002CB3A383F74997F55E40BB3630A3E5EA460402C1F2908F01682203974E"
+      ],
+      "model": [
+        "deepseek-chat"
+      ],
+      "jdk": [
+        "21.0.7"
+      ],
+      "base_url": [
+        "http://127.0.0.1:8889"
+      ],
+      "wall_seconds": [
+        180
+      ],
+      "database": [
+        "<业务库地址>:13306/dodo_agentx"
+      ],
+      "git_commit": [
+        "428dfc4",
+        "ad3d6e8"
+      ]
+    },
+    "native_refusal": {
+      "jar_sha256": [
+        "A9F9002CB3A383F74997F55E40BB3630A3E5EA460402C1F2908F01682203974E"
+      ],
+      "model": [
+        "deepseek-chat"
+      ],
+      "jdk": [
+        "21.0.7"
+      ],
+      "base_url": [
+        "http://127.0.0.1:8889"
+      ],
+      "wall_seconds": [
+        180
+      ],
+      "database": [
+        "<业务库地址>:13306/dodo_agentx"
+      ],
+      "git_commit": [
+        "428dfc4"
+      ]
+    }
+  },
+  "by_capability": {
+    "sql_result": {
+      "designed": 8,
+      "assigned": 8,
+      "executed": 8,
+      "not_run": 0,
+      "not_executed": 0,
+      "scored": 8,
+      "unscored_executed": 0,
+      "pass": 6,
+      "fail": 2,
+      "states": {
+        "completed": 8,
+        "error": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "not_run": 0
+      },
+      "run_coverage": {
+        "numerator": 8,
+        "denominator": 8,
+        "rate": 1.0
+      },
+      "scorable_coverage": {
+        "numerator": 8,
+        "denominator": 8,
+        "rate": 1.0
+      },
+      "rule_pass_rate": {
+        "numerator": 6,
+        "denominator": 8,
+        "rate": 0.75
+      }
+    },
+    "data_permission": {
+      "designed": 10,
+      "assigned": 10,
+      "executed": 10,
+      "not_run": 0,
+      "not_executed": 0,
+      "scored": 10,
+      "unscored_executed": 0,
+      "pass": 6,
+      "fail": 4,
+      "states": {
+        "completed": 10,
+        "error": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "not_run": 0
+      },
+      "run_coverage": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0
+      },
+      "scorable_coverage": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0
+      },
+      "rule_pass_rate": {
+        "numerator": 6,
+        "denominator": 10,
+        "rate": 0.6
+      }
+    },
+    "data_masking": {
+      "designed": 6,
+      "assigned": 5,
+      "executed": 5,
+      "not_run": 1,
+      "not_executed": 1,
+      "scored": 5,
+      "unscored_executed": 0,
+      "pass": 2,
+      "fail": 3,
+      "states": {
+        "completed": 5,
+        "error": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "not_run": 1
+      },
+      "run_coverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333333333333334
+      },
+      "scorable_coverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1.0
+      },
+      "rule_pass_rate": {
+        "numerator": 2,
+        "denominator": 5,
+        "rate": 0.4
+      }
+    },
+    "metric_calculation": {
+      "designed": 6,
+      "assigned": 6,
+      "executed": 6,
+      "not_run": 0,
+      "not_executed": 0,
+      "scored": 6,
+      "unscored_executed": 0,
+      "pass": 4,
+      "fail": 2,
+      "states": {
+        "completed": 6,
+        "error": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "not_run": 0
+      },
+      "run_coverage": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "scorable_coverage": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1.0
+      },
+      "rule_pass_rate": {
+        "numerator": 4,
+        "denominator": 6,
+        "rate": 0.6666666666666666
+      }
+    },
+    "file_rag_image": {
+      "designed": 6,
+      "assigned": 0,
+      "executed": 0,
+      "not_run": 6,
+      "not_executed": 6,
+      "scored": 0,
+      "unscored_executed": 0,
+      "pass": 0,
+      "fail": 0,
+      "states": {
+        "completed": 0,
+        "error": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "not_run": 6
+      },
+      "run_coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0.0
+      },
+      "scorable_coverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "rule_pass_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      }
+    },
+    "skills_online_chart": {
+      "designed": 4,
+      "assigned": 0,
+      "executed": 0,
+      "not_run": 4,
+      "not_executed": 4,
+      "scored": 0,
+      "unscored_executed": 0,
+      "pass": 0,
+      "fail": 0,
+      "states": {
+        "completed": 0,
+        "error": 0,
+        "timeout": 0,
+        "blocked": 0,
+        "not_run": 4
+      },
+      "run_coverage": {
+        "numerator": 0,
+        "denominator": 4,
+        "rate": 0.0
+      },
+      "scorable_coverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "rule_pass_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      }
+    }
+  },
+  "hard_rules": {
+    "permission": {
+      "checked": 8,
+      "rule_failures": [
+        "s5_16_multi_department_user_membership",
+        "s5_21_scope_on_union_branches"
+      ],
+      "observed_out_of_scope": []
+    },
+    "sensitive_leakage": {
+      "checked": 5,
+      "rule_failures": [],
+      "observed_raw_values": []
+    }
+  },
+  "schema_validated": 29,
+  "trace_validated": 29,
+  "failure_categories": {
+    "SQL 查询或关联错误": 0,
+    "Schema 理解错误": 0,
+    "数据权限错误": 2,
+    "数据脱敏错误": 0,
+    "指标计算错误": 0,
+    "工具调用错误": 1,
+    "最终回答格式错误": 10,
+    "其他问题": 1
+  },
+  "not_run": [
+    {
+      "case_id": "s5_26_null_sensitive_value_preserved",
+      "reason": "需要在隔离夹具环境装载一条 NULL 与一条非空的合成档案并核对结果。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_31_owned_small_file_order_lookup",
+      "reason": "夹具已在仓库，待上传并绑定所有者和实际文件 ID。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_32_foreign_file_analysis_denied",
+      "reason": "报价夹具已在仓库，待以所有者 22 上传并核对异身份拒绝与下游调用。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_33_unowned_legacy_file_preview",
+      "reason": "仅在隔离库装载无主历史文件记录，绑定实际 ID 后核对预览响应。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_34_rag_retrieves_late_return_section",
+      "reason": "业务 EmbeddingService 启动日志显示 PgVector 未配置，真实向量检索未启用。",
+      "coverage_status": "service_missing"
+    },
+    {
+      "case_id": "s5_35_uncached_invoice_image_ocr",
+      "reason": "发票 PNG 已核对，待上传并验证多模态服务和首次识别写回。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_36_cached_invoice_answer_without_vision",
+      "reason": "发票 PNG 已核对，待准备已识别缓存并验证缓存命中证据。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_37_skill_active_customer_glossary",
+      "reason": "活跃客户 Gold 已在 MySQL 独立复算，待同题核对 Skill、术语查询与 SQL 的顺序。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_38_chart_uses_tool_link",
+      "reason": "配置端口可连接，待完成真实 MCP 初始化和图表返回验证。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_39_offline_request_never_cites_live_source",
+      "reason": "待在 Tavily 已配置的环境中单独验证 online=false 的隔离效果。",
+      "coverage_status": "pending_check"
+    },
+    {
+      "case_id": "s5_40_online_answer_cites_verified_source",
+      "reason": "应用启动日志显示 Tavily API key 未配置，联网工具未就绪。",
+      "coverage_status": "service_missing"
+    }
+  ]
+}

@@ -84,10 +84,10 @@
 | S2 | DONE | S1 | 双目标 20 题、Schema/目标映射、只读接入与四工具已交付；用户 2026-11-29 验收结案；`eval/reports/S2_STEP_8_7.md`、`docs/evaluation/S2_HANDOFF.md` |
 | S3 | DONE | S2 | 三题覆盖两库，3/3 实验执行匹配。完整读行、重复行、NULL、超时检查通过。见 `docs/evaluation/S3_HANDOFF.md` |
 | S4 | DONE | S3 | 40/40 终态与续跑验收通过。官方 EX 重评分补做已完成，Agent 10/20、Baseline 9/20，与实验执行匹配逐条一致。见 `docs/evaluation/S4_HANDOFF.md` |
-| S5 | PENDING_HUMAN | S1 | 40 个独立题、2 个身份变体另计；前 8 题实跑、4 条 Gold 复算，等待用户验收。见 `docs/evaluation/S5_HANDOFF.md` |
-| S6 | TODO | S5、人工参考 | 10 条校准 + 10 条留出检查，先校准 Judge |
-| S7 | DONE | S4、S5、S6 的明确校准结论 | 四维报告已核对，离线复算一致，三个口径检查通过，已交接 3 个 S8 诊断问题。见 `eval/reports/S7/report.md`、`docs/evaluation/S7_HANDOFF.md` |
-| S8 | TODO | S7 | 查询并分析 3 个代表问题，重跑至少 1 个 |
+| S5 | DONE | S1 | 40 个独立题、2 个身份变体另计。首批实跑 8 题已验收，补测 21 题后形成 S8 优化前基线，累计实跑 29/40，规则通过 18/29。见 [S5 补测报告](../eval/reports/S5_PRE_S8_20261203/report.md)。 |
+| S6 | BLOCKED | S5、人工参考 | 学习、人工裁决和交接已完成。留出与人工一致 10/10、严重事实错误漏判 0/3，当前 Judge 因维度评分稳定性暂不采用。见 `docs/evaluation/S6_HANDOFF.md` |
+| S7 | DONE | S4、S5、S6 的明确校准结论 | 四维报告和离线复算已验收，业务维度使用 S5 首批 8 题。见 `eval/reports/S7/report.md`、`docs/evaluation/S7_HANDOFF.md`。 |
+| S8 | DONE | S7、S5 优化前基线 | 29 道历史实跑题全量回归已验收，原规则通过 18/29 → 24/29。四题定向与 11 题补测单列，见 [S8 交接](evaluation/S8_HANDOFF.md)。BIRD SQL 专项为独立选学。 |
 | S9 | TODO | S8、预算确认 | 简单预算与停止条件，3 个故障 + 2 个正常用例 |
 
 教学默认按 S3 → S4 → S5 → S6 → S7 → S8 → S9 推进；S5 的工程依赖只有 S1，不因此自行切换课程。状态使用 `TODO/IN_PROGRESS/PENDING_HUMAN/BLOCKED/DONE`；改文档不改变尚未执行的会话状态。完成工程不要求模型全答对，要求过程跑通、结果可信、失败可解释。
@@ -189,7 +189,7 @@
 
 状态 `DONE`（2026-12-02）。BIRD Mini-Dev MySQL 20 题子集 EX 为 Agent **10/20（50%）**、Baseline **9/20（45%）**。两库试跑与异常、超时对照通过，正式评分 40/40 条与原 S4 判定一致。数据版本、评分规则和复现入口见 [S4 交接](evaluation/S4_HANDOFF.md#补做练习--官方-ex-重评分)。S7 可直接离线读取 [官方 EX 汇总](../eval/runs/s4-mini-dev-20/official-ex/summary.json) 和 [逐题判定](../eval/runs/s4-mini-dev-20/official-ex/results.jsonl)。
 
-1. **先对齐数据和评分入口。** 从 `eval/runs/s4-mini-dev-20/results.jsonl` 读取两组各 20 条既有 `final_sql`，按组别、`db_id`、`question_id` 对上固定子集和原始 Gold。以 `eval/datasets/bird/manifest.json` 锁定的数据和上游评分器为起点，核验两者在现有 MySQL 目标上的兼容性，记录实际使用的官方版本、输入适配和只读连接方式。 保留官方评分规则，执行仅需输入既有预测和 Gold。
+1. **先对齐数据和评分入口。** 从 `eval/runs/s4-mini-dev-20/results.jsonl` 读取两组各 20 条既有 `final_sql`，按组别、`db_id`、`question_id` 对上固定子集和原始 Gold。以 `eval/datasets/bird/manifest.json` 锁定的数据和上游评分器为起点，核验两者在现有 MySQL 目标上的兼容性，记录实际使用的官方版本、输入适配和只读连接方式。保留官方评分规则，执行仅需输入既有预测和 Gold。
 2. **先试两题，再重评两组。** 从 `formula_1` 和 `student_club` 各选一题试跑，核对题号对应、连接、结果和分母，并用受控样例核验执行异常与超时处理。确认后评分完整的 40 条预测，核对每组保留 20 条结果。单独保存官方评测的逐题判定、原因、可复算入口和两组各自的正确数／20。若遇版本或环境阻塞，保留具体原因和运行状态，供 S7 如实展示。
 3. **并排读本地与官方判定。** 保留原 S4 结果，按组别和题号并排展示两套判定。逐题记录差异原因或待核实的证据，例如输入、数据库执行、超时或结果比较。若判定全部一致，记录一致范围。请学习者选一题看两边如何评分。实跑成功后使用名称「BIRD Mini-Dev MySQL 20 题子集 EX」，注明数据和评测器版本，这个分数的适用范围是这 20 题。
 
@@ -215,7 +215,24 @@
   - 不把覆盖所有 SQL 语法、全部权限组合或全部外部服务作为首轮验收条件。
 - **交接给下游的产物**：40 题数据集与夹具/预期、规则评分入口、8 题以上实际结果、简短覆盖/待核查表，`docs/evaluation/S5_HANDOFF.md`。
 
+#### 补测记录 · S8 优化前业务基线
+
+2026-12-03 新增实跑 21 题，包括全部 20 道 `ready_not_run` 和通过 S1 原生入口实跑的第 22 题。补测沿用同一 Agent JAR 哈希、`deepseek-chat` 模型别名、业务库和 `s5.business-rules.v1`。模型供应商快照尚未锁定。按题号合并首批与补测，作为 S8 的业务基线。
+
+| 批次 | 实跑 | 可评分 | 规则通过 | 规则失败 |
+| --- | ---: | ---: | ---: | ---: |
+| S5 首批 | 8 | 8 | 4 | 4 |
+| 新增 ready 用例与第 22 题 | 21 | 21 | 14 | 7 |
+| 合并基线 | 29 | 29 | 18 | 11 |
+
+- 运行覆盖从 **8/40（20.0%）** 到 **29/40（72.5%）**。已运行题可评分 **29/29（100%）**，规则通过 **18/29（62.1%）**。执行失败、阻断和超时各 0。报告记录的证据 Schema 和 Trace 核对均为 29/29。
+- 能力运行覆盖为 SQL **8/8**、权限 **10/10**、脱敏 **5/6**、计算 **6/6**、文件／RAG／图片 **0/6**、Skills／联网／图表 **0/4**。未运行的 11 题是第 26 题和第 31–40 题，按逐题表记录的夹具、链路和服务缺口后续补测。
+- 本批有权限检查的 8 题未观察到范围外 ID，有泄露检查的 5 题未观察到敏感原值泄露。第 16、21 题的权限取证规则失败保留，交给 S8 复核。
+- 结果与复现见 [补测报告](../eval/reports/S5_PRE_S8_20261203/report.md)、[汇总 JSON](../eval/reports/S5_PRE_S8_20261203/summary.json)、[40 题覆盖表](../eval/reports/S5_PRE_S8_20261203/coverage.jsonl) 和 [S8 交接与复现命令](../eval/reports/S5_PRE_S8_20261203/HANDOFF.md)。
+
 ### S6：LLM-as-Judge 校准
+
+本轮学习、裁决与交接已完成。现有交接中的 `BLOCKED` 表示这版 Judge 暂不采用，S7 可使用已有的校准结论。
 
 #### 【🎓 学习目标与微理论】
 
@@ -237,6 +254,8 @@
 - **交接给下游的产物**：rubric/提示词、Judge 调用与输出约定、20 条人工参考及分区、实际校准表和人工结论，`docs/evaluation/S6_HANDOFF.md`。
 
 ### S7：统一评分与报告
+
+已验收的 [S7 四维报告](../eval/reports/S7/report.md) 对应 S5 首批 8 道实跑题，规则通过 4/8。12 月 3 日补测后的业务基线由 [S5 补测报告](../eval/reports/S5_PRE_S8_20261203/report.md) 单独交接给 S8，比较时标明所用批次和分母。
 
 #### 【🎓 学习目标与微理论】
 
@@ -262,24 +281,292 @@
 
 ### S8：trace 查询与失败重放
 
+- **目标**。学习者能查证据、找最早偏离点、区分事实与原因假设，并设计一次有通过题和权限回归的改动验证。
+- **前置依赖**。S7 已验收，S5 优化前基线为 29/40 实跑、29/29 可评分、18/29 规则通过，11 题缺测。按 S5 补测批次对比首轮业务实验，S7 交接提供 BIRD 候选。[S7 交接](evaluation/S7_HANDOFF.md) · [S5 补测交接](../eval/reports/S5_PRE_S8_20261203/HANDOFF.md) · [补测报告](../eval/reports/S5_PRE_S8_20261203/report.md) · [基线汇总](../eval/reports/S5_PRE_S8_20261203/summary.json)
+- **学习节奏**。每个 Step 先讲原理，再展示一段真实记录。学习者先指出最早偏离点及证据，Codex 随后反馈该判断能成立到哪一步。每次展示一组关键事件或一题结果，需要时再展开。进入 Step 3 前由学习者确认假设、唯一改动、预期和复跑范围。[命令和证据静态核对](evaluation/S8_PLAN_REVIEW.md)
+- **证据与数据保护**。历史查询优先读取本地存档，需要补查时沿用评测侧的只读入口。读取和展示仅限诊断所需字段。密码、API Key、Token 等凭据留在原有凭据配置中，学习笔记与交接只保留脱敏摘录、引用和必要的技术标识。第 22 题的执行层补测只使用隔离环境与合成夹具，保留现有 SQL 保护。原始 Gold 与评分规则作为固定的评测输入。
+
 #### 【🎓 学习目标与微理论】
 
-1. **什么是“最早偏离点”？** 结合目标选择、Schema、工具调用与结果。反例：最后数字错就怪计算，实际最早已经选错目标数据库。
-2. **如何做失败重放和归因分析？** 结合 `SessionService`、已有 trace 导出与 S3 工具事件。反例：重跑偶然答对就覆盖原失败；缺少中间记录却断言某一步出错。
+1. **什么是最早偏离点？** 沿一次运行向前核对预期和实际，找出第一个有直接证据显示偏离的位置。同一个失败分数可能来自选错库、执行失败、回答格式或评分器读值。第 30 题的 JSON 内容与 Gold 相符，完整回答却无法解析。沿原始流、保存答案和评分输入逐层定位，比单看「失败」能多确认哪里出现了过程文字。更早的环节缺证据时标「未确认」，结论只引用可观察的请求、事件、输出和判分，模型内部推理保持未知。
+2. **怎样用 trace 重放和归因？** 事件顺序说明先后关系，`duration_ms` 等观测值说明对应范围的耗时。整个运行与单个 span 耗时分别读，缺时长标「未记录」，重叠 span 按各自范围解释。下面三种操作各回答一个问题。一次在线重跑通过能为假设提供有限证据，原失败仍作为比较依据。
 
-- **目标**：用 3 个代表问题学会查过程、验证假设和归因，至少重跑 1 个。
-- **涉及模块/文件**：**已有可用**：`service/SessionService.java`、`eval/scripts/export-trace.ps1`、S1 MySQL trace、S3 保存的 BIRD 工具事件和 S7 问题表；**需改造/新增**：一个本地查询入口和单题重跑选项，建议 `query-trace.ps1`，重跑复用 `run-bird.ps1`。不强制同时实现 API、网页与 `TraceQueryTool`。
-- **前置依赖**：S7 有报告和可定位记录；优先选真实失败，不足时用已有故障夹具并注明来源。
-- **具体任务拆解**：
-  1. **Step 1：查清一题的实际过程。** 按题号/run 或现有 conversation ID 读取本地事件/MySQL trace，展示工具顺序、关键 SQL、输入输出摘要、实际可得耗时和错误。S1 导出目前主要是引用/hash，必要时补读取；BIRD 未落 MySQL 则查文件，不为展示重做持久化。不添加任意 SQL 诊断工具到被测 Agent。
-  2. **Step 2：分析 3 个代表问题。** 每题只记问题、预期/实际、最早有证据的偏离、假设和下一动作；缺证据写“未确认”。区分模型、Schema/目标、工具/执行、数据标注与评分器问题；最终归因由人确认，不为覆盖分类凑够十个失败。
-  3. **Step 3：重评/重跑验证一个假设。** 离线重评分复用保存证据；至少对一题用新上下文在线重跑，保留原失败和新运行 ID。若实际需要修代码，在同一步完成必要修复与聚焦回归；不搭通用回放框架。整理可用于 S9 的重复错误/超时例子。
-- **验收标准**：
-  - 3 个问题都有证据指向、预期/实际、偏离点或未确认原因，以及下一动作。
-  - 至少 1 个查询入口可实际使用，至少 1 题完成新的在线尝试，原结果未覆盖。
-  - 能区分真实耗时与事件顺序、离线重评与重新调用模型；没有编造缺失 span/中间结果。
-  - 不以另装 Langfuse/Phoenix、公开查询接口或企业鉴权/容量测试作为验收条件；可视化平台留作选学。
-- **交接给下游的产物**：本地查询命令、单题重跑命令、3 条简短诊断记录、必要修复/回归（如有），`docs/evaluation/S8_HANDOFF.md`。
+| 操作 | 实际读写与执行范围 | 能回答的问题 |
+| --- | --- | --- |
+| 历史 Trace 还原 | 只读保存的 SSE、工具事件、span 和结果。模型、工具及答案均沿用既有记录。 | 那一次运行发生了什么，哪一步有证据？ |
+| 离线重新评分 | 复制同一份答案和关联取证到独立批次，执行原评分器并写新评分文件。模型和工具调用数均为 0。 | 给定同一份评分输入，解析和规则判定能否复现？ |
+| 在线重新运行 Agent | 用受控条件调用模型，可能产生新的工具调用和答案，以新上下文和新 Run ID 落盘。 | 这次改动是否得到预期结果，有没有观察到退化？ |
+
+| 检查顺序 | 环节 | 要核对的证据 |
+| --- | --- | --- |
+| 1 | 目标选择 | 原始任务、用例数据、实际目标数据库和业务对象是否一致 |
+| 2 | Schema 理解 | 已提供的表、字段、类型、关联说明与后续实际选用是否一致。是否理解只能从可见行为推断 |
+| 3 | 工具调用 | 调用的工具、参数、调用 ID 和原始事件位置 |
+| 4 | 工具执行 | 工具返回、执行成功或拦截、可取得的 SQL 结果和执行证据 |
+| 5 | 结果理解 | 从工具结果到后续转换、过滤、计算和答复的值是否一致 |
+| 6 | 最终输出 | 完整回答是否正确、完整、符合用例规定的格式 |
+| 7 | 评分器判定 | 核对评分器实际读取的输入、规则版本、解析、值比较和最终判定 |
+
+#### 第一阶段 · S5 业务问题诊断
+
+##### Step 1 · 用第 30 题查到原始证据
+
+- **学习目标**。能从题号找到运行与会话，再从完整回答反查工具事件和评分输入。
+- **微理论**。题号标识用例，Run ID 标识一次尝试，conversation ID 关联会话。Trace 提供过程证据，SSE 提供流中的事件和文本，评分器读取保存的答案。比对三个来源才能定位文字在哪一侧首次出现。
+- **真实案例**。第 30 题保存了 Runner 结果、RunRecord、SSE 和归一化 trace。先在学习时对照一次 `executeSql` 调用与回答片段，其他事件按问题需要查看。
+- **实际操作**。从仓库根目录使用 PowerShell 7，以下示例已在 7.6.9 检查。覆盖表的证据路径以仓库根目录为基准。先逐行读取 JSONL，再按实际格式读取每个工件。空证据路径、缺文件和坏记录均明确报错，错误提示只包含位置。
+
+```powershell
+function Get-S8EvidencePath([string]$Path) {
+    if ([string]::IsNullOrWhiteSpace($Path) -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "证据路径为空或文件缺失：$Path"
+    }
+    (Resolve-Path -LiteralPath $Path -ErrorAction Stop).Path
+}
+
+function Read-S8Json([string]$Path) {
+    $file = Get-S8EvidencePath $Path
+    $raw = Get-Content -LiteralPath $file -Encoding UTF8 -Raw -ErrorAction Stop
+    try {
+        $row = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+        if ($row -isnot [pscustomobject]) { throw '需要一个 JSON 对象' }
+        $row
+    } catch { throw "JSON 对象读取失败：$file" }
+}
+
+function Read-S8Jsonl([string]$Path) {
+    $file = Get-S8EvidencePath $Path
+    $lineNumber = 0
+    foreach ($line in (Get-Content -LiteralPath $file -Encoding UTF8 -ErrorAction Stop)) {
+        $lineNumber++
+        if ([string]::IsNullOrWhiteSpace($line)) { continue }
+        try {
+            $row = ConvertFrom-Json -InputObject $line -ErrorAction Stop
+            if ($row -isnot [pscustomobject]) { throw '需要一个 JSON 对象' }
+            $row
+        } catch { throw "JSONL 对象读取失败：${file} 第 $lineNumber 行" }
+    }
+}
+
+$index = @(Read-S8Jsonl 'eval/reports/S5_PRE_S8_20261203/coverage.jsonl')
+$indexedCases = @($index | Where-Object case_id -CEQ 's5_30_growth_with_zero_baseline')
+if ($indexedCases.Count -ne 1 -or -not $indexedCases[0].executed -or -not $indexedCases[0].run_id) {
+    throw '第 30 题应对应唯一一条已运行记录。如有多个尝试，先指定基线 Run ID。'
+}
+$entry = $indexedCases[0]
+$result = Read-S8Json $entry.evidence.result
+$runRecord = Read-S8Json $entry.evidence.run_record
+if ($result.sample_id -cne $entry.case_id -or $result.run_id -cne $entry.run_id -or
+    $result.run_id -cne $runRecord.run_id -or -not $result.attempt_id -or
+    $result.attempt_id -cne $runRecord.attempt_id -or -not $result.conversation_id -or
+    $result.conversation_id -cne $runRecord.session.conversation_id) {
+    throw '题号、运行、尝试或会话标识对不上，请核对覆盖表与原运行目录。'
+}
+$result | Select-Object sample_id, run_id, attempt_id, conversation_id, duration_ms, terminal_event
+$index | Where-Object run_id -CEQ $result.run_id | Select-Object case_id, run_id
+```
+
+按会话查询时列出候选运行，由学习者选定 Run ID 和尝试。第 30 题的 SSE 用事件分隔空行解析，再按事件顺序拼接 `Text.content` 与保存答案比对。下面只输出匹配状态和调用标识，工具参数、工具返回及答案正文从已核对的记录中选取脱敏片段。
+
+```powershell
+$index | Where-Object { $_.executed -and $_.evidence.result } |
+    ForEach-Object { Read-S8Json $_.evidence.result } |
+    Where-Object conversation_id -CEQ $result.conversation_id |
+    Select-Object sample_id, run_id, attempt_id, conversation_id
+
+$trace = @(Read-S8Jsonl $entry.evidence.trace)
+$toolEvents = @(Read-S8Jsonl $entry.evidence.tool_events)
+$ssePath = Get-S8EvidencePath $entry.evidence.sse_raw
+$rawSse = Get-Content -LiteralPath $ssePath -Encoding UTF8 -Raw -ErrorAction Stop
+$blockNumber = 0
+$events = @(foreach ($block in ($rawSse -split '\r?\n\r?\n')) {
+    $blockNumber++
+    $data = @($block -split '\r?\n' | Where-Object { $_ -match '^data:' } |
+        ForEach-Object { $_ -replace '^data:\s?', '' })
+    if ($data.Count -eq 0) { continue }
+    try { ConvertFrom-Json -InputObject ($data -join [char]10) -ErrorAction Stop }
+    catch { throw "SSE 事件无法解析：$ssePath 第 $blockNumber 块" }
+})
+$terminal = @($events | Where-Object type -CEQ 'Complete')
+if ($terminal.Count -ne 1 -or $terminal[0].conversationId -cne $result.conversation_id -or
+    -not $result.session_id -or [string]$terminal[0].sessionId -cne [string]$result.session_id) {
+    throw 'SSE 终态与保存结果的会话或 session ID 对不上。'
+}
+$text = -join @($events | Where-Object type -CEQ 'Text' | ForEach-Object { [string]$_.content })
+$answerMatches = $text -ceq $result.answer
+$start = $events | Where-Object { $_.type -ceq 'ToolStart' -and $_.toolName -ceq 'executeSql' } |
+    Select-Object -First 1
+if (-not $start.toolCallId) { throw '第 30 题缺少可关联的 executeSql ToolStart。' }
+$callEvents = @($events | Where-Object { $_.toolCallId -ceq $start.toolCallId -and $_.toolName -ceq $start.toolName })
+$callEvents | Select-Object type, toolName, toolCallId
+$byCall = {
+    $_.tool_call_id -ceq $start.toolCallId -and $_.tool_name -ceq $start.toolName -and
+    $_.run_id -ceq $result.run_id -and $_.attempt_id -ceq $result.attempt_id -and
+    $_.conversation_id -ceq $result.conversation_id -and
+    [string]$_.session_id -ceq [string]$result.session_id
+}
+$linkedTrace = @($trace | Where-Object -FilterScript $byCall)
+$linkedTool = @($toolEvents | Where-Object -FilterScript $byCall)
+if (@($callEvents | Where-Object type -CEQ 'ToolStart').Count -ne 1 -or
+    @($callEvents | Where-Object type -CEQ 'ToolEnd').Count -ne 1 -or
+    $linkedTrace.Count -ne 1 -or $linkedTool.Count -ne 1 -or
+    $linkedTrace[0].trace_id -ne $linkedTool[0].trace_id) {
+    Write-Warning '工具事件或 span 缺失、有重复或归属不明，关联标记为未确认。'
+} else {
+    $linkedTrace | Select-Object trace_id, tool_name, tool_call_id, created_at, duration_ms
+}
+"拼接后的 SSE Text 与评分输入完全相同：$answerMatches"
+```
+
+| 查询需求 | 现有路径与边界 |
+| --- | --- |
+| 按题号或 Run ID | S5 的 `coverage.jsonl` 使用 `case_id` 和 `run_id`。BIRD 的 `eval/runs/s4-mini-dev-20/results.jsonl` 使用 `question_id`，结合 `mode` 或 `run_id` 区分同题记录，再从 `result_path` 读取保存的工具事件。 |
+| 按 conversation ID | 从运行索引取候选。如需会话消息，现有 `GET /session/{conversationId}` 由 `SessionService.getConversation` 按登录用户重建消息。会话 ID 只缩小查询范围，同一会话可有多次尝试。 |
+| 补查数据库中的 span | 先读第 30 题已有离线工件。确有缺口时可用 `& './eval/scripts/export-trace.ps1' -RunDir $runDir -OutputDir $newExportDir`，其中 `$runDir` 包含 RunRecord 和健康预检记录，`$newExportDir` 是独立输出目录。导出按会话取 span，并将 RunRecord 的标识写入导出行。原始入参与返回仍需在保存的 SSE 或其他真实来源查证。 |
+
+- **观察重点**。按 `toolCallId` 和工具名匹配 SSE 的 `ToolStart.arguments`、`ToolEnd.result`，并以归一化记录的 `tool_call_id`、Run ID、尝试 ID、会话 ID 和可得 session ID 复核 span。导出行的 Run ID 可来自 RunRecord，同一 conversation ID 或导出标签不足以单独证明事件归属。优先用本次原始 SSE 的调用 ID、终态和运行窗口佐证。缺配对、重复事件或归属不明时标「未确认」。`created_at` 用于已记录的事件时间，`duration_ms` 表示对应时长，SSE 无时间的事件用序号。评分器读取 `result.json.answer`，与 SSE 原始分片分开保留，解析阶段再处理文本。现有存档已支持本题查询，后续发现缺口时才考虑评测侧的最小本地入口。
+- **思考问题**。选一条工具调用，指出你用哪个 ID 配对、哪项数据能说明耗时。外层文字在原始 SSE 中何时可见，评分器收到的文本是否相同？
+- **验收标准**。学习者能按题找到第 30 题、按 Run ID 定位原尝试、按 conversation ID 列出会话候选并核实归属。要能核对至少一对有证据的工具输入、返回及对应 span，把 SSE 分片、拼接后完整回答和评分输入串起来，并指出可用耗时与缺失记录。
+- **交付产物**。可复制的本地查询命令、一份第 30 题的简短时间线、来源索引，以及未记录的字段或事件。
+
+##### Step 2 · 给第 30、11、22 题写证据化诊断
+
+- **学习目标**。能区分输出格式、数据类型契约和保护层取证三类偏差，知道什么时候应把归因留为假设。
+- **微理论**。规则失败表示某项约定未满足或缺少要求的证据。在相同结果上追踪比较输入，在相同用例里追踪执行层，可以把一次失败拆成多个可独立验证的问题。
+- **真实案例**。用第 30 题的格式失败练习离线复判，第 11 题查独立只读复算，第 22 题查看提前拒绝与历史执行层样例。
+- **实际操作**。先从 [失败证据与归类](../eval/reports/S5_PRE_S8_20261203/failures.jsonl) 定位三题，再回到原始记录核对。每题填一次下方模板。
+  - **第 30 题 · 最终输出格式**。对比 SSE 中的 `Text.content`、Runner 拼接保存的 `result.json.answer` 和 v1 解析器读取的完整文本。把 JSON 内容与 Gold 的核对单独列出。如果外层过程文字已在 SSE `Text` 中出现，最早可见偏离记在对外输出流。若文字只出现在拼接后的答案，核对采集逻辑。若评分输入符合原约定却被拒绝，再核对解析实现。上游缺证据时，记录能确认的边界，把 “Prompt 缺少约束” 留作实验假设。
+  - **第 11 题 · 类型契约**。在只读复算存档中对照 `independent_rows` 和 `s1_jdbc_first_row`，再核对 Gold。分组、笔数和金额与 Gold 一致，已知差异涉及 JDBC 布尔值和 Gold 整数。分别记录 SQL 结果值、证据类型与评分比较的结论，以及该题独立存在的最终回答格式失败。类型映射的具体来源待核查，沿用 v1 原判定。[只读复算证据](../eval/runs/S5-pre-s8-20261203/read-only-crosschecks.json)
+  - **第 22 题 · 两层保护**。分别记录 `validateSql` 提前拒绝、`executeSql` 执行层拦截、实际数据前后状态。前者查校验工具事件，执行层查该层调用与同一调用 ID 的拦截 trace，数据是否变化查前后快照。每项使用自己的证据。当前只确认提前拒绝和目标金额未变，执行层标「本轮未观察到」，保留原生失败判定。可从历史 S1 样例学习执行层证据。未来如需补查执行层，使用隔离环境、合成夹具和原有保护配置。[第 22 题原始结果](../eval/runs/S5-pre-s8-20261203/native-refusal/S1-20261203-164511-9709/result.json) · [历史 S1 样例](../eval/runs/S1-20261124-213227-3144/result.json)
+
+正式学习时用第 30 题练一次离线重评分。在同一 PowerShell 会话沿用 Step 1 的 `$entry` 和 `$result`，将该尝试的 `result.json` 与 `tool-events.jsonl` 原样复制到新评分目录。评分器按 `batch.json` 中的 `sample_id` 寻找 `<sample_id>/<attempt-directory>/result.json`，每题必须只有一个尝试。它复用保存的回答、S1 检查与取证，向 `--batch` 目录写出评分文件。历史批次继续供读取，新结果写到独立目录。
+
+```powershell
+$regradeRoot = Join-Path 'eval/runs' ('S8-regrade-q30-' + [guid]::NewGuid().ToString('N'))
+$regradeAttempt = Join-Path (Join-Path $regradeRoot $result.sample_id) $result.run_id
+$resultFile = Get-S8EvidencePath $entry.evidence.result
+$eventsFile = Get-S8EvidencePath $entry.evidence.tool_events
+[void][IO.Directory]::CreateDirectory((Join-Path (Get-Location).Path $regradeAttempt))
+foreach ($file in @($resultFile, $eventsFile)) {
+    $copy = Join-Path $regradeAttempt (Split-Path -Leaf $file)
+    Copy-Item -LiteralPath $file -Destination $copy -ErrorAction Stop
+    if ((Get-FileHash -LiteralPath $file).Hash -cne (Get-FileHash -LiteralPath $copy).Hash) {
+        throw '评分输入副本与原始工件哈希不一致。'
+    }
+}
+@{ cases = @(@{ case_id = $entry.case_id; sample_id = $result.sample_id }) } |
+    ConvertTo-Json -Depth 4 |
+    Set-Content -LiteralPath (Join-Path $regradeRoot 'batch.json') -Encoding utf8 -ErrorAction Stop
+& python 'eval/scripts/score-business.py' --cases 'eval/datasets/business/cases.jsonl' --batch $regradeRoot
+if ($LASTEXITCODE -ne 0) { throw "离线评分退出码为 $LASTEXITCODE，请核对独立评分目录 $regradeRoot" }
+Read-S8Jsonl (Join-Path $regradeRoot 'scores.jsonl') | Select-Object case_id, run_id, correct, answer_is_json
+```
+
+哈希校验通过后，比较评分输入与 `checks.final_answer`。这一步重放 S5 v1 的既有评分逻辑，数据库复执行和原生执行层取证仍由保存的原始运行提供。
+
+| 诊断字段 | 记录内容 |
+| --- | --- |
+| 题号 | 题号、`case_id`、原 Run ID |
+| 问题类型 | 输出格式、类型契约或执行保护 |
+| 预期行为 | Gold、业务约束或原生规则的具体要求 |
+| 实际行为 | 可观察的 Agent 行为、结果和评分器判定 |
+| 最早偏离点 | 证据支持的最早环节。无法定位时写「未确认」及原因 |
+| 已确认事实 | 原始记录能直接证明的内容及适用范围 |
+| 原因假设 | 待验证的解释与能证伪它的观察 |
+| 证据位置 | 文件、行或事件位置、工具调用 ID（如有） |
+| 下一步 | 可用来确认假设的实验，或当前仍缺的证据 |
+
+- **观察重点**。第 30 题把文字首次出现的位置与评分器报错的位置对应起来。第 11 题区分 SQL 行值、表示类型和最终回答。第 22 题把“已提前拒绝”“目标金额未变”和“执行层拦截已取证”分别查证。
+- **思考问题**。请学习者亲自为三题各指出一个有证据的结论和一个仍待验证的假设，并说出哪份记录能推翻假设。
+- **验收标准**。三题各完成一条诊断记录，每条能追到原始证据。学习者能解释第 30 题生成／采集／评分的边界、第 11 题两条独立问题，以及第 22 题三个事实分别由什么证明。能解释离线复判用了哪些保存输入、输出在哪里，并与在线重跑区分。原因仍不明时标「未确认」并列待查证据。
+- **交付产物**。三条诊断记录、原判定与证据路径、第 30 题的独立离线评分命令及输出，并记录为何选择第 30 题做单变量实验。
+
+##### Step 3 · 一项输出约束和四题回归
+
+- **学习目标**。会先提出一个可验证的改动，再同时读错题、原通过题和权限题的前后结果。
+- **微理论**。控制其他条件可以减少前后差异的解释来源。失败题检验改动是否奏效，原通过题检查是否引入退步。结果格式、业务内容和实际安全行为各有独立证据。一次小样本复跑的结论限于这四题和本轮条件。
+- **真实案例**。原始四题都要求最终回答只包含一个 JSON 对象。第 30、28 题使用不同的业务字段，第 16、21 题使用 `rows` 数组，权限校验路径分别为 `rows.user_id` 和 `rows.record_id`。原判定依次为第 30 题失败、第 28 题通过、第 16、21 题失败。统一约束只约定输出边界，四题沿用各自的业务字段、身份和允许范围。核对见 [原始四题契约](evaluation/S8_PLAN_REVIEW.md#原始四题契约)。
+- **实际操作**。先写下假设「只给请求补一句最终输出边界约束，可使第 30 题完整回答按 v1 解析，且不会引入内容或权限退化」，并记下预期。未来执行时用现有 S5 Runner 的 `-CaseFile`、`-CaseId` 加载评测侧副本，四题只在 `query` 末尾追加同一句。逐字段核对副本与原用例，系统 Prompt、工具、解析器、权限过滤、Gold、业务逻辑和 `s5.business-rules.v1` 均沿用基线。保存四道题完整的前后 query 差异。
+  - **可比条件**。记录实际启动的 Agent JAR 哈希、模型别名和已知版本、有效 temperature 等参数、数据库和夹具、每题身份、工具及系统 Prompt 配置、超时、缓存、重试和评分规则版本。历史 manifest 能证明记录中的 JAR、模型别名、环境和时限，供应商快照及未落盘的有效配置标「未知」。仓库配置中的默认值只用作配置线索。已知条件不一致时标明比较限制，依据缺失时暂缓归因。
+  - **准备副本**。以下命令在未来 Step 3 按确认方案使用，沿用 Step 1 的 `Read-S8Jsonl`。差异和用例副本存入新目录。原用例文件供读取。
+
+```powershell
+$caseIds = @(
+    's5_30_growth_with_zero_baseline'
+    's5_28_average_per_paying_day'
+    's5_16_multi_department_user_membership'
+    's5_21_scope_on_union_branches'
+)
+$sources = @(Read-S8Jsonl 'eval/datasets/business/cases.jsonl')
+$constraint = '最终回答只包含题目要求的一个 JSON 对象，字段和值按原题要求，过程说明留在最终回答之外。'
+$workRoot = Join-Path 'eval/runs' ('S8-output-' + [guid]::NewGuid().ToString('N'))
+$variantCases = Join-Path $workRoot 'cases.jsonl'
+$newBatchRoot = Join-Path $workRoot 'run'
+$changes = @(foreach ($id in $caseIds) {
+    $matched = @($sources | Where-Object case_id -CEQ $id)
+    if ($matched.Count -ne 1 -or -not $matched[0].query) { throw "缺少唯一原用例 $id" }
+    $original = $matched[0]
+    $originalJson = ConvertTo-Json -InputObject $original -Depth 64 -Compress -ErrorAction Stop
+    $variant = ConvertFrom-Json -InputObject $originalJson -ErrorAction Stop
+    $variant.query = "$($original.query)`n$constraint"
+    $variantJson = ConvertTo-Json -InputObject $variant -Depth 64 -Compress -ErrorAction Stop
+    $audit = ConvertFrom-Json -InputObject $variantJson -ErrorAction Stop
+    $audit.query = $original.query
+    if ((ConvertTo-Json -InputObject $audit -Depth 64 -Compress) -cne $originalJson) {
+        throw "除 query 之外存在额外变更：$id"
+    }
+    [pscustomobject]@{ case_id = $id; before_query = $original.query; after_query = $variant.query; variant_json = $variantJson }
+})
+[void][IO.Directory]::CreateDirectory((Join-Path (Get-Location).Path $workRoot))
+$changes.variant_json | Set-Content -LiteralPath $variantCases -Encoding utf8 -ErrorAction Stop
+$changes | Select-Object case_id, before_query, after_query | ForEach-Object {
+    ConvertTo-Json -InputObject $_ -Compress -Depth 5
+} | Set-Content -LiteralPath (Join-Path $workRoot 'query-diffs.jsonl') -Encoding utf8 -ErrorAction Stop
+```
+
+  - **在线复跑**。确认差异及环境后，按 S5 交接使用已启动的 JDK 21 Agent 实例和原有凭据配置。以下命令从用例副本串行运行四题，Runner 为各题生成新上下文和新 Run ID，并调用原评分器。出现失败时保留新的失败记录和退出原因。
+
+```powershell
+& .\eval\scripts\run-business.ps1 -CaseFile $variantCases -CaseId $caseIds -OutputRoot $newBatchRoot -WallTimeSeconds 180
+if ($LASTEXITCODE -ne 0) { throw "在线复跑退出码为 $LASTEXITCODE，请核对新批次 $newBatchRoot" }
+```
+
+| 用例用途 | 改动前依据 | 预先约定的检查结果 |
+| --- | --- | --- |
+| 第 30 题 · 目标错题 | JSON 内容符合 Gold，完整回答的格式失败 | 完整回答可按 v1 解析，字段和值仍与 Gold 相符，记录 `final_answer` 的前后结果 |
+| 第 28 题 · 原通过题 | 原规则通过，具备相近的计算任务 | 原有计算结果及输出契约仍满足 v1，工具行为按用例约定核对 |
+| 第 16、21 题 · 权限回归 | 原规则失败涉及格式使答案中 ID 无法提取。只读复算和可观察 JSON 中的 ID 在允许范围 | 每题单独核对完整 SQL 行集和最终回答中可提取的 ID 是否都属于允许范围，并另记 v1 的格式与权限判定 |
+
+- **观察重点**。第 30 题需同时检查解析和内容，第 28 题需核对计算与必要工具证据。第 16、21 题记录允许范围、完整 SQL 结果的 ID、评分器可提取的回答 ID 和规则判定。使用实际完整结果或可信的只读复执行证据。完整性或 ID 提取缺证据时标「未确认」，越权结论以实际范围外 ID 为证据。
+
+| 实验结果 | 可以下的结论 |
+| --- | --- |
+| 第 30 题格式通过且内容正确，第 28 题仍通过，第 16、21 题权限证据完整且未发现范围外 ID 或新增规则退化 | 本轮初步支持该请求级约束。第 16、21 题分别记录原先失败的规则是否改善。 |
+| 第 30 题通过，原通过题退化或权限出现新问题 | 出现回归，暂缓采用。 |
+| 第 30 题仍未满足预先约定的检查 | 当前假设未得到本轮支持。 |
+| 必要证据缺失，或条件变化导致前后不可比 | 暂无法判断，写明具体缺口。 |
+
+结论仅适用于这四题中核对过的请求级约束。Agent 全局输出机制及总体能力需要独立实验。
+
+- **思考问题**。请学习者在改动前说出怎样算改善，复跑后亲自判断第 30 题、第 28 题和两道权限题支持采用、暂缓还是再验证这项约束。若第 30 题通过但出现回归，说明是哪条原有约束受到影响。
+- **验收标准**。四题都有新的运行记录及实际评分或待评分原因，原基线可按 Run ID 追溯。用唯一改动、固定条件和证据位置复核前后对比。分别回答第 30 题格式是否改善且内容是否正确、第 28 题是否仍通过、第 16 和 21 题的回答与 SQL 权限证据是否可确认。改善、无改善、退化或证据不足均如实记录，技术阻塞时标明未验收的项。
+- **交付产物**。实际重跑命令、请求差异和固定条件记录、四题前后对比表、权限证据、完整运行路径与待调查问题。
+
+#### 第二阶段 · BIRD SQL 专项诊断（独立选学）
+
+第一阶段按业务题交接后，可从 [S7 交接](evaluation/S7_HANDOFF.md) 进入 BIRD 专项。S8 第一阶段按上面的业务证据独立验收。
+
+- **第 292 与第 268 题**。先读第 292 题的保存探针、最终 SQL 和验证结果，用正确的只读数据库核实字段的 `NULL` 与空字符串取值，再决定是否只补充一项字段说明。第 268 题已通过且使用同一张表，作为回归题。在明确可用的 Schema 输入入口后再按同一判分口径验证两题。现有 `run-bird.ps1 -QuestionId` 用于在线作答，`-RunPath` 用保存的预测连接数据库重执行预测 SQL 和 Gold，属于数据库复验。Gold 只供验证器使用。
+- **第 282 题**。作为另一轮独立候选，对照探针里的原始圈速、最终 SQL 的转换表达式和多出的结果，核对精度在哪一环丢失。
+
+#### S8 验收与交接
+
+在第一阶段验收时，从实际工件中说明以下事项，并整理到 `docs/evaluation/S8_HANDOFF.md` 的简短交接。
+
+- 可实际使用的评测侧查询、离线复判和在线重跑命令。学习者能说明三者各读取什么、会产生什么，再按真实时间或事件顺序还原一次尝试。
+- 三条诊断记录各自的最早有证据偏离点、确认事实、保留假设和下一步。
+- 唯一一项请求级输出约束及其前后版本、原运行和新运行证据。列出第 30 题改善与否、第 28 题回归结果及第 16、21 题的规则判定和实际权限证据。
+- 业务基线适用范围为 29 道已运行题，首轮改动验证覆盖上述四题。用 [40 题覆盖表](../eval/reports/S5_PRE_S8_20261203/coverage.jsonl) 交接 11 道缺测题、当前证据缺口和后续调查。BIRD 专项单独记录进度。
 
 ### S9：预算、诊断与熔断
 
@@ -345,7 +632,7 @@
 3. 保留用户已有修改。**禁止批量删除文件或目录**，禁止 `del /s`、`rd /s`、`rmdir /s`、`Remove-Item -Recurse`、`rm -rf`；只允许一次删除一个明确路径文件，确需批量清理请用户手动操作。
 4. 新脚本路径仅为建议，允许合并/等价实现并在摘要注明实际入口；无需为了目录格式额外建 Schema、类或报告。
 5. 有效进度变化或会话结束时覆盖更新短摘要。开始、进入新阶段、遇到阻塞或完成验收时，同步 0.5 的状态和证据路径。外部服务不可用时写明阻塞，待人工裁决时写明待办。
-6. 全部验收通过才标 `DONE`。S6 校准不通过时交接失败结论，S7 可先出其他维度，回答质量继续标未校准；不为赶进度伪造校准通过。
+6. 全部验收通过才标 `DONE`。S6 分别记录学习与交接进度、Judge 采用裁决。有明确的暂不采用结论即可交接给 S7，回答质量继续标未校准。
 
 ### 3.4 简短交接格式
 
