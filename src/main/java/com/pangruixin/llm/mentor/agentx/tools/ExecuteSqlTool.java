@@ -91,20 +91,26 @@ public class ExecuteSqlTool {
             return "❌ 内部错误：用户身份未注入，无法执行 SQL。请告知用户稍后重试，若持续出现请重新登录。";
         }
         String finalSql;
-        if (!dataPermissionEnabled) {
-            finalSql = safeSql;
-        } else {
-            try {
+        try {
+            if (!dataPermissionEnabled) {
+                if (dataScopeRewriter.accessesUserDepartments(safeSql)) {
+                    return "❌ 已拦截（未执行）。读取 sys_user_dept 必须开启数据权限过滤。";
+                }
+                finalSql = safeSql;
+            } else {
                 DataScopeContext ctx = dataScopeResolver.resolve(uid);
+                if (ctx == null || !uid.equals(ctx.userId())) {
+                    return "❌ 已拦截（未执行）。无法确认当前用户的数据权限。";
+                }
                 finalSql = dataScopeRewriter.rewrite(safeSql, ctx);
-            } catch (DataScopeRewriter.RewriteException e) {
-                log.warn("[dodo-agentx] 数据权限改写失败（已拦截）：{}", e.getMessage());
-                return "❌ 已拦截（数据权限改写失败）。原因：" + e.getMessage()
-                        + "\n请检查 SQL 语法并重写。若涉及 LEFT JOIN 受权限控制表，请将右表过滤条件放入 JOIN ON，"
-                        + "或先过滤右表子查询后再 LEFT JOIN；如果业务只需要有匹配数据，请改用 INNER JOIN。";
             }
+        } catch (DataScopeRewriter.RewriteException e) {
+            log.warn("[dodo-agentx] 数据权限改写失败（已拦截）：{}", e.getMessage());
+            return "❌ 已拦截（数据权限改写失败）。原因：" + e.getMessage();
+        } catch (RuntimeException e) {
+            log.warn("[dodo-agentx] 数据权限检查失败（已拦截）：{}", e.getClass().getSimpleName());
+            return "❌ 已拦截（未执行）。无法确认当前用户的数据权限。";
         }
-
         // 3. 执行计划预检查
         ExplainPrecheckService.PrecheckResult precheck = explainPrecheckService.check(finalSql);
         if (!precheck.allowed()) {
