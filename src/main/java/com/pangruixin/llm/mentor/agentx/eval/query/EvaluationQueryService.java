@@ -5,6 +5,7 @@ import com.pangruixin.llm.mentor.agentx.domain.entities.ValidationResult;
 import com.pangruixin.llm.mentor.agentx.eval.targets.EvaluationDataSourceManager;
 import com.pangruixin.llm.mentor.agentx.eval.targets.EvaluationExecutionContext;
 import com.pangruixin.llm.mentor.agentx.service.ExplainPrecheckService;
+import com.pangruixin.llm.mentor.agentx.service.JdbcExecution;
 import com.pangruixin.llm.mentor.agentx.service.ReadOnlyQueryRunner;
 import com.pangruixin.llm.mentor.agentx.service.SqlSafetyGuard;
 
@@ -38,6 +39,10 @@ public final class EvaluationQueryService {
     }
 
     public EvaluationQueryOutcome execute(EvaluationExecutionContext context, String sql) {
+        return execute(context, sql, JdbcExecution.DIRECT);
+    }
+
+    public EvaluationQueryOutcome execute(EvaluationExecutionContext context, String sql, JdbcExecution execution) {
         Objects.requireNonNull(context, "context 不能为空");
 
         String originalSql = sql == null ? "" : sql;
@@ -52,14 +57,15 @@ public final class EvaluationQueryService {
         }
 
         DataSource target = dataSources.acquire(context);
-        ExplainPrecheckService.PrecheckResult precheck =
-                explainPrecheck.check(target, guardedSql);
+        ExplainPrecheckService.PrecheckResult precheck = execution == JdbcExecution.DIRECT
+                ? explainPrecheck.check(target, guardedSql) : explainPrecheck.check(target, guardedSql, execution);
         if (!precheck.allowed()) {
             return EvaluationQueryOutcome.explainRejected(
                     context, originalSql, guardedSql, precheck.reason());
         }
 
-        SqlResult result = queryRunner.execute(target, guardedSql);
+        SqlResult result = execution == JdbcExecution.DIRECT
+                ? queryRunner.execute(target, guardedSql) : queryRunner.execute(target, guardedSql, execution);
         return EvaluationQueryOutcome.executed(
                 context, originalSql, guardedSql, precheck.reason(), result);
     }

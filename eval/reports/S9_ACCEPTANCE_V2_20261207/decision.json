@@ -1,0 +1,145 @@
+{
+  "decision_version": "s9-acceptance-v2",
+  "recorded_on": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "approval": {
+    "authorized_by": "S9 user",
+    "approved_in": "S9 chat confirmation",
+    "history_provenance_signed_off": true,
+    "approved_scope": "Two documented database address redactions in the S5 derived reports for this archived S9 batch."
+  },
+  "batch": "eval/runs/s9-f3-matrix-20261207-150400",
+  "inputs": {
+    "original_acceptance": {
+      "path": "eval/runs/s9-f3-matrix-20261207-150400/acceptance.json",
+      "sha256": "c738c6a665e7998e31d4411be1108edfacce89bf17615e3ded5af087a32551fc"
+    },
+    "test_plan": {
+      "path": "eval/runs/s9-f3-matrix-20261207-150400/test-plan.json",
+      "sha256": "ef5001522e3f320da09b992d7308540e7837485e1a6bda9c7db4f96296c410a9"
+    },
+    "history_before": {
+      "path": "eval/runs/s9-f3-matrix-20261207-150400/history-before.json",
+      "sha256": "6b5b908267155376c7769bbc8d792857b75fd23613443eb60c3b5457cf049d3f"
+    },
+    "history_after": {
+      "path": "eval/runs/s9-f3-matrix-20261207-150400/history-after.json",
+      "sha256": "6b5b908267155376c7769bbc8d792857b75fd23613443eb60c3b5457cf049d3f"
+    },
+    "history_index": {
+      "path": "eval/runs/S8-full-regression-20261205-4217f79/history-fingerprints.jsonl",
+      "sha256": "fa1de79b919f5bc5b127316816635252eb1c02966d0735c5725932263221565f"
+    },
+    "provenance_proof": {
+      "path": "eval/runs/s9-history-fingerprint-audit-20261207-151657/s5-provenance-proof.json",
+      "sha256": "87f7a2ee36b8c4429fcdeebcb8d0454cb7bfab33e21bb69a83d95898ff21c05e"
+    },
+    "archived_original_summary": {
+      "path": "eval/runs/S5-pre-s8-20261203/report-recheck/summary.json",
+      "sha256": "736eaf76e6c0819082c8c2f62a545399d37e02439890c8385c70e444376ac4b5"
+    },
+    "f3_individual_verification": {
+      "path": "eval/runs/s9-f3-aligned-20261207-150146/f3-verification.json",
+      "sha256": "2cc4a65a84b788bfaa0c04d14d047ea5da6b079c5e71597d4a40d6e92121bd34"
+    },
+    "f3_matrix_verification": {
+      "path": "eval/runs/s9-f3-matrix-20261207-150400/f3-verification.json",
+      "sha256": "956f723943d11c742a727ab9da932c308bfe7675984fdf59c6e929dfcb384155"
+    },
+    "original_validator": {
+      "path": "eval/scripts/run-s9-validation.py",
+      "sha256": "c36336ec440ed827d841b5ff87e58ee823bf94ef2b3ef772334372c8230dd51b"
+    }
+  },
+  "archive_policy": {
+    "scope": "Named exceptions apply only to the original acceptance record pinned above.",
+    "default_rule": "Exact SHA-256 of file bytes against the historical index.",
+    "exception_rule": "Path, original and redacted SHA-256, release commit and exact three replacements must all match the pinned provenance proof.",
+    "fail_on_unexplained_mismatch": true
+  },
+  "approved_redactions": [
+    {
+      "path": "eval/reports/S5_PRE_S8_20261203/report.md",
+      "original_sha256": "93cd397de1755e65552a4adc362c1c4d46ac3976a5d1275439e5cd40341a292c",
+      "current_sha256": "1f062bb1f0bec91298ef28c486c96553290c9796029be68aed35cf0db52674cb",
+      "normalized_sha256": "93cd397de1755e65552a4adc362c1c4d46ac3976a5d1275439e5cd40341a292c",
+      "release_commit": "fdb2d4885d94bea4b4b426f2fc0daf2434c5fa4c",
+      "replacement": {
+        "placeholder": "<业务库地址>",
+        "count": 3,
+        "lines_1_based": [
+          22,
+          23,
+          24
+        ]
+      },
+      "provenance_proof": {
+        "path": "eval/runs/s9-history-fingerprint-audit-20261207-151657/s5-provenance-proof.json",
+        "sha256": "87f7a2ee36b8c4429fcdeebcb8d0454cb7bfab33e21bb69a83d95898ff21c05e"
+      }
+    },
+    {
+      "path": "eval/reports/S5_PRE_S8_20261203/summary.json",
+      "original_sha256": "736eaf76e6c0819082c8c2f62a545399d37e02439890c8385c70e444376ac4b5",
+      "current_sha256": "8705f29b1f183d29565f7531b3184fadc8c8617eb2af5bf6d24de9b09ed28092",
+      "normalized_sha256": "736eaf76e6c0819082c8c2f62a545399d37e02439890c8385c70e444376ac4b5",
+      "release_commit": "fdb2d4885d94bea4b4b426f2fc0daf2434c5fa4c",
+      "replacement": {
+        "placeholder": "<业务库地址>",
+        "count": 3,
+        "lines_1_based": [
+          224,
+          247,
+          271
+        ],
+        "json_pointers": [
+          "/runtime/history/database/0",
+          "/runtime/ready/database/0",
+          "/runtime/native_refusal/database/0"
+        ]
+      },
+      "provenance_proof": {
+        "path": "eval/runs/s9-history-fingerprint-audit-20261207-151657/s5-provenance-proof.json",
+        "sha256": "87f7a2ee36b8c4429fcdeebcb8d0454cb7bfab33e21bb69a83d95898ff21c05e"
+      }
+    }
+  ],
+  "original_strict_result": {
+    "accepted": false,
+    "raw_byte_matches": 339,
+    "history_entries": 341,
+    "raw_mismatch_paths": [
+      "eval/reports/S5_PRE_S8_20261203/report.md",
+      "eval/reports/S5_PRE_S8_20261203/summary.json"
+    ]
+  },
+  "versioned_result": {
+    "accepted": true,
+    "functional_cases_passed": 10,
+    "functional_cases_total": 10,
+    "f3_individual_passed": 3,
+    "raw_byte_matches": 339,
+    "history_entries": 341,
+    "raw_mismatch_paths": [
+      "eval/reports/S5_PRE_S8_20261203/report.md",
+      "eval/reports/S5_PRE_S8_20261203/summary.json"
+    ],
+    "approved_redaction_count": 2,
+    "unexplained_mismatch_count": 0
+  },
+  "remote_and_resource_status": {
+    "third_sql_exact_mysql_terminal": "unknown",
+    "http_connection_pool_return": "unknown",
+    "production_model_remote_work_end": "unknown"
+  },
+  "evidence_and_reproduction": {
+    "original_matrix_report": "eval/runs/s9-f3-matrix-20261207-150400/acceptance-report.md",
+    "original_first_batch": "eval/runs/s9-step3-20261207-005304/acceptance.json",
+    "slow_hash_diagnosis": "docs/evaluation/S9_SQL_TIMEOUT_DIAGNOSIS.md",
+    "slow_hash_mysql_log": "eval/runs/s9-sql-timeout-diagnosis-20261207-014643/fixture/mysql-general.log",
+    "history_audit_report": "docs/evaluation/S9_HISTORY_FINGERPRINT_AUDIT.md",
+    "final_handoff": "docs/evaluation/S9_HANDOFF.md",
+    "verify_decision_from_repository_root": "python -X utf8 -B eval/reports/S9_ACCEPTANCE_V2_20261207/verify.py",
+    "runtime_replay_entry": "eval/scripts/run-s9-validation.py"
+  }
+}

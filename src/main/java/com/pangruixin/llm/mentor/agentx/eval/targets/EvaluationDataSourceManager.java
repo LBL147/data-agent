@@ -27,6 +27,11 @@ public final class EvaluationDataSourceManager implements AutoCloseable {
         this(registry, EvaluationDataSourceFactory::open);
     }
 
+    /** The budgeted runner validates the target through its timed preflight borrow. */
+    public static EvaluationDataSourceManager forBudgetedRun(EvaluationTargetRegistry registry) {
+        return new EvaluationDataSourceManager(registry, target -> EvaluationDataSourceFactory.open(target, false));
+    }
+
     EvaluationDataSourceManager(
             EvaluationTargetRegistry registry,
             Function<EvaluationTarget, HikariDataSource> opener) {

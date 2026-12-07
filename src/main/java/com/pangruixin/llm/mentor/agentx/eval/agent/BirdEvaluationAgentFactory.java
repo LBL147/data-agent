@@ -1,6 +1,9 @@
 package com.pangruixin.llm.mentor.agentx.eval.agent;
 
 import com.agentx.ai.core.agent.ReactAgent;
+import com.agentx.ai.core.hook.BeforeReasoningEvent;
+import com.agentx.ai.core.hook.BeforeToolExecutionEvent;
+import com.agentx.ai.core.hook.ErrorEvent;
 import com.pangruixin.llm.mentor.agentx.eval.config.BenchmarkBirdConfig;
 import com.pangruixin.llm.mentor.agentx.eval.prompt.BirdPrompt;
 import com.pangruixin.llm.mentor.agentx.eval.prompt.BirdPromptBuilder;
@@ -9,8 +12,10 @@ import com.pangruixin.llm.mentor.agentx.eval.targets.EvaluationDataSourceManager
 import com.pangruixin.llm.mentor.agentx.service.ExplainPrecheckService;
 import com.pangruixin.llm.mentor.agentx.service.ReadOnlyQueryRunner;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 
+import java.util.HashMap;
 import java.util.Objects;
 
 /**
@@ -42,6 +47,14 @@ public final class BirdEvaluationAgentFactory {
             String question,
             String evidence,
             int maxRounds) {
+        return create(config, snapshot, chatModel, dataSources, explainPrecheck, queryRunner,
+                question, evidence, maxRounds, null);
+    }
+
+    static ReactAgent create(
+            BenchmarkBirdConfig config, EvaluationSchemaSnapshot snapshot, ChatModel chatModel,
+            EvaluationDataSourceManager dataSources, ExplainPrecheckService explainPrecheck,
+            ReadOnlyQueryRunner queryRunner, String question, String evidence, int maxRounds, BirdRunBudget budget) {
         Objects.requireNonNull(config, "config 不能为空");
         Objects.requireNonNull(snapshot, "snapshot 不能为空");
         Objects.requireNonNull(chatModel, "chatModel 不能为空");
@@ -53,10 +66,10 @@ public final class BirdEvaluationAgentFactory {
 
         BirdPrompt prompt = buildPrompt(config, snapshot, question, evidence);
         BirdEvaluationToolset toolset = BirdEvaluationToolset.create(
-                config, snapshot, dataSources, explainPrecheck, queryRunner);
+                config, snapshot, dataSources, explainPrecheck, queryRunner, budget);
         ToolCallback[] tools = toolset.toolCallbacks();
 
-        return ReactAgent.builder()
+        var builder = ReactAgent.builder()
                 .name(AGENT_NAME)
                 .description(AGENT_DESCRIPTION)
                 .chatModel(chatModel)
@@ -65,8 +78,21 @@ public final class BirdEvaluationAgentFactory {
                 .maxRounds(maxRounds)
                 .enableSession(false)
                 .enableTrace(false)
-                .askUser(false)
-                .build();
+                .askUser(false);
+        if (budget != null) builder.hooks(event -> {
+            if (event instanceof BeforeReasoningEvent reasoning) {
+                budget.frameworkRound(reasoning.getRound());
+            } else if (event instanceof ErrorEvent error
+                    && ("reasoning".equals(error.getPhase()) || "forceFinal".equals(error.getPhase()))) {
+                budget.frameworkModelError(error.getPhase(), error.getRetryAttempt(), error.isWillRetry());
+            } else if (event instanceof BeforeToolExecutionEvent tool) {
+                var context = new HashMap<>(tool.getToolContext().getContext());
+                context.put(BirdEvaluationToolset.TOOL_CALL_ID, tool.getToolCallId());
+                tool.setToolContext(new ToolContext(context));
+            }
+            return event;
+        });
+        return builder.build();
     }
 
     public static BirdPrompt buildPrompt(BenchmarkBirdConfig config, EvaluationSchemaSnapshot snapshot,

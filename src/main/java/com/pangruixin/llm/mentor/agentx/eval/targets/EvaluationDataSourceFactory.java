@@ -21,6 +21,10 @@ public final class EvaluationDataSourceFactory {
     }
 
     public static HikariDataSource open(EvaluationTarget target) {
+        return open(target, true);
+    }
+
+    static HikariDataSource open(EvaluationTarget target, boolean validateOnOpen) {
         HikariConfig config = new HikariConfig();
         config.setPoolName("eval-" + target.targetId().replace('/', '-'));
         config.setJdbcUrl(target.jdbcUrl());
@@ -32,7 +36,7 @@ public final class EvaluationDataSourceFactory {
         config.setMinimumIdle(0);
         config.setConnectionTimeout(5_000);
         config.setValidationTimeout(3_000);
-        config.setInitializationFailTimeout(1_000);
+        config.setInitializationFailTimeout(validateOnOpen ? 1_000 : -1);
         config.setRegisterMbeans(false);
         return new HikariDataSource(config);
     }

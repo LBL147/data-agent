@@ -40,6 +40,7 @@ class BirdVerifySqlIT {
 
     static ObjectNode verifySavedSubmission(Path runPath, Path reportPath, Supplier<EvaluationTargetRegistry> targets,
                                             boolean checkCompleteRead, boolean checkComparator) throws Exception {
+        long readStarted = System.nanoTime();
         JsonNode run = JSON.readTree(runPath.toFile());
         int questionId = run.required("question_id").intValue();
         String dbId = run.required("db_id").textValue();
@@ -65,13 +66,16 @@ class BirdVerifySqlIT {
                 .put("column_values", "positional").put("column_labels", "ignored")
                 .put("sql_null", "equals only null").put("numeric", "JDBC values compared as decimals")
                 .put("empty_results", "two empty row sets match");
-        long start = System.nanoTime();
+        boolean s9 = "s9".equals(run.path("evaluation").asText());
+        long start = s9 ? readStarted : System.nanoTime();
+        long decisionAt = 0;
         boolean fixturePassed = true;
         try {
             String prediction = run.path("final_sql").textValue();
             report.put("final_sql", prediction);
             if (!"submitted".equals(run.path("status").asText()) || prediction == null || prediction.isBlank()) {
                 report.put("error", "No explicit final SQL submission");
+                decisionAt = System.nanoTime();
             } else {
                 var registry = targets.get();
                 var context = EvaluationExecutionContext.of(registry.requireByDbId(dbId));
@@ -87,6 +91,7 @@ class BirdVerifySqlIT {
                     String gold = loadGold(questionId, dbId);
                     report.put("gold_sql", gold);
                     verifyPair(connection, report, prediction, gold);
+                    decisionAt = System.nanoTime();
                     if (checkCompleteRead) {
                         fixturePassed = checkCompleteRead(connection, report);
                     }
@@ -99,8 +104,10 @@ class BirdVerifySqlIT {
             report.put("status", "unscored").putNull("correct");
             report.put("error", e instanceof IllegalArgumentException || e instanceof IllegalStateException
                     ? e.getMessage() : e.getClass().getSimpleName());
+            decisionAt = System.nanoTime();
         } finally {
-            report.put("duration_ms", Duration.ofNanos(System.nanoTime() - start).toMillis());
+            long end = s9 && decisionAt != 0 ? decisionAt : System.nanoTime();
+            report.put("duration_ms", Duration.ofNanos(end - start).toMillis());
             BirdSingleQuestionIT.save(reportPath, report);
             System.out.println("BIRD_VERIFICATION=" + reportPath + " " + report.path("status").asText());
         }

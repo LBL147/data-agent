@@ -2,6 +2,8 @@
 param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Answer')][int]$QuestionId,
     [Parameter(ParameterSetName = 'Answer')][ValidateSet('agent','baseline')][string]$Mode,
+    [Parameter(ParameterSetName = 'Answer')][switch]$S9,
+    [Parameter(ParameterSetName = 'Answer')][string]$ResumeFrom,
     [Parameter(Mandatory = $true, ParameterSetName = 'Verify')][string]$RunPath,
     [Parameter(ParameterSetName = 'Verify')][switch]$CheckCompleteRead,
     [Parameter(ParameterSetName = 'Verify')][switch]$CheckComparator,
@@ -9,6 +11,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ResumeFrom -and !$S9) { throw 'Use -S9 with -ResumeFrom.' }
+if ($S9 -and $Mode -eq 'baseline') { throw 'S9 uses agent mode.' }
+if ($ResumeFrom) { $ResumeFrom = (Resolve-Path -LiteralPath $ResumeFrom).Path }
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $saved = @{}
 Push-Location $repoRoot
@@ -54,10 +59,13 @@ try {
             "-Dbird.checkComparator=$($CheckComparator.IsPresent)"
             'test'
         )
+        if ($run.evaluation -eq 's9') { $verifyArgs = @('-Ps9-eval') + $verifyArgs }
         & mvn.cmd @verifyArgs
     } else {
         $answerArgs = @('-Dtest=BirdSingleQuestionIT', "-Dbird.question=$QuestionId")
         if ($Mode) { $answerArgs += "-Dbird.mode=$($Mode.ToLowerInvariant())" }
+        if ($S9) { $answerArgs += @('-Ps9-eval', '-Dbird.s9=true') }
+        if ($ResumeFrom) { $answerArgs += "-Dbird.resumeFrom=$ResumeFrom" }
         & mvn.cmd @answerArgs test
     }
     if ($LASTEXITCODE -ne 0) { throw "BIRD run failed. Check the run record and Maven output." }

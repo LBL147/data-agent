@@ -49,6 +49,10 @@ public class ExplainPrecheckService {
      * target DataSource explicitly.</p>
      */
     public PrecheckResult check(DataSource targetDataSource, String finalSql) {
+        return check(targetDataSource, finalSql, JdbcExecution.DIRECT);
+    }
+
+    public PrecheckResult check(DataSource targetDataSource, String finalSql, JdbcExecution execution) {
         Objects.requireNonNull(targetDataSource, "targetDataSource 不能为空");
         if (finalSql == null || finalSql.isBlank()) {
             return PrecheckResult.allow();
@@ -56,14 +60,15 @@ public class ExplainPrecheckService {
 
         long t0 = System.currentTimeMillis();
         try {
-            List<ExplainRow> rows = explain(targetDataSource, finalSql);
+            List<ExplainRow> rows = explain(targetDataSource, finalSql, execution);
             PrecheckResult result = analyze(finalSql, rows);
             log.debug("[dodo-agentx] EXPLAIN 预检查 {} | planRows={} cost={}ms | reason={}",
                     result.allowed() ? "PASS" : "BLOCK", rows.size(),
                     System.currentTimeMillis() - t0, result.reason());
             return result;
         } catch (SQLException e) {
-            if (isTimeout(e)) {
+            execution.failure(JdbcExecution.Scope.EXPLAIN, 0, e, false);
+            if (isTimeout(e) || execution.executionTimedOut(e)) {
                 String reason = "EXPLAIN 预检查超时，说明数据库生成执行计划也较慢，当前 SQL 可能过重";
                 log.warn("[dodo-agentx] {}，已拦截 | sql={}", reason, truncate(finalSql, 300));
                 return PrecheckResult.block(reason);
@@ -71,6 +76,8 @@ public class ExplainPrecheckService {
             String reason = "EXPLAIN 预检查失败：" + truncate(e.getMessage(), 300);
             log.warn("[dodo-agentx] {}，按 fail-open 放行", reason);
             return PrecheckResult.allow();
+        } catch (JdbcExecution.Aborted e) {
+            throw e;
         } catch (Exception e) {
             String reason = "EXPLAIN 预检查失败：" + truncate(e.getMessage(), 300);
             log.warn("[dodo-agentx] {}，按 fail-open 放行", reason);
@@ -78,22 +85,25 @@ public class ExplainPrecheckService {
         }
     }
 
-    private List<ExplainRow> explain(DataSource targetDataSource, String finalSql) throws SQLException {
-        List<ExplainRow> rows = new ArrayList<>();
-        try (Connection conn = targetDataSource.getConnection()) {
+    private List<ExplainRow> explain(DataSource targetDataSource, String finalSql, JdbcExecution execution) throws SQLException {
+        var scope = JdbcExecution.Scope.EXPLAIN;
+        try (var connection = execution.connect(targetDataSource, scope, 0)) {
+            Connection conn = connection.value();
             trySetReadOnly(conn);
-            try (Statement stmt = conn.createStatement(
-                    ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {
-                stmt.setQueryTimeout(timeoutSeconds);
-                stmt.setMaxRows(MAX_PLAN_ROWS);
-                try (ResultSet rs = stmt.executeQuery("EXPLAIN " + finalSql)) {
+            try (var statement = execution.track(conn.createStatement(
+                        ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY), Statement::close,
+                        JdbcExecution.Resource.STATEMENT, scope, 0);
+                 var result = execution.query(statement.value(), "EXPLAIN " + finalSql, timeoutSeconds, MAX_PLAN_ROWS, scope, 0)) {
+                return execution.read(scope, 0, () -> {
+                    List<ExplainRow> rows = new ArrayList<>();
+                    ResultSet rs = result.value();
                     while (rs.next()) {
                         rows.add(readExplainRow(rs));
                     }
-                }
+                    return rows;
+                });
             }
         }
-        return rows;
     }
 
     private ExplainRow readExplainRow(ResultSet rs) throws SQLException {

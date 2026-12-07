@@ -1,5 +1,9 @@
 package com.pangruixin.llm.mentor.agentx.eval.agent;
 
+import com.agentx.ai.core.agent.ReactAgent;
+import com.agentx.ai.core.exception.AgentErrorCode;
+import com.agentx.ai.core.model.AgentStreamEvent;
+import com.agentx.ai.core.model.RunnableParams;
 import com.pangruixin.llm.mentor.agentx.eval.prompt.BirdPromptBuilder;
 import com.pangruixin.llm.mentor.agentx.eval.targets.EvaluationExecutionContext;
 import com.pangruixin.llm.mentor.agentx.eval.targets.EvaluationTestFixtures;
@@ -13,6 +17,7 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.test.util.ReflectionTestUtils;
 import reactor.core.publisher.Flux;
 
 import java.time.Duration;
@@ -25,12 +30,85 @@ import static org.mockito.Mockito.*;
 
 class BirdSingleQuestionTest {
     @Test
+    void s9ConsumesACompleteAnswerAfterAnIntermediateAgentError() {
+        var agent = mock(ReactAgent.class);
+        var message = new AgentStreamEvent.Error(AgentErrorCode.LLM_CALL_FAILED, "retry scheduled", "HTTP 503");
+        when(agent.streamForResult(anyString(), any(RunnableParams.class))).thenReturn(Flux.just(
+                new AgentStreamEvent.Text("{\"final_sql\":"), message,
+                new AgentStreamEvent.Text("{\"final_sql\":\"SELECT 1\"}"), new AgentStreamEvent.Complete(5, 2)));
+        var record = BirdSingleQuestionIT.JSON.createObjectNode().put("run_id", "retry-stream");
+        var budget = new BirdRunBudget("retry-stream");
+        var reply = new StringBuilder();
+
+        ReflectionTestUtils.invokeMethod(BirdSingleQuestionIT.class, "streamAgent", agent,
+                Duration.ofSeconds(20), record, reply, budget);
+
+        assertEquals("SELECT 1", BirdSingleQuestionIT.submittedSql(reply.toString()));
+        assertEquals(2, record.path("completion_tokens").asInt(-1));
+        assertNull(budget.stopped());
+        assertTrue(budget.events().stream().anyMatch(e -> "agent_event".equals(e.get("event")) && "Error".equals(e.get("type"))));
+    }
+
+    @Test
+    void s9RejectsAnAgentStreamEndingWithAnErrorAndNoCompletion() {
+        var agent = mock(ReactAgent.class);
+        when(agent.streamForResult(anyString(), any(RunnableParams.class))).thenReturn(Flux.just(
+                new AgentStreamEvent.Error(AgentErrorCode.CONCURRENT_EXECUTION, "terminal", "fixture")));
+        var record = BirdSingleQuestionIT.JSON.createObjectNode().put("run_id", "failed-stream");
+        var budget = new BirdRunBudget("failed-stream");
+        var error = assertThrows(IllegalStateException.class, () -> ReflectionTestUtils.invokeMethod(
+                BirdSingleQuestionIT.class, "streamAgent", agent, Duration.ofSeconds(20), record, new StringBuilder(), budget));
+
+        assertTrue(error.getMessage().contains("CONCURRENT_EXECUTION"));
+        assertFalse(record.has("completion_tokens"));
+    }
+
+    @Test
+    void s9RecognizesFrameworkRetryExhaustionAfterTheStreamEnds() {
+        var agent = mock(ReactAgent.class);
+        var record = BirdSingleQuestionIT.JSON.createObjectNode().put("run_id", "retry-exhausted");
+        var budget = new BirdRunBudget("retry-exhausted");
+        when(agent.streamForResult(anyString(), any(RunnableParams.class))).thenReturn(Flux.defer(() -> {
+            budget.frameworkModelError("reasoning", 3, false);
+            return Flux.just(new AgentStreamEvent.Error(AgentErrorCode.LLM_CALL_FAILED, "retry exhausted", "fixture"));
+        }));
+
+        var error = assertThrows(BirdRunBudget.Stopped.class, () -> ReflectionTestUtils.invokeMethod(
+                BirdSingleQuestionIT.class, "streamAgent", agent, Duration.ofSeconds(20), record, new StringBuilder(), budget));
+        assertEquals(BirdRunBudget.Reason.MODEL_RETRIES_EXHAUSTED, error.reason());
+        assertSame(error, budget.stopped());
+    }
+
+    @Test
     void onlyAcceptOneExplicitSubmission() {
         assertEquals("SELECT 7", BirdSingleQuestionIT.submittedSql("{\"final_sql\":\"SELECT 7\"}"));
         for (String bad : new String[]{"", "SELECT 7", "{\"sql\":\"SELECT 7\"}", "{\"final_sql\":\" \"}",
                 "{\"final_sql\":\"a\",\"final_sql\":\"b\"}", "{\"final_sql\":\"a\"} {}"}) {
             assertNull(BirdSingleQuestionIT.submittedSql(bad));
         }
+    }
+
+    @Test
+    void s9KeepsPreparationFailureAndLinksRecoveryInANewDirectory(@TempDir Path directory) throws Exception {
+        var firstDir = directory.resolve("first");
+        var first = BirdSingleQuestionIT.runS9Question(310, firstDir, () -> {
+            throw new IllegalStateException("fixture preflight failure");
+        }, null);
+        assertEquals("run_failed", first.path("stop_reason").asText());
+        assertEquals(20, first.path("budget").path("question_seconds").asInt());
+        assertEquals(0, first.path("counts").path("model_calls").asInt(-1));
+        var file = firstDir.resolve("result.json");
+        String initial = Files.readString(file);
+        var trace = Files.readAllLines(firstDir.resolve("trace.jsonl"));
+        assertEquals("run_start", BirdSingleQuestionIT.JSON.readTree(trace.getFirst()).path("event").asText());
+        assertTrue(trace.stream().anyMatch(line -> line.contains("\"event\":\"stop\"")));
+        assertTrue(trace.stream().anyMatch(line -> line.contains("\"file\":\"result.json\"")));
+        var retry = BirdSingleQuestionIT.runS9Question(310, directory.resolve("retry"), () -> {
+            throw new IllegalStateException("fixture preflight failure");
+        }, file);
+        assertEquals(first.path("run_id").asText(), retry.path("resumed_from_run_id").asText());
+        assertNotEquals(first.path("run_id").asText(), retry.path("run_id").asText());
+        assertEquals(initial, Files.readString(file));
     }
 
     @Test

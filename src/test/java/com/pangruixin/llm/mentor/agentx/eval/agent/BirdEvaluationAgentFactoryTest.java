@@ -2,6 +2,7 @@ package com.pangruixin.llm.mentor.agentx.eval.agent;
 
 import com.agentx.ai.core.agent.ReactAgent;
 import com.agentx.ai.core.interrupt.InMemoryPauseStateStore;
+import com.agentx.ai.core.model.AgentStreamEvent;
 import com.pangruixin.llm.mentor.agentx.domain.entities.Mschema;
 import com.pangruixin.llm.mentor.agentx.eval.config.BenchmarkBirdConfig;
 import com.pangruixin.llm.mentor.agentx.eval.config.BenchmarkBirdConfigLoader;
@@ -16,17 +17,25 @@ import com.pangruixin.llm.mentor.agentx.service.ExplainPrecheckService;
 import com.pangruixin.llm.mentor.agentx.service.ReadOnlyQueryRunner;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.netty.http.client.HttpClient;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -40,6 +49,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 
 class BirdEvaluationAgentFactoryTest {
@@ -51,6 +61,62 @@ class BirdEvaluationAgentFactoryTest {
     private static final String EVIDENCE =
             "Official evidence: circuits stores circuit identifiers.";
     private static final int MAX_ROUNDS = 12;
+
+    @Test
+    void budgetedAgentKeepsTheActualAgentXToolIdAndRoundCount() {
+        var fixture = fixture();
+        var budget = new BirdRunBudget("tool-context");
+        var message = AssistantMessage.builder().content("").toolCalls(List.of(
+                new AssistantMessage.ToolCall("fixture-call", "function", "executeSql", "{\"sql\":\"\"}"))).build();
+        when(fixture.chatModel.stream(any(Prompt.class))).thenReturn(
+                Flux.just(new ChatResponse(List.of(new Generation(message)))))
+                .thenReturn(Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage("fixture answer"))))));
+        var chat = BirdBudgetedChatModel.create(budget, HttpClient.create(), client -> fixture.chatModel);
+        var agent = BirdEvaluationAgentFactory.create(fixture.config, fixture.snapshot, chat, fixture.manager,
+                fixture.explainPrecheck, fixture.queryRunner, QUESTION, EVIDENCE, budget.limits().maxRounds(), budget);
+
+        var events = BirdSingleQuestionIT.budgetedAgentStream(agent, "tool-context", budget).collectList()
+                .block(Duration.ofSeconds(5));
+        assertTrue(events.stream().anyMatch(AgentStreamEvent.Complete.class::isInstance));
+        var actual = budget.events().stream().filter(row -> "tool_start".equals(row.get("event"))).findFirst().orElseThrow();
+        assertEquals("fixture-call", actual.get("call_id"));
+        assertEquals("executeSql", actual.get("name"));
+        assertTrue(budget.events().stream().anyMatch(row -> "sql_result".equals(row.get("event"))
+                && "fixture-call".equals(row.get("call_id")) && "failure".equals(row.get("outcome"))));
+        assertEquals(2, budget.counts().get("model_call"));
+        assertEquals(List.of(1L, 2L), budget.events().stream().filter(row -> "framework_round".equals(row.get("event")))
+                .map(row -> row.get("round")).toList());
+        assertEquals(0, fixture.opens.get());
+    }
+
+    @Test
+    void stopClosesAdmissionBeforeTheRegisteredAgentSubscriptionIsCancelled() throws Exception {
+        var fixture = fixture();
+        var budget = new BirdRunBudget("cancel-context");
+        var subscribed = new CountDownLatch(1);
+        var cancelled = new CountDownLatch(1);
+        when(fixture.chatModel.stream(any(Prompt.class))).thenReturn(Flux.<ChatResponse>never()
+                .doOnSubscribe(subscription -> subscribed.countDown()).doOnCancel(cancelled::countDown));
+        var chat = BirdBudgetedChatModel.create(budget, HttpClient.create(), client -> fixture.chatModel);
+        var agent = BirdEvaluationAgentFactory.create(fixture.config, fixture.snapshot, chat, fixture.manager,
+                fixture.explainPrecheck, fixture.queryRunner, QUESTION, EVIDENCE, budget.limits().maxRounds(), budget);
+        var stream = BirdSingleQuestionIT.budgetedAgentStream(agent, "cancel-context", budget).collectList().toFuture();
+        try {
+            assertTrue(subscribed.await(5, TimeUnit.SECONDS));
+            assertTrue(agent.getTaskManager().hasRunningTask("cancel-context"));
+            budget.stop(BirdRunBudget.Reason.QUESTION_TIMEOUT, "cancel-context");
+            assertTrue(cancelled.await(5, TimeUnit.SECONDS));
+            stream.handle((answer, error) -> null).get(5, TimeUnit.SECONDS);
+            var events = budget.events();
+            var terminal = events.stream().filter(row -> "stop".equals(row.get("event"))).findFirst().orElseThrow();
+            var cancellation = events.stream().filter(row -> "cancel_requested".equals(row.get("event"))).findFirst().orElseThrow();
+            assertTrue((long) terminal.get("sequence") < (long) cancellation.get("sequence"));
+            assertThrows(BirdRunBudget.Stopped.class, () -> budget.startModel("round"));
+            assertEquals(1, budget.counts().get("model_call"));
+        } finally {
+            stream.cancel(true);
+        }
+    }
 
     @Test
     void buildsExactlyFourBirdToolsWithoutTouchingModelOrDatabase() {

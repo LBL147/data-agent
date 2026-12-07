@@ -67,28 +67,36 @@ public class ReadOnlyQueryRunner {
      * the Spring main DataSource.</p>
      */
     public SqlResult execute(DataSource targetDataSource, String safeSql) {
+        return execute(targetDataSource, safeSql, JdbcExecution.DIRECT);
+    }
+
+    public SqlResult execute(DataSource targetDataSource, String safeSql, JdbcExecution execution) {
         Objects.requireNonNull(targetDataSource, "targetDataSource 不能为空");
         long t0 = System.currentTimeMillis();
         for (int attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt++) {
-            try (Connection conn = targetDataSource.getConnection()) {
+            int attemptNumber = attempt + 1;
+            var scope = JdbcExecution.Scope.QUERY;
+            try (var connection = execution.connect(targetDataSource, scope, attemptNumber)) {
+                Connection conn = connection.value();
                 trySetReadOnly(conn);
-                try (Statement stmt = conn.createStatement(
-                        ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {
-                    stmt.setQueryTimeout(timeoutSeconds);
-                    stmt.setMaxRows(maxRows + 1);
-
-                    try (ResultSet rs = stmt.executeQuery(safeSql)) {
-                        return readResultSet(rs, safeSql, t0);
-                    }
+                try (var statement = execution.track(conn.createStatement(
+                            ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY), Statement::close,
+                            JdbcExecution.Resource.STATEMENT, scope, attemptNumber);
+                     var result = execution.query(statement.value(), safeSql, timeoutSeconds, maxRows + 1,
+                             scope, attemptNumber)) {
+                    return execution.read(scope, attemptNumber, () -> readResultSet(result.value(), safeSql, t0));
                 }
             } catch (SQLException e) {
                 SqlErrorType errorType = classify(e);
-                if (errorType == SqlErrorType.TRANSIENT && attempt < MAX_TRANSIENT_RETRIES) {
-                    log.debug("TRANSIENT 错误，第 {} 次重试: {}", attempt + 1, rootSqlMessage(e));
+                boolean retry = errorType == SqlErrorType.TRANSIENT && attempt < MAX_TRANSIENT_RETRIES;
+                execution.failure(scope, attemptNumber, e, retry);
+                if (retry) {
+                    log.debug("TRANSIENT 错误，第 {} 次重试: {}", attemptNumber, rootSqlMessage(e));
                     try {
-                        Thread.sleep(500L * (attempt + 1));
+                        execution.waitBeforeRetry(attemptNumber + 1, 500L * attemptNumber);
                     } catch (InterruptedException ignored) {
                         Thread.currentThread().interrupt();
+                        execution.failure(scope, attemptNumber, e, false);
                         break;
                     }
                     continue;

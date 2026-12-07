@@ -191,6 +191,15 @@ class BirdEvaluationAgentRealModelSmokeTest {
             String model) {
         HttpClient httpClient = HttpClient.create()
                 .responseTimeout(HTTP_TIMEOUT);
+        return deepSeekChatModel(apiKey, baseUrl, model, httpClient);
+    }
+
+    static ChatModel deepSeekChatModel(String apiKey, String baseUrl, String model, BirdRunBudget budget) {
+        return BirdBudgetedChatModel.create(budget, HttpClient.create().responseTimeout(HTTP_TIMEOUT),
+                client -> deepSeekChatModel(apiKey, baseUrl, model, client));
+    }
+
+    private static ChatModel deepSeekChatModel(String apiKey, String baseUrl, String model, HttpClient httpClient) {
         DeepSeekApi api = DeepSeekApi.builder()
                 .apiKey(apiKey)
                 .baseUrl(baseUrl)
